@@ -137,6 +137,32 @@ class OptimisticLockingTest {
     }
 
     @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void unlinkingTagWithOldVersionIsRefused() throws Exception {
+        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+                .param("petName", "Changed").param("version", "0"));
+        commit();
+
+        mvc.perform(post("/admin/tags/BELLA234/release").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("error", containsString(STALE)));
+        commit();
+
+        assertThat(pets.findById("BELLA234").orElseThrow().getOwner()).isNotNull();
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void unlinkingWithCurrentVersionWorks() throws Exception {
+        mvc.perform(post("/admin/tags/BELLA234/release").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("message", containsString("no longer linked")));
+        commit();
+
+        Pet bella = pets.findById("BELLA234").orElseThrow();
+        assertThat(bella.getOwner()).isNull();
+        assertThat(bella.getVersion()).isEqualTo(1L);
+    }
+
+    @Test
     void claimingATagRaisesItsVersion() {
         pets.save(new Pet("FREE2345"));
         commit();
