@@ -2,6 +2,9 @@ package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,11 +14,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetPhoto;
 import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -43,7 +49,24 @@ public class PublicController {
     public String tag(@PathVariable String code, Model model) {
         Pet pet = petService.get(code);
         model.addAttribute("pet", pet);
+        // null when there is no photo: the page then shows the species cartoon
+        model.addAttribute("photoVersion",
+                petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
         return tagView(pet);
+    }
+
+    /**
+     * The pet's photo, for the tag page. Only shown for activated tags in use, like the page.
+     * Always a JPEG we made ourselves (PhotoProcessor), never the original upload.
+     * The page adds ?v=upload time, so a new photo gets a new URL and caching is safe.
+     */
+    @GetMapping("/t/{code}/photo.jpg")
+    public ResponseEntity<byte[]> photo(@PathVariable String code) {
+        PetPhoto photo = petService.getPublicPhoto(code);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                .body(photo.getContent());
     }
 
     /** Which template shows a scanned tag. Also used by the static archive, so both always match. */

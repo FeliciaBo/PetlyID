@@ -94,6 +94,11 @@ p { margin: 0 0 1rem; }
 }
 .hero img { display: block; width: min(300px, 80%); height: auto; }
 .hero .character { width: min(230px, 62%); }
+/* The owner's photo, when there is one (shown instead of the cartoon) */
+.hero .pet-photo {
+  width: auto; max-width: min(300px, 82%); max-height: 300px;
+  border: 6px solid var(--surface); border-radius: var(--radius);
+}
 .sheet {
   position: relative; margin-top: -40px; padding: 1.75rem 1.5rem 2rem;
   background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -205,3 +210,12 @@ th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-al
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* ---------- photo on the edit page ---------- */
+.photo-card h2 { margin-top: 0; }
+.photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.photo-row p { flex: 1; margin: 0; }
+.photo-preview { width: 120px; height: 120px; object-fit: cover; border-radius: var(--radius-sm); }
+.photo-preview.cartoon { object-fit: contain; }
+.photo-upload input[type=file] { padding: .5rem 0; border: 0; }
+.photo-card form + form { margin-top: .75rem; }
