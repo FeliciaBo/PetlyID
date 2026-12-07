@@ -369,3 +369,13 @@ legend h2 { margin: 0; }
     background: #f6f6f8;
     user-select: all;
 }
+
+/* User list on phones: email and role on one line, the buttons (Reset password, Remove)
+   on their own line below, so no button text wraps onto two lines */
+@media (max-width: 639px) {
+  table.users thead { display: none; }
+  table.users tr { display: grid; grid-template-columns: 1fr auto; align-items: center; border-bottom: 1px solid var(--line); }
+  table.users td { border-bottom: 0; }
+  table.users td.actions { grid-column: 1 / -1; text-align: left; padding-top: 0; }
+  table.users td.actions.none { display: none; }
+}
