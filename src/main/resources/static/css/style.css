@@ -357,3 +357,15 @@ legend h2 { margin: 0; }
 .swatch .pet-picture { margin-bottom: .35rem; border-radius: var(--radius-sm); border: 2px solid transparent; }
 .swatch input:checked + .pet-picture { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
 .swatch input:focus-visible + .pet-picture { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* The temporary password shown once after an admin reset */
+.temporary-password {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.5rem;
+    letter-spacing: .08em;
+    text-align: center;
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    background: #f6f6f8;
+    user-select: all;
+}

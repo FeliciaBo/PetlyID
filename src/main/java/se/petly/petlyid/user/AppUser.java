@@ -34,6 +34,10 @@ public class AppUser {
     @Column(nullable = false)
     private Boolean enabled = Boolean.TRUE;
 
+    /** True after an admin reset the password: the user must choose a new one before anything else. */
+    @Column(nullable = false)
+    private Boolean mustChangePassword = Boolean.FALSE;
+
     protected AppUser() {
         // for JPA
     }
@@ -64,6 +68,17 @@ public class AppUser {
     /** Replaces the stored hash. The caller has already checked the current password. */
     public void changePasswordHash(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
+        this.mustChangePassword = Boolean.FALSE;
+    }
+
+    /** An admin set a temporary password; the user must change it at their next login. */
+    public void resetToTemporaryPassword(String temporaryPasswordHash) {
+        this.passwordHash = temporaryPasswordHash;
+        this.mustChangePassword = Boolean.TRUE;
+    }
+
+    public boolean isMustChangePassword() {
+        return Boolean.TRUE.equals(mustChangePassword);
     }
 
     public Long getId() { return id; }

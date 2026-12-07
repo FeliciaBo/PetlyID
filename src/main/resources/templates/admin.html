@@ -66,6 +66,8 @@
                 </form>
             </td>
             <td>
+                <a th:unless="${u.id == me.id}" class="button secondary"
+                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}">Reset password</a>
                 <a th:unless="${u.id == me.id}" class="button danger"
                    th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}">Remove</a>
             </td>

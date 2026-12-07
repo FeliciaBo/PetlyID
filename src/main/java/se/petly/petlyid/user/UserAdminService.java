@@ -2,11 +2,13 @@ package se.petly.petlyid.user;
 
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.security.LoginAttemptService;
 
 import java.util.Objects;
 
@@ -20,10 +22,15 @@ public class UserAdminService {
 
     private final AppUserRepository users;
     private final PetRepository pets;
+    private final PasswordEncoder encoder;
+    private final LoginAttemptService loginAttempts;
 
-    public UserAdminService(AppUserRepository users, PetRepository pets) {
+    public UserAdminService(AppUserRepository users, PetRepository pets, PasswordEncoder encoder,
+                            LoginAttemptService loginAttempts) {
         this.users = users;
         this.pets = pets;
+        this.encoder = encoder;
+        this.loginAttempts = loginAttempts;
     }
 
     /** Throws OptimisticLockingFailureException if the user changed since the admin page was shown. */
@@ -50,6 +57,28 @@ public class UserAdminService {
             pet.setOwner(null);
         }
         user.disable();
+    }
+
+    /**
+     * Gives the user a new random temporary password and returns it in plain text, so the
+     * admin can pass it on. Only the hash is stored. The user must change it at their next
+     * login. An admin can't reset their own password this way (they use Profile).
+     */
+    public String resetPassword(Long userId, Long version, AppUser actingAdmin) {
+        AppUser user = find(userId);
+        if (user.getId().equals(actingAdmin.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "You can't reset your own password here, use Profile");
+        }
+        if (!user.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That user has been removed");
+        }
+        checkVersion(version, user.getVersion());
+        String temporary = TemporaryPasswords.generate();
+        user.resetToTemporaryPassword(encoder.encode(temporary));
+        // A locked-out owner (too many wrong attempts) can log in with it straight away
+        loginAttempts.clear(user.getEmail());
+        return temporary;
     }
 
     /** The version sent back by the admin page must match the database. */

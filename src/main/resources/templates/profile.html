@@ -26,12 +26,15 @@
 
     <form class="section" th:action="@{/my/password}" th:object="${form}" method="post">
         <h2>Change password</h2>
+        <p class="notice" th:if="${me.mustChangePassword}">
+            An admin has reset your password. Type the temporary password you were given,
+            then choose a new one to keep using Petly ID.</p>
 
         <!-- Hidden email field so password managers know which account to update. -->
         <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
 
         <div class="field">
-            <label for="currentPassword">Current password</label>
+            <label for="currentPassword" th:text="${me.mustChangePassword} ? 'Temporary password' : 'Current password'">Current password</label>
             <div class="password-field">
                 <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
                 <button th:replace="~{fragments :: passwordToggle('currentPassword')}"></button>
