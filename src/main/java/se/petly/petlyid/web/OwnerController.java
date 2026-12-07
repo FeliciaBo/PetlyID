@@ -25,6 +25,9 @@ import se.petly.petlyid.user.AppUser;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /** Pages for logged-in owners (admins can use them too). */
 @Controller
@@ -47,7 +50,14 @@ public class OwnerController {
     public String myPets(@AuthenticationPrincipal UserDetails principal, Model model) {
         AppUser me = currentUser.require(principal);
         model.addAttribute("me", me);
-        model.addAttribute("pets", pets.findByOwnerOrderByPetNameAsc(me));
+        List<Pet> myPets = pets.findByOwnerOrderByPetNameAsc(me);
+        model.addAttribute("pets", myPets);
+        // Tag code -> photo version, for pets that have a photo (the others show their cartoon)
+        Map<String, Long> photoVersions = new HashMap<>();
+        for (Pet pet : myPets) {
+            petService.photoUploadedAt(pet).ifPresent(at -> photoVersions.put(pet.getCode(), at.toEpochMilli()));
+        }
+        model.addAttribute("photoVersions", photoVersions);
         return "my-pets";
     }
 

@@ -78,9 +78,9 @@ class SpeciesTest {
 
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
-    void otherAndNoSpeciesShowTheMascot() throws Exception {
+    void otherAndNoSpeciesShowAPawPrint() throws Exception {
         mvc.perform(get("/t/BELLA234"))
-                .andExpect(content().string(containsString("/images/pets/mascot.svg")));
+                .andExpect(content().string(containsString("/images/pets/paw.svg")));
 
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("petName", "Bella").param("species", "OTHER").param("version", "0"))
@@ -89,7 +89,7 @@ class SpeciesTest {
         em.clear();
 
         mvc.perform(get("/t/BELLA234"))
-                .andExpect(content().string(containsString("/images/pets/mascot.svg")));
+                .andExpect(content().string(containsString("/images/pets/paw.svg")));
     }
 
     @Test

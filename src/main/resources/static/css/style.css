@@ -1,4 +1,6 @@
 /* Petly ID graphic profile.
+   Calm and clear, a little like a bank app: a white page with light grey cards,
+   big titles and plenty of space. Pink for the main action. Made for phones first.
    Change colours, font and corners here, in the variables, and every page follows.
    Contrast (WCAG AA, checked): text on --bg/--surface 16:1, --muted 6.3:1,
    --ink on --pink 9.5:1, --pink-ink on --pink-soft 7.5:1, --danger on white 6.6:1,
@@ -10,36 +12,39 @@
 @font-face { font-family: "Poppins"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/poppins-700.woff2") format("woff2"); }
 
 :root {
-  --font: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --ink: #1f1f23;          /* main text */
-  --ink-soft: #3f3f46;     /* body text in panels */
+  --ink-soft: #3f3f46;     /* body text */
   --muted: #5f5f68;        /* secondary text */
-  --bg: #f4f4f5;           /* page background */
-  --surface: #ffffff;      /* cards and sheets */
+  --bg: #ffffff;           /* page background: white */
+  --card: #f4f4f6;         /* grey cards (sections) on the white page */
+  --surface: #ffffff;      /* cards */
   --line: #e4e4e7;         /* dividers, card borders */
   --line-strong: #86868f;  /* form field borders */
 
   --pink: #f7b2c8;         /* main buttons (dark text on it) */
   --pink-hover: #f4a3bd;
-  --pink-panel: #f9c5d6;   /* illustration panels */
-  --pink-soft: #fde4ec;    /* notices, chips */
+  --pink-soft: #fde4ec;    /* picture backgrounds, notices, chips */
   --pink-ink: #8f1146;     /* text on --pink-soft */
   --rose: #db5a87;         /* small icons, link underlines */
-  --plum: #3b2433;         /* dark pet tiles */
+  --plum: #3b2433;         /* dark pet tiles on My pets */
   --plum-text: #e4d5dd;    /* secondary text on --plum */
 
   --danger: #b42318;
   --danger-soft: #fdecea;
 
-  --radius-sm: 16px;
-  --radius: 28px;
-  --radius-lg: 40px;
+  --radius-sm: 12px;       /* fields, small boxes */
+  --radius: 18px;          /* white groups */
+  --radius-lg: 24px;       /* pictures */
   --max-narrow: 520px;
   --max-wide: 1040px;
 }
 
 * { box-sizing: border-box; }
+
+/* Anything marked hidden stays hidden, even if a class below says display: block. */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -48,6 +53,7 @@ body {
   line-height: 1.55;
   color: var(--ink);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 img { max-width: 100%; }
@@ -57,80 +63,138 @@ a:hover { color: var(--pink-ink); }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-h1 { margin: 0 0 .5rem; font-size: 2rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-h2 { margin: 1.75rem 0 .75rem; font-size: 1.15rem; font-weight: 600; }
+/* Three clear levels: page title, section heading, label. */
+h1 { margin: 0 0 .4rem; font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
+h2 { margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.35; font-weight: 600; }
 p { margin: 0 0 1rem; }
+.lead { color: var(--muted); }
 .muted { color: var(--muted); }
 .small { font-size: .875rem; }
-.eyebrow { margin: 0; font-size: .875rem; font-weight: 600; color: var(--pink-ink); }
+.eyebrow { margin: 0 0 .25rem; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--pink-ink); }
 .code { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; }
+@media (min-width: 640px) {
+  h1 { font-size: 2rem; }
+}
 
 /* ---------- top bar ---------- */
+/* Frosted white bar that stays at the top, like iOS */
+.nav-wrap { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); }
+/* The blur sits on a layer behind the bar: a filter on the bar itself would trap the
+   fixed bottom bar (which lives inside it) at the top of the page. */
+.nav-wrap::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+}
 .nav {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem;
-  max-width: var(--max-wide); margin: 0 auto; padding: 1rem 1.5rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem;
+  max-width: var(--max-wide); margin: 0 auto; padding: .9rem 2rem;
 }
 .nav a { text-decoration: none; font-weight: 500; }
-.nav .brand { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+.nav .brand { font-family: "Poppins", var(--font); font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+.nav .nav-link { font-size: .95rem; }
 .spacer { flex: 1; }
-.nav-wrap { background: var(--surface); }
-.pink-top { background: var(--surface); }
-.pink-top .nav-wrap { background: var(--pink-panel); }
-.pink-top .nav .nav-link { background: var(--surface); padding: .4rem 1rem; border-radius: 999px; }
 
-/* ---------- page containers ---------- */
-.card {
-  max-width: var(--max-narrow); margin: 1.5rem auto; padding: 1.75rem 1.5rem;
-  background: var(--surface); border-radius: var(--radius-lg);
-}
+/* ---------- page containers ----------
+   A page is a column on the grey background. Its sections are white rounded groups. */
+.card { max-width: var(--max-narrow); margin: 0 auto; padding: 2rem 2rem 2.5rem; }
 .card.wide { max-width: var(--max-wide); }
-
-/* A pink illustration panel with a white sheet sliding over it (home and tag pages). */
-.hero-page { max-width: var(--max-narrow); margin: 0 auto; background: var(--surface); }
-.hero {
-  display: flex; justify-content: center; align-items: flex-end;
-  min-height: 260px; padding: .5rem 1rem 40px;
-  background: var(--pink-panel) url("../images/sprinkles.svg") center 30% / 92% auto no-repeat;
-}
-.hero img { display: block; width: min(300px, 80%); height: auto; }
-.hero .character { width: min(230px, 62%); }
-/* The owner's photo, when there is one (shown instead of the cartoon) */
-.hero .pet-photo {
-  width: auto; max-width: min(300px, 82%); max-height: 300px;
-  border: 6px solid var(--surface); border-radius: var(--radius);
-}
-.sheet {
-  position: relative; margin-top: -40px; padding: 1.75rem 1.5rem 2rem;
-  background: var(--surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-@media (min-width: 560px) {
-  .hero-page { margin: 1.5rem auto; border-radius: var(--radius-lg); overflow: hidden; }
-  .sheet { border-radius: var(--radius-lg); }
+.card + .card { padding-top: 0; }
+/* Short pages (log in, add a pet, ...) start further down, so they don't hug the top. */
+/* Forms inside white groups (edit pet, profile): the groups already give room, so less margin outside */
+.card:has(.section input, .panel input) { padding-left: 1rem; padding-right: 1rem; }
+.card:has(.section input, .panel input) .page-head { padding: 0 .5rem; }
+.card.simple { max-width: 440px; padding: clamp(3rem, 12vh, 6rem) 2.5rem 3rem; }
+/* Short pages: centred title and closing line, lots of air (like a phone app's sign-in screen) */
+.card.simple .page-head { margin-bottom: 2.75rem; }
+.switch { margin-top: 1.75rem; }
+.card.simple button.block, .card.simple .button.block { margin-top: .75rem; }
+@media (min-width: 640px) {
+  .card { padding: 3rem 1.5rem; }
+  .card + .card { padding-top: 0; }
 }
 
-.title-row { display: flex; align-items: center; gap: 1rem; }
-.title-row h1 { flex: 1; }
-.title-row img { width: 72px; height: auto; }
-.page-mascot { display: block; width: 88px; height: auto; margin-bottom: .75rem; }
+/* Title and one line about the page. */
+.page-head { margin-bottom: 2rem; }
+.page-head p { margin: 0; }
 
-/* Bordered box inside a card or sheet. */
-.panel { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; }
-.panel h2 { margin-top: 0; }
-.panel-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-weight: 600; }
+/* A white rounded group with a heading. */
+.section, .panel { margin: 0 0 1.5rem; padding: 1.5rem 1.25rem; background: var(--card); border-radius: var(--radius); }
+/* Section headings inside the white groups: small, grey, capitals */
+.section > h2, .panel > h2, .bg-picker legend h2, .section > .panel-title, .contact > .panel-title {
+  font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.section > .panel-title .icon, .contact > .panel-title .icon { display: none; }
+/* Tag page: the call and email buttons sit right on the page, no card around them */
+.contact { margin: 0 0 1.75rem; }
+.contact .button.block:last-child { margin-bottom: 0; }
+.form-actions { margin-top: 1.75rem; }
+.footnote { padding: 0; }
+.section > :last-child, .panel > :last-child { margin-bottom: 0; }
+.panel-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-size: 1.05rem; font-weight: 600; }
 .icon { width: 18px; height: 18px; flex: none; }
 
+/* ---------- the pet's picture: the photo, or the cartoon when there is none ---------- */
+.pet-picture {
+  display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden;
+  background: var(--pink-soft); border-radius: var(--radius-lg);
+}
+.pet-picture img { display: block; }
+.pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
+.pet-picture .character { width: 62%; height: auto; }
+
+/* Tag page: picture on top on phones, beside the text on wide screens. */
+.profile { position: relative; max-width: var(--max-narrow); margin: 0 auto; padding: 1.75rem 2rem 2.5rem; }
+/* Small round pen button in the top right corner, for the owner */
+.edit-pen {
+  position: absolute; top: 2.5rem; right: 2.75rem; z-index: 1;
+  display: flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+}
+.edit-pen:hover { color: var(--pink-ink); background: var(--pink-soft); }
+.edit-pen svg { width: 18px; height: 18px; }
+@media (min-width: 820px) { .edit-pen { top: 3rem; right: 1.5rem; } }
+.profile .pet-picture { margin-bottom: 1.75rem; }
+.profile .page-head { margin-bottom: 1.5rem; }
+@media (min-width: 640px) {
+  .profile { padding: 3rem 1.5rem; }
+}
+@media (min-width: 820px) {
+  .profile { display: grid; grid-template-columns: 300px 1fr; gap: 2.5rem; align-items: start; max-width: 880px; }
+  .profile .pet-picture { margin-bottom: 0; }
+}
+
+/* ---------- start page: a big pink paw ---------- */
+.intro { max-width: var(--max-narrow); margin: 0 auto; padding: clamp(3rem, 12vh, 7rem) 2.5rem 3rem; text-align: center; }
+.intro h1 { margin-bottom: .75rem; }
+.intro .lead { margin-bottom: 2.25rem; }
+.hero-paw {
+  display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 2.5rem;
+  background: var(--pink-soft); border-radius: 50%;
+}
+.hero-paw svg { width: 72px; height: 72px; fill: var(--pink); stroke: var(--pink-ink); stroke-width: 1.2; stroke-linejoin: round; }
+
 /* ---------- forms ---------- */
-label { display: block; margin-bottom: 1rem; font-weight: 600; font-size: .95rem; }
+label { display: block; margin-bottom: 1.5rem; font-weight: 500; font-size: .9rem; }
+.section > label:last-child, .panel > label:last-child { margin-bottom: 0; }
 input, textarea, select {
   display: block; width: 100%; margin-top: .35rem; padding: .7rem .9rem; min-height: 48px;
   font: inherit; font-weight: 400; color: var(--ink);
-  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
 }
 textarea { min-height: 110px; resize: vertical; }
 .hint { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
 /* A label + input pair that isn't wrapped in one <label> (e.g. password with a show button) */
-.field { margin-bottom: 1rem; }
+.field { margin-bottom: 1.5rem; }
 .field label { margin-bottom: 0; }
+
+/* File inputs: a small grey button, not a main action. */
+input[type=file] { min-height: 0; padding: .25rem 0; border: 0; background: transparent; font-size: .875rem; color: var(--muted); }
+input[type=file]::file-selector-button {
+  margin-right: .75rem; padding: .45rem .9rem;
+  font: inherit; font-weight: 500; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+}
+input[type=file]::file-selector-button:hover { background: var(--card); }
 
 /* Password input with the eye button inside its right edge */
 .password-field { position: relative; margin-top: .35rem; }
@@ -141,7 +205,6 @@ textarea { min-height: 110px; resize: vertical; }
   width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; margin: 0;
   color: var(--muted); background: none; border: 0; border-radius: 999px;
 }
-.password-toggle[hidden] { display: none; }
 .password-toggle:hover { color: var(--ink); background: var(--pink-soft); }
 .password-toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
 .password-toggle .eye-closed,
@@ -153,33 +216,37 @@ textarea { min-height: 110px; resize: vertical; }
 .inline { display: inline; }
 .inline select { display: inline-block; width: auto; margin: 0; min-height: 40px; padding: .3rem .6rem; }
 
-/* ---------- buttons ---------- */
+/* ---------- buttons ----------
+   Pink is for the one main action on a page. Everything else is white with a grey border. */
 button, .button {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 48px; padding: .55rem 1.4rem; margin: .25rem .25rem 0 0;
+  min-height: 48px; padding: .55rem 1.25rem; margin: .25rem .25rem 0 0;
   font: inherit; font-weight: 600; color: var(--ink); text-decoration: none;
-  background: var(--pink); border: 1.5px solid transparent; border-radius: 999px; cursor: pointer;
+  background: var(--pink); border: 1px solid transparent; border-radius: 999px; cursor: pointer;
 }
 button:hover, .button:hover { background: var(--pink-hover); color: var(--ink); }
-.secondary { background: var(--surface); border-color: var(--ink); }
-.secondary:hover { background: var(--bg); }
+.secondary { background: var(--surface); border-color: var(--line-strong); font-weight: 600; }
+.secondary:hover { background: var(--card); }
 .danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
 .danger:hover { background: var(--danger-soft); color: var(--danger); }
 .block { display: flex; width: 100%; margin: 0 0 .75rem; }
-.big { min-height: 56px; font-size: 1.05rem; }
+.big { min-height: 54px; }
+.button-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.button-row > * { flex: 1; }
+.button-row .button, .button-row button { margin: 0; }
 button.link { min-height: 0; padding: .4rem 0; margin: 0; background: none; border: 0; font-weight: 500; color: var(--ink); }
 button.link:hover { background: none; color: var(--pink-ink); }
 .actions .button, .actions button { min-height: 40px; padding: .3rem 1rem; font-size: .9rem; }
 
 /* ---------- messages ---------- */
-.notice { padding: .75rem 1rem; border-radius: var(--radius-sm); background: var(--pink-soft); color: var(--pink-ink); font-weight: 600; }
+.notice { padding: .75rem 1rem; border-radius: var(--radius-sm); background: var(--pink-soft); color: var(--pink-ink); font-weight: 500; }
 .notice.error { background: var(--danger-soft); color: var(--danger); }
 .field-error { display: block; margin-top: .3rem; font-weight: 400; font-size: .85rem; color: var(--danger); }
-.tip { padding: 1rem 1.1rem; border-radius: var(--radius); background: var(--bg); font-size: .9rem; }
-.chip { display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: var(--pink-soft); color: var(--pink-ink); font-size: .8rem; font-weight: 600; }
+.tip { padding: 1.25rem; margin-bottom: 1.5rem; border-radius: var(--radius); background: var(--card); font-size: .9rem; }
+.chip { display: inline-block; padding: .15rem .6rem; border-radius: 999px; background: var(--pink-soft); color: var(--pink-ink); font-size: .8rem; font-weight: 600; }
 
-/* ---------- my pets ---------- */
-.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; }
+/* ---------- my pets: colourful tiles with the cartoon peeking out of the corner ---------- */
+.pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
 .pet-tile {
   position: relative; overflow: hidden; min-height: 190px; padding: 1.1rem 1.1rem 1rem;
   display: flex; flex-direction: column; gap: .15rem;
@@ -192,6 +259,8 @@ button.link:hover { background: none; color: var(--pink-ink); }
 .pet-tile .tile-links { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; }
 .pet-tile .tile-links a { padding: .25rem .8rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
 .pet-tile img { position: absolute; right: -12px; bottom: -10px; width: 96px; height: auto; }
+/* The pet's own photo, when there is one, sits in the corner as a small rounded square */
+.pet-tile img.tile-photo { right: .75rem; bottom: .75rem; width: 72px; height: 72px; object-fit: cover; border: 3px solid var(--surface); border-radius: 14px; }
 
 /* ---------- tables (admin) ---------- */
 .table-scroll { overflow-x: auto; }
@@ -211,11 +280,22 @@ th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-al
   body { background: #fff; }
 }
 
-/* ---------- photo on the edit page ---------- */
-.photo-card h2 { margin-top: 0; }
-.photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+/* ---------- photo on the edit page: picture, then the file box, then the buttons ---------- */
+.photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .photo-row p { flex: 1; margin: 0; }
-.photo-preview { width: 120px; height: 120px; object-fit: cover; border-radius: var(--radius-sm); }
-.photo-preview.cartoon { object-fit: contain; }
-.photo-upload input[type=file] { padding: .5rem 0; border: 0; }
-.photo-card form + form { margin-top: .75rem; }
+.photo-row .pet-picture { width: 112px; flex: none; border-radius: var(--radius-sm); }
+.file-box { margin-bottom: 1.25rem; padding: 1rem; background: var(--surface); border-radius: var(--radius-sm); }
+.file-box .hint { margin-bottom: .6rem; }
+.photo-buttons { display: flex; gap: .5rem; }
+.photo-buttons button { flex: 1; margin: 0; }
+
+/* Start page and log in: content in the middle of the screen, nudged a little upwards
+   (more space below than above). 58px is the top bar. */
+.centered {
+  min-height: calc(100vh - 58px); min-height: calc(100svh - 58px);
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: 2rem; padding-bottom: 14vh;
+}
+@media (min-width: 640px) {
+  .card.simple.centered { margin-top: 0; margin-bottom: 0; }
+}

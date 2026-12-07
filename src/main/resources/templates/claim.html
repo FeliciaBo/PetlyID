@@ -4,8 +4,7 @@
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<main class="card">
-    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
+<main class="card simple">
     <div th:if="${takenByOther}">
         <h1>Already activated</h1>
         <p>This tag belongs to another account. If you think that's wrong, contact us.</p>

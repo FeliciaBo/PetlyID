@@ -3,8 +3,7 @@
 <head th:replace="~{fragments :: head('Something went wrong')}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
-<main class="card">
-    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
+<main class="card simple">
     <h1>Something went wrong</h1>
     <p>Please go back and try again.</p>
     <a class="button" th:href="@{/}">Home</a>
