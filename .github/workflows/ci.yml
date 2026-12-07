@@ -15,6 +15,7 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
-      # Builds the app and runs all tests (incl. the access rules).
+      # Builds the app and runs all tests (incl. the access rules) against a real
+      # PostgreSQL 17 that Testcontainers starts in Docker (built into ubuntu-latest).
       # Render is set to "After CI Checks Pass", so it only deploys if this succeeds.
       - run: mvn -B verify
