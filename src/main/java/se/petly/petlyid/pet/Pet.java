@@ -122,9 +122,9 @@ public class Pet implements Persistable<String> {
         updatedAt = Instant.now();
     }
 
-    /** Which character picture the pages show: the species' own, or the mascot. */
+    /** Which character picture the pages show: the species' own, or a paw print. */
     public String getCharacter() {
-        return species == null ? "mascot" : species.getCharacter();
+        return species == null ? "paw" : species.getCharacter();
     }
 
     /** Last update as a date in Swedish time, for showing on pages. */

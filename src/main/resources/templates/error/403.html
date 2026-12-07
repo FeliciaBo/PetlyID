@@ -3,8 +3,7 @@
 <head th:replace="~{fragments :: head('Not allowed')}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
-<main class="card">
-    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
+<main class="card simple">
     <h1>Not allowed</h1>
     <p>You don't have permission to do that. Owners can only change their own pets.</p>
     <a class="button" th:href="@{/my/pets}">My pets</a>

@@ -9,49 +9,58 @@
      Contact details: ONLY use the public... versions. They are null when the owner chose to
      hide the detail. This page is also the static archive page, which anyone can read. -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
-<body class="pink-top">
+<body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<main class="hero-page">
-    <div class="hero">
+<!-- The picture and the text are two separate blocks: on top of each other on phones,
+     side by side on wide screens. -->
+<main class="profile">
+    <th:block th:unless="${archive}">
+    <a sec:authorize="isAuthenticated()" class="edit-pen" th:href="@{/pets/{c}/edit(c=${pet.code})}"
+       th:attr="aria-label='Edit ' + ${pet.petName}" th:title="'Edit ' + ${pet.petName}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+    </a>
+    </th:block>
+    <div class="pet-picture">
         <!--/* In the static archive the photo sits next to this page: t/CODE/photo.jpg */-->
         <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName}"
              th:src="${archive} ? 'photo.jpg' : @{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
         <img th:unless="${photoVersion != null}" class="character" alt=""
              th:src="${archive} ? ${root} + 'images/pets/' + ${pet.character} + '.svg' : @{/images/pets/{c}.svg(c=${pet.character})}">
     </div>
-    <div class="sheet">
-        <p class="eyebrow">Hi! You found me</p>
-        <h1 th:text="${pet.petName}">Bella</h1>
-        <p class="muted" th:if="${pet.species != null or pet.breed != null}">
-            <span th:if="${pet.species}" th:text="${pet.species.label}">Dog</span><span
-                th:if="${pet.species != null and pet.breed != null}"> · </span><span
-                th:text="${pet.breed}">Labrador</span>
-        </p>
 
-        <div class="panel">
-            <p class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <span th:text="${pet.publicContactName != null} ? ('Please contact my owner, ' + ${pet.publicContactName}) : 'Please contact my owner'">Please contact my owner, Anna</span></p>
+    <div>
+        <div class="page-head">
+            <p class="eyebrow">Hi! You found me</p>
+            <h1 th:text="${pet.petName}">Bella</h1>
+            <p class="lead" th:if="${pet.species != null or pet.breed != null}">
+                <span th:if="${pet.species}" th:text="${pet.species.label}">Dog</span><span
+                    th:if="${pet.species != null and pet.breed != null}"> · </span><span
+                    th:text="${pet.breed}">Labrador</span>
+            </p>
+        </div>
+
+        <section class="contact">
+            <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
+                <span th:text="${pet.publicContactName != null} ? ('Please contact my owner, ' + ${pet.publicContactName}) : 'Please contact my owner'">Please contact my owner, Anna</span></h2>
             <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="'Call ' + ${pet.publicContactPhone}">Call 070-123 45 67</span></a>
             <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
                 <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="'Email ' + ${pet.publicContactEmail}">Email anna@example.se</span></a>
             <p class="muted" th:unless="${pet.hasPublicContact()}">My owner hasn't shared a phone number or email here.</p>
-        </div>
+        </section>
 
-        <div th:if="${pet.description}">
+        <section class="section" th:if="${pet.description}">
             <h2>About me</h2>
             <p th:text="${pet.description}">Friendly, a bit shy.</p>
-        </div>
+        </section>
 
-        <p class="muted small">
-            Tag <span th:text="${pet.code}">ABCD2345</span> ·
-            updated <span th:text="${pet.updatedDate}">2026-12-07</span>
-        </p>
-        <th:block th:unless="${archive}">
-        <a sec:authorize="isAuthenticated()" class="small"
-           th:href="@{/pets/{c}/edit(c=${pet.code})}">Edit (owner)</a>
-        </th:block>
+        <section class="footnote">
+            <p class="muted small">
+                Tag <span th:text="${pet.code}">ABCD2345</span> ·
+                updated <span th:text="${pet.updatedDate}">2026-12-07</span>
+            </p>
+        </section>
     </div>
 </main>
 </body>

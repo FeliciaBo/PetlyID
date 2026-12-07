@@ -7,17 +7,16 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <form class="card" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
-    <div class="title-row">
+    <div class="page-head">
         <h1>Edit <span th:text="${pet.petName ?: 'your pet'}">Bella</span></h1>
-        <img th:src="@{/images/pets/{c}.svg(c=${pet.character})}" alt="">
+        <p class="lead small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
+            Everything below is shown to anyone who scans the tag, except contact details you choose to hide.</p>
     </div>
-    <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
-        Everything below is shown to anyone who scans the tag, except contact details you choose to hide.</p>
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">
 
     <div class="panel">
-        <p class="panel-title"><svg th:replace="~{fragments :: icon-bone}"></svg>About the pet</p>
+        <h2>About the pet</h2>
         <label>Name
             <input th:field="*{petName}" required>
             <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
@@ -39,7 +38,7 @@
     </div>
 
     <div class="panel">
-        <p class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>Contact</p>
+        <h2>Contact</h2>
         <p class="hint">Untick "Show on the tag page" to keep a detail private. Hidden details
             are saved here but never shown to finders or in the archive.</p>
         <label>Name <input th:field="*{contactName}"></label>
@@ -55,21 +54,28 @@
             Your phone and email are both hidden, so whoever finds your pet has no way to reach you.</p>
     </div>
 
-    <button type="submit" class="block big">Save</button>
-    <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}">View tag page</a>
-    <a class="button secondary" th:href="@{/my/pets}">Back</a>
+    <div class="form-actions">
+        <button type="submit" class="block big">Save</button>
+        <div class="button-row">
+            <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}">Tag page</a>
+            <a class="button secondary" th:href="@{/my/pets}">My pets</a>
+        </div>
+    </div>
 </form>
 
 <!-- The photo has its own forms: a file upload can't share the form above.
      The CSRF token is also in the URL, so a too-big upload still gets a friendly message
      (the server may refuse to read the body, and with it the hidden token field). -->
-<section class="card photo-card">
+<div class="card photo-card">
+<section class="section">
     <h2>Photo on the tag page</h2>
     <div class="photo-row">
-        <img th:if="${photoVersion != null}" class="photo-preview" th:alt="'Photo of ' + ${pet.petName ?: 'your pet'}"
-             th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
-        <img th:unless="${photoVersion != null}" class="photo-preview cartoon" alt=""
-             th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+        <div class="pet-picture">
+            <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName ?: 'your pet'}"
+                 th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+            <img th:unless="${photoVersion != null}" class="character" alt=""
+                 th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+        </div>
         <p class="muted small" th:text="${photoVersion != null}
                 ? 'Anyone who scans the tag sees this photo.'
                 : 'No photo yet, so the tag page shows this cartoon. A real photo helps a finder recognise your pet.'">
@@ -77,18 +83,20 @@
     </div>
     <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token})}" method="post"
           enctype="multipart/form-data" class="photo-upload">
-        <label>Choose a photo <span class="hint" th:text="'JPEG, PNG or GIF, up to ' + ${maxUploadMb} + ' MB. We shrink it and remove hidden data such as where it was taken before saving.'">JPEG, PNG or GIF</span>
+        <label class="file-box">Choose a photo <span class="hint" th:text="'JPEG, PNG or GIF, up to ' + ${maxUploadMb} + ' MB. We shrink it and remove hidden data such as where it was taken.'">JPEG, PNG or GIF</span>
             <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required
                    th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
             <span class="field-error photo-too-big" hidden
                   th:text="'That photo is too big. Please choose one under ' + ${maxUploadMb} + ' MB.'"></span>
         </label>
-        <button type="submit" th:text="${photoVersion != null} ? 'Replace photo' : 'Upload photo'">Upload photo</button>
+        <div class="photo-buttons">
+            <button type="submit" th:text="${photoVersion != null} ? 'Replace photo' : 'Upload photo'">Upload photo</button>
+            <button th:if="${photoVersion != null}" type="submit" class="secondary" form="remove-photo">Remove photo</button>
+        </div>
     </form>
-    <form th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post">
-        <button type="submit" class="secondary">Remove photo</button>
-    </form>
+    <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post" hidden></form>
 </section>
+</div>
 <script>
     // Say "too big" right away instead of uploading megabytes first. The server checks too.
     document.querySelectorAll('.photo-upload input[type=file]').forEach(function (input) {

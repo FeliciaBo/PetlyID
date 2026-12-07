@@ -5,9 +5,7 @@
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<main class="card">
-    <img class="page-mascot" alt=""
-         th:src="${archive} ? ${root} + 'images/pets/mascot.svg' : @{/images/pets/mascot.svg}">
+<main class="card simple">
     <h1>This tag is no longer in use</h1>
     <p>This Petly ID tag has been retired and isn't linked to a pet any more.</p>
     <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span></p>

@@ -5,7 +5,9 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
-    <h1>My pets</h1>
+    <div class="page-head">
+        <h1>My pets</h1>
+    </div>
     <div th:replace="~{fragments :: messages}"></div>
 
     <p th:if="${#lists.isEmpty(pets)}">
@@ -21,7 +23,10 @@
                 <a th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
                 <a th:href="@{/t/{c}(c=${p.code})}">View</a>
             </span>
-            <img th:src="@{/images/pets/{c}.svg(c=${p.character})}" alt="">
+            <img th:if="${photoVersions[p.code] != null}" class="tile-photo" alt=""
+                 th:src="@{/t/{c}/photo.jpg(c=${p.code},v=${photoVersions[p.code]})}">
+            <img th:unless="${photoVersions[p.code] != null}" alt=""
+                 th:src="@{/images/pets/{c}.svg(c=${p.character})}">
         </li>
     </ul>
 

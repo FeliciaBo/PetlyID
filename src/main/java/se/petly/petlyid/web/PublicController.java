@@ -5,6 +5,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -39,9 +41,10 @@ public class PublicController {
         this.encoder = encoder;
     }
 
+    /** The start page. Someone who is already logged in goes straight to their pets. */
     @GetMapping("/")
-    public String home() {
-        return "index";
+    public String home(Authentication auth) {
+        return isLoggedIn(auth) ? "redirect:/my/pets" : "index";
     }
 
     /** The page the QR code opens. */
@@ -78,8 +81,12 @@ public class PublicController {
     }
 
     @GetMapping("/login")
-    public String login() {
-        return "login";
+    public String login(Authentication auth) {
+        return isLoggedIn(auth) ? "redirect:/my/pets" : "login";
+    }
+
+    private static boolean isLoggedIn(Authentication auth) {
+        return auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
     }
 
     @GetMapping("/register")

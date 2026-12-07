@@ -4,9 +4,11 @@
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<form class="card" th:action="@{/register}" th:object="${form}" method="post">
-    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
-    <h1>Create account</h1>
+<form class="card simple" th:action="@{/register}" th:object="${form}" method="post">
+    <div class="page-head">
+        <h1>Create account</h1>
+        <p class="lead">You need an account to activate a tag.</p>
+    </div>
 
     <label>Email
         <input th:field="*{email}" type="email" required autocomplete="email">
@@ -30,7 +32,7 @@
     </div>
 
     <button type="submit" class="block big">Create account</button>
-    <p class="small">Already have one? <a th:href="@{/login}">Log in</a></p>
+    <p class="small switch">Already have one? <a th:href="@{/login}">Log in</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>
