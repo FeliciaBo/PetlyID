@@ -61,6 +61,11 @@ public class AppUser {
         enabled = Boolean.FALSE;
     }
 
+    /** Replaces the stored hash. The caller has already checked the current password. */
+    public void changePasswordHash(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+    }
+
     public Long getId() { return id; }
     public Long getVersion() { return version; }
     public String getEmail() { return email; }

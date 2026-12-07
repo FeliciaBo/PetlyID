@@ -12,7 +12,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 /**
  * Who can open which pages:
  *   Visitor (not logged in): home page, scanned tag pages, login, register
- *   Owner:  + "My pets", activating tags, editing their own pets (checked in PetService)
+ *   Owner:  + "My pets", activating tags, editing their own pets (checked in PetService),
+ *           changing their own password (/my/password)
  *   Admin:  + everything under /admin, and editing every pet
  */
 @Configuration
