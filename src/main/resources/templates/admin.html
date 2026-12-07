@@ -23,15 +23,16 @@
         Test address. Don't print real tags until BASE_URL is set to your own domain.
     </p>
 
+    <div class="table-scroll">
     <table>
         <thead><tr><th>QR</th><th>Code</th><th>Pet</th><th>Owner</th><th></th></tr></thead>
         <tbody>
         <tr th:each="p : ${pets}">
             <td><a th:href="@{/admin/tags/{c}/qr.png(c=${p.code})}" target="_blank">
                 <img class="qr-small" th:src="@{/admin/tags/{c}/qr.png(c=${p.code})}" alt="QR"></a></td>
-            <td><a th:href="@{/t/{c}(c=${p.code})}" th:text="${p.code}">ABCD2345</a></td>
+            <td class="code"><a th:href="@{/t/{c}(c=${p.code})}" th:text="${p.code}">ABCD2345</a></td>
             <td th:text="${p.petName ?: '—'}">Bella</td>
-            <td th:text="${p.owner != null ? p.owner.email : 'Not activated'}">anna@example.se</td>
+            <td><span th:if="${p.owner != null}" th:text="${p.owner.email}">anna@example.se</span><span th:if="${p.owner == null}" class="chip">Not activated</span></td>
             <td class="actions">
                 <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
                 <a th:if="${p.owner != null}" class="button secondary"
@@ -42,9 +43,11 @@
         </tr>
         </tbody>
     </table>
+    </div>
 
     <!-- ================= USERS ================= -->
     <h2>Users</h2>
+    <div class="table-scroll">
     <table>
         <thead><tr><th>Email</th><th>Role</th><th></th></tr></thead>
         <tbody>
@@ -73,6 +76,7 @@
         </tr>
         </tbody>
     </table>
+    </div>
 </main>
 </body>
 </html>

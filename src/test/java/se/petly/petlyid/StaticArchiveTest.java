@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
@@ -55,7 +56,7 @@ class StaticArchiveTest {
 
         Pet bella = new Pet("BELLA234");
         bella.setPetName("Bella");
-        bella.setSpecies("Dog");
+        bella.setSpecies(Species.DOG);
         bella.setContactName("Anna");
         bella.setContactPhone("0701234567");
         bella.setContactEmail("bella-contact@test.se");
@@ -108,6 +109,9 @@ class StaticArchiveTest {
                 "t/BELLA234/index.html", "t/FREE2345/index.html", "t/OLD23456/index.html",
                 "index.html", "404.html", ".nojekyll", "css/style.css");
         assertThat(zip.get("css/style.css")).contains(".card");
+        // the design's font and pictures travel with it, so archive pages look the same
+        assertThat(zip).containsKeys("css/fonts/poppins-400.woff2", "images/pets/dog.svg",
+                "images/pets/mascot.svg", "images/favicon.svg");
     }
 
     @Test
@@ -150,6 +154,7 @@ class StaticArchiveTest {
         }
         // relative links, so the pages work wherever the files are served from
         assertThat(zip.get("t/BELLA234/index.html")).contains("href=\"../../css/style.css\"");
+        assertThat(zip.get("t/BELLA234/index.html")).contains("src=\"../../images/pets/dog.svg\"");
         assertThat(zip.get("index.html")).contains("href=\"css/style.css\"");
     }
 

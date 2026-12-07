@@ -13,15 +13,20 @@
         <em>Activate this tag</em>.
     </p>
 
-    <ul class="list">
-        <li th:each="p : ${pets}">
+    <ul class="pet-grid">
+        <li class="pet-tile" th:each="p : ${pets}">
             <strong th:text="${p.petName ?: 'Unnamed pet'}">Bella</strong>
-            <span class="muted" th:text="${p.code}">ABCD2345</span>
-            <span class="spacer"></span>
-            <a th:href="@{/t/{c}(c=${p.code})}">View</a>
-            <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
+            <span class="code" th:text="${p.code}">ABCD2345</span>
+            <span class="tile-links">
+                <a th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
+                <a th:href="@{/t/{c}(c=${p.code})}">View</a>
+            </span>
+            <img th:src="@{/images/pets/{c}.svg(c=${p.character})}" alt="">
         </li>
     </ul>
+
+    <p class="tip" th:unless="${#lists.isEmpty(pets)}"><strong>Got a new tag?</strong>
+        Scan it with your phone and choose <em>Activate this tag</em>.</p>
 </main>
 </body>
 </html>

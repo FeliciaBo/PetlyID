@@ -12,8 +12,8 @@ public class PetForm {
     @Size(max = 100)
     private String petName;
 
-    @Size(max = 50)
-    private String species;
+    /** Null means "not chosen". An unknown value fails binding and shows a form error. */
+    private Species species;
 
     @Size(max = 100)
     private String breed;
@@ -49,7 +49,7 @@ public class PetForm {
 
     public void applyTo(Pet pet) {
         pet.setPetName(clean(petName));
-        pet.setSpecies(clean(species));
+        pet.setSpecies(species);
         pet.setBreed(clean(breed));
         pet.setDescription(clean(description));
         pet.setContactName(clean(contactName));
@@ -67,8 +67,8 @@ public class PetForm {
     public void setVersion(Long version) { this.version = version; }
     public String getPetName() { return petName; }
     public void setPetName(String petName) { this.petName = petName; }
-    public String getSpecies() { return species; }
-    public void setSpecies(String species) { this.species = species; }
+    public Species getSpecies() { return species; }
+    public void setSpecies(Species species) { this.species = species; }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }
