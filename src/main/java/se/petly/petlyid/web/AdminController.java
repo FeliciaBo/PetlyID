@@ -4,6 +4,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -70,8 +71,13 @@ public class AdminController {
         if (count < 1 || count > MAX_TAGS_PER_BATCH) {
             redirect.addFlashAttribute("error", "Choose between 1 and " + MAX_TAGS_PER_BATCH + " tags.");
         } else {
-            petService.generate(count);
-            redirect.addFlashAttribute("message", count + " new tag(s) created.");
+            try {
+                petService.generate(count);
+                redirect.addFlashAttribute("message", count + " new tag(s) created.");
+            } catch (DataIntegrityViolationException e) {
+                // A generated code already existed; nothing was saved
+                redirect.addFlashAttribute("error", "Could not create the tags, please try again.");
+            }
         }
         return "redirect:/admin";
     }

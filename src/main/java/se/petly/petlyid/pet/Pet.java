@@ -1,6 +1,7 @@
 package se.petly.petlyid.pet;
 
 import jakarta.persistence.*;
+import org.springframework.data.domain.Persistable;
 import se.petly.petlyid.user.AppUser;
 
 import java.time.Instant;
@@ -14,11 +15,19 @@ import java.time.ZoneId;
  */
 @Entity
 @Table(name = "pet")
-public class Pet {
+public class Pet implements Persistable<String> {
 
     @Id
     @Column(length = 32)
     private String code;
+
+    /**
+     * The code is chosen by us, not the database, so Spring can't tell on its own whether
+     * a Pet is new. This flag tells it: new pets are INSERTed (a duplicate code then fails
+     * on the primary key) instead of silently overwriting an existing tag.
+     */
+    @Transient
+    private Boolean newEntity = Boolean.TRUE;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
@@ -59,6 +68,18 @@ public class Pet {
     void onUpdate() {
         updatedAt = Instant.now();
     }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+        newEntity = Boolean.FALSE;
+    }
+
+    @Override
+    public String getId() { return code; }
+
+    @Override
+    public boolean isNew() { return newEntity; }
 
     public boolean isClaimed() {
         return owner != null;
