@@ -12,15 +12,20 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetPhotoRepository;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.web.PublicController;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -30,7 +35,9 @@ import java.util.zip.ZipOutputStream;
  * It is also a backup of all public tag info.
  *
  * Zip layout (GitHub Pages serves /t/CODE from t/CODE/index.html):
- *   index.html, 404.html, .nojekyll, css/..., (images/, fonts/ ...), t/CODE/index.html
+ *   index.html, 404.html, .nojekyll, css/..., (images/, fonts/ ...), t/CODE/index.html,
+ *   t/CODE/photo.jpg (only for activated tags with a photo; it sits next to its page, so the
+ *   page links to it as plain "photo.jpg" and the addresses stay the same as on the live site)
  *
  * Pages are rendered with the SAME templates as the live site, with archive=true: no menu,
  * no edit or activate links, no forms or scripts, and relative links only.
@@ -42,11 +49,14 @@ public class ArchiveService {
     private static final Locale SWEDISH = Locale.forLanguageTag("sv");
 
     private final PetRepository pets;
+    private final PetPhotoRepository photos;
     private final ITemplateEngine templates;
     private final EntityManager entityManager;
 
-    public ArchiveService(PetRepository pets, ITemplateEngine templates, EntityManager entityManager) {
+    public ArchiveService(PetRepository pets, PetPhotoRepository photos,
+                          ITemplateEngine templates, EntityManager entityManager) {
         this.pets = pets;
+        this.photos = photos;
         this.templates = templates;
         this.entityManager = entityManager;
     }
@@ -70,9 +80,21 @@ public class ArchiveService {
         Slice<Pet> slice;
         do {
             slice = pets.findAllBy(page);
+            Set<String> withPhoto = new HashSet<>(photos.findCodesWithPhoto(
+                    slice.getContent().stream().map(Pet::getCode).toList()));
             for (Pet pet : slice) {
-                addText(zip, "t/" + pet.getCode() + "/index.html",
-                        render(PublicController.tagView(pet), "../../", Map.of("pet", pet)));
+                String view = PublicController.tagView(pet);
+                // Same rule as the live site: only the page for an activated tag shows a photo
+                boolean showPhoto = "tag".equals(view) && withPhoto.contains(pet.getCode());
+                Map<String, Object> variables = new HashMap<>();
+                variables.put("pet", pet);
+                variables.put("photoVersion", showPhoto ? 1L : null); // any value: "has a photo"
+                addText(zip, "t/" + pet.getCode() + "/index.html", render(view, "../../", variables));
+                if (showPhoto) {
+                    // loaded one at a time and forgotten again by clear() below, so memory stays small
+                    photos.findById(pet.getCode()).ifPresent(photo -> addBytes(zip,
+                            "t/" + pet.getCode() + "/photo.jpg", photo.getContent()));
+                }
             }
             entityManager.clear(); // forget this page's tags before loading the next
             page = slice.nextPageable();
@@ -108,8 +130,20 @@ public class ArchiveService {
     }
 
     private static void addText(ZipOutputStream zip, String path, String text) throws IOException {
+        addBytesChecked(zip, path, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void addBytes(ZipOutputStream zip, String path, byte[] bytes) {
+        try {
+            addBytesChecked(zip, path, bytes);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void addBytesChecked(ZipOutputStream zip, String path, byte[] bytes) throws IOException {
         zip.putNextEntry(new ZipEntry(path));
-        zip.write(text.getBytes(StandardCharsets.UTF_8));
+        zip.write(bytes);
         zip.closeEntry();
     }
 }

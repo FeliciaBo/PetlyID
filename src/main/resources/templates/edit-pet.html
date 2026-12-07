@@ -52,5 +52,47 @@
     <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}">View tag page</a>
     <a class="button secondary" th:href="@{/my/pets}">Back</a>
 </form>
+
+<!-- The photo has its own forms: a file upload can't share the form above.
+     The CSRF token is also in the URL, so a too-big upload still gets a friendly message
+     (the server may refuse to read the body, and with it the hidden token field). -->
+<section class="card photo-card">
+    <h2>Photo on the tag page</h2>
+    <div class="photo-row">
+        <img th:if="${photoVersion != null}" class="photo-preview" th:alt="'Photo of ' + ${pet.petName ?: 'your pet'}"
+             th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+        <img th:unless="${photoVersion != null}" class="photo-preview cartoon" alt=""
+             th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+        <p class="muted small" th:text="${photoVersion != null}
+                ? 'Anyone who scans the tag sees this photo.'
+                : 'No photo yet, so the tag page shows this cartoon. A real photo helps a finder recognise your pet.'">
+            No photo yet.</p>
+    </div>
+    <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token})}" method="post"
+          enctype="multipart/form-data" class="photo-upload">
+        <label>Choose a photo <span class="hint" th:text="'JPEG, PNG or GIF, up to ' + ${maxUploadMb} + ' MB. We shrink it and remove hidden data such as where it was taken before saving.'">JPEG, PNG or GIF</span>
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required
+                   th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
+            <span class="field-error photo-too-big" hidden
+                  th:text="'That photo is too big. Please choose one under ' + ${maxUploadMb} + ' MB.'"></span>
+        </label>
+        <button type="submit" th:text="${photoVersion != null} ? 'Replace photo' : 'Upload photo'">Upload photo</button>
+    </form>
+    <form th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post">
+        <button type="submit" class="secondary">Remove photo</button>
+    </form>
+</section>
+<script>
+    // Say "too big" right away instead of uploading megabytes first. The server checks too.
+    document.querySelectorAll('.photo-upload input[type=file]').forEach(function (input) {
+        var message = input.parentElement.querySelector('.photo-too-big');
+        input.addEventListener('change', function () {
+            var file = input.files[0];
+            var tooBig = file && file.size > Number(input.dataset.maxBytes);
+            message.hidden = !tooBig;
+            if (tooBig) input.value = '';
+        });
+    });
+</script>
 </body>
 </html>

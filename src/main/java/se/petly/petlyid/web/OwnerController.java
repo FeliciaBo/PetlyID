@@ -11,7 +11,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import se.petly.petlyid.pet.InvalidPhotoException;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetRepository;
@@ -19,6 +22,9 @@ import se.petly.petlyid.pet.PetService;
 import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
+
+import java.io.IOException;
+import java.time.Instant;
 
 /** Pages for logged-in owners (admins can use them too). */
 @Controller
@@ -83,8 +89,16 @@ public class OwnerController {
     public String editForm(@PathVariable String code,
                            @AuthenticationPrincipal UserDetails principal, Model model) {
         Pet pet = petService.getEditable(code, currentUser.require(principal));
-        model.addAttribute("pet", pet);
         model.addAttribute("form", PetForm.from(pet));
+        return editPage(pet, model);
+    }
+
+    /** The edit page, with the pet and its current photo (if any). */
+    private String editPage(Pet pet, Model model) {
+        model.addAttribute("pet", pet);
+        model.addAttribute("photoVersion",
+                petService.photoUploadedAt(pet).map(Instant::toEpochMilli).orElse(null));
+        model.addAttribute("maxUploadMb", MAX_UPLOAD_MB);
         return "edit-pet";
     }
 
@@ -96,18 +110,44 @@ public class OwnerController {
         AppUser me = currentUser.require(principal);
         Pet pet = petService.getEditable(code, me); // checks permission before anything else
         if (result.hasErrors()) {
-            model.addAttribute("pet", pet);
-            return "edit-pet";
+            return editPage(pet, model);
         }
         try {
             petService.update(code, me, form);
         } catch (OptimisticLockingFailureException e) {
             // Keep what they typed on screen so they can copy it before reloading
-            model.addAttribute("pet", pet);
             model.addAttribute("error", STALE_MESSAGE);
-            return "edit-pet";
+            return editPage(pet, model);
         }
         redirect.addFlashAttribute("message", "Saved ✓");
+        return "redirect:/pets/" + pet.getCode() + "/edit";
+    }
+
+    // ---------- the pet's photo (its own form, so a photo never needs the other fields) ----------
+
+    /** Must match spring.servlet.multipart.max-file-size in application.properties. */
+    public static final int MAX_UPLOAD_MB = 10;
+
+    @PostMapping("/pets/{code}/photo")
+    public String uploadPhoto(@PathVariable String code, @RequestParam("photo") MultipartFile file,
+                              @AuthenticationPrincipal UserDetails principal,
+                              RedirectAttributes redirect) throws IOException {
+        Pet pet = petService.getEditable(code, currentUser.require(principal)); // permission first
+        try {
+            petService.setPhoto(pet.getCode(), currentUser.require(principal), file.getBytes());
+            redirect.addFlashAttribute("message", "Photo saved ✓");
+        } catch (InvalidPhotoException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/pets/" + pet.getCode() + "/edit";
+    }
+
+    @PostMapping("/pets/{code}/photo/remove")
+    public String removePhoto(@PathVariable String code, @AuthenticationPrincipal UserDetails principal,
+                              RedirectAttributes redirect) {
+        Pet pet = petService.getEditable(code, currentUser.require(principal));
+        petService.removePhoto(pet.getCode(), currentUser.require(principal));
+        redirect.addFlashAttribute("message", "Photo removed. The tag page shows the cartoon again.");
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
 }

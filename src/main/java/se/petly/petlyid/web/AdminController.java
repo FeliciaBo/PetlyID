@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +16,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.archive.ArchiveService;
 import se.petly.petlyid.pet.Pet;
@@ -227,6 +229,36 @@ public class AdminController {
             redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
         }
         return "redirect:/admin";
+    }
+
+    /**
+     * Confirm page shown before Remove. Nothing changes here. Names the user and the tags
+     * that will be unlinked. The version the admin page showed is passed on to the form,
+     * so a change made since then is still refused on POST.
+     */
+    @GetMapping("/users/{id}/disable")
+    public String confirmDisableUser(@PathVariable Long id, @RequestParam Long version,
+                                     @AuthenticationPrincipal UserDetails principal,
+                                     Model model, RedirectAttributes redirect) {
+        AppUser user = users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getId().equals(currentUser.require(principal).getId())) {
+            redirect.addFlashAttribute("error", "You can't remove yourself.");
+            return "redirect:/admin";
+        }
+        if (!user.isEnabled()) {
+            redirect.addFlashAttribute("error", user.getEmail() + " is already removed.");
+            return "redirect:/admin";
+        }
+        if (!user.getVersion().equals(version)) {
+            // Changed since the admin page was shown: say so now instead of after Confirm
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            return "redirect:/admin";
+        }
+        model.addAttribute("user", user);
+        model.addAttribute("pets", pets.findByOwnerOrderByPetNameAsc(user));
+        model.addAttribute("version", version);
+        return "confirm-user";
     }
 
     @PostMapping("/users/{id}/disable")

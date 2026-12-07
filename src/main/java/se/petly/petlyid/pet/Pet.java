@@ -109,6 +109,11 @@ public class Pet implements Persistable<String> {
         owner = null;
     }
 
+    /** Marks the pet as changed now (e.g. a new photo), which also raises its version. */
+    public void touch() {
+        updatedAt = Instant.now();
+    }
+
     /** Which character picture the pages show: the species' own, or the mascot. */
     public String getCharacter() {
         return species == null ? "mascot" : species.getCharacter();

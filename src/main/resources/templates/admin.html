@@ -66,12 +66,8 @@
                 </form>
             </td>
             <td>
-                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/disable(id=${u.id})}"
-                      method="post" class="inline"
-                      onsubmit="return confirm('Remove this user? They can no longer log in, and their tags become not activated.')">
-                    <input type="hidden" name="version" th:value="${u.version}">
-                    <button type="submit" class="danger">Remove</button>
-                </form>
+                <a th:unless="${u.id == me.id}" class="button danger"
+                   th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}">Remove</a>
             </td>
         </tr>
         </tbody>

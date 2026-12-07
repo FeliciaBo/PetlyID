@@ -3,14 +3,18 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!-- What a VISITOR sees after scanning an activated tag. Design freely.
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
-                contactName, contactPhone, contactEmail, updatedDate, code, character -->
+                contactName, contactPhone, contactEmail, updatedDate, code, character
+                ${photoVersion}: set when the pet has a photo (null = show the species cartoon) -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
 <body class="pink-top">
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="hero-page">
     <div class="hero">
-        <img class="character" alt=""
+        <!--/* In the static archive the photo sits next to this page: t/CODE/photo.jpg */-->
+        <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName}"
+             th:src="${archive} ? 'photo.jpg' : @{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
+        <img th:unless="${photoVersion != null}" class="character" alt=""
              th:src="${archive} ? ${root} + 'images/pets/' + ${pet.character} + '.svg' : @{/images/pets/{c}.svg(c=${pet.character})}">
     </div>
     <div class="sheet">

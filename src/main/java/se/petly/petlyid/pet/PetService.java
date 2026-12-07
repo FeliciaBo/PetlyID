@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * All rules about who may do what with a tag live here, so they apply no matter
@@ -29,10 +30,14 @@ public class PetService {
     private static final String RETIRED_MESSAGE = "This tag is no longer in use";
 
     private final PetRepository pets;
+    private final PetPhotoRepository photos;
+    private final PhotoProcessor photoProcessor;
     private final SecureRandom random = new SecureRandom();
 
-    public PetService(PetRepository pets) {
+    public PetService(PetRepository pets, PetPhotoRepository photos, PhotoProcessor photoProcessor) {
         this.pets = pets;
+        this.photos = photos;
+        this.photoProcessor = photoProcessor;
     }
 
     public static String normalize(String code) {
@@ -68,6 +73,46 @@ public class PetService {
         Pet pet = getEditable(code, user);
         checkVersion(form.getVersion(), pet.getVersion());
         form.applyTo(pet); // saved automatically when the transaction ends
+    }
+
+    // ---------- the pet's photo ----------
+
+    /**
+     * Shrinks the upload, strips its EXIF data (PhotoProcessor) and stores it as the tag's photo,
+     * replacing any earlier one. Throws InvalidPhotoException if the file isn't a usable picture.
+     */
+    public void setPhoto(String code, AppUser user, byte[] upload) {
+        Pet pet = getEditable(code, user);
+        byte[] jpeg = photoProcessor.toStoredJpeg(upload);
+        PetPhoto photo = photos.findById(pet.getCode()).orElseGet(() -> new PetPhoto(pet.getCode()));
+        photo.replace(jpeg);
+        photos.save(photo);
+        pet.touch(); // the tag page's "updated" date
+    }
+
+    public void removePhoto(String code, AppUser user) {
+        Pet pet = getEditable(code, user);
+        if (photos.existsById(pet.getCode())) {
+            photos.deleteById(pet.getCode());
+            pet.touch();
+        }
+    }
+
+    /** The upload time of the tag's photo, if it has one (used to build a cache-safe photo URL). */
+    @Transactional(readOnly = true)
+    public Optional<Instant> photoUploadedAt(Pet pet) {
+        return photos.findUploadedAt(pet.getCode());
+    }
+
+    /** The photo a visitor may see: only for activated tags in use, the same rule as the tag page. */
+    @Transactional(readOnly = true)
+    public PetPhoto getPublicPhoto(String code) {
+        Pet pet = get(code);
+        if (pet.isRetired() || !pet.isClaimed()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No photo");
+        }
+        return photos.findById(pet.getCode())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No photo"));
     }
 
     /**
@@ -108,6 +153,7 @@ public class PetService {
         Pet pet = get(code);
         checkVersion(version, pet.getVersion());
         pet.setOwner(null);
+        photos.deleteById(pet.getCode()); // the next owner must never see the old pet's photo
     }
 
     /**
@@ -119,6 +165,7 @@ public class PetService {
         Pet pet = get(code);
         checkVersion(version, pet.getVersion());
         pet.retire();
+        photos.deleteById(pet.getCode());
     }
 
     /**
