@@ -15,6 +15,9 @@ public class PetForm {
     /** Null means "not chosen". An unknown value fails binding and shows a form error. */
     private Species species;
 
+    /** One of the set backgrounds. Null keeps the default; an unknown value fails binding. */
+    private PictureBackground background;
+
     @Size(max = 100)
     private String breed;
 
@@ -44,6 +47,7 @@ public class PetForm {
         f.version = pet.getVersion();
         f.petName = pet.getPetName();
         f.species = pet.getSpecies();
+        f.background = pet.getBackground();
         f.breed = pet.getBreed();
         f.description = pet.getDescription();
         f.contactName = pet.getContactName();
@@ -58,6 +62,7 @@ public class PetForm {
     public void applyTo(Pet pet) {
         pet.setPetName(clean(petName));
         pet.setSpecies(species);
+        pet.setBackground(background);
         pet.setBreed(clean(breed));
         pet.setDescription(clean(description));
         pet.setContactName(clean(contactName));
@@ -80,6 +85,8 @@ public class PetForm {
     public void setPetName(String petName) { this.petName = petName; }
     public Species getSpecies() { return species; }
     public void setSpecies(Species species) { this.species = species; }
+    public PictureBackground getBackground() { return background; }
+    public void setBackground(PictureBackground background) { this.background = background; }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }

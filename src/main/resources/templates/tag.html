@@ -21,7 +21,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
     </a>
     </th:block>
-    <div class="pet-picture">
+    <div class="pet-picture" th:classappend="${pet.background.cssClass}">
         <!--/* In the static archive the photo sits next to this page: t/CODE/photo.jpg */-->
         <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName}"
              th:src="${archive} ? 'photo.jpg' : @{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">

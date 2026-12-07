@@ -139,6 +139,11 @@ p { margin: 0 0 1rem; }
   background: var(--pink-soft); border-radius: var(--radius-lg);
 }
 .pet-picture img { display: block; }
+/* The set backgrounds owners can choose (PictureBackground.java) */
+.bg-pink { background: var(--pink-soft); }
+.bg-rose { background: var(--pink); }
+.bg-plum { background: var(--plum); }
+.bg-grey { background: #ececee; }
 .pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
 .pet-picture .character { width: 62%; height: auto; }
 
@@ -341,3 +346,14 @@ body:has(.tabbar) { padding-bottom: 4.5rem; }
   body:has(.tabbar) { padding-bottom: 0; }
   .top-only { display: inline; }
 }
+
+/* ---------- background picker on the edit page ---------- */
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .75rem; }
+legend h2 { margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.swatch { position: relative; margin: 0; text-align: center; font-size: .8rem; font-weight: 500; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.swatch .pet-picture { margin-bottom: .35rem; border-radius: var(--radius-sm); border: 2px solid transparent; }
+.swatch input:checked + .pet-picture { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+.swatch input:focus-visible + .pet-picture { outline: 3px solid var(--ink); outline-offset: 2px; }
