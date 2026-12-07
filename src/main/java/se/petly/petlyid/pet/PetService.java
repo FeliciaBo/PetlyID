@@ -96,8 +96,11 @@ public class PetService {
         return created;
     }
 
-    public void release(String code) {
-        get(code).setOwner(null);
+    /** Throws OptimisticLockingFailureException if the tag changed since the admin page was shown. */
+    public void release(String code, Long version) {
+        Pet pet = get(code);
+        checkVersion(version, pet.getVersion());
+        pet.setOwner(null);
     }
 
     /** Throws OptimisticLockingFailureException if the tag changed since the admin page was shown. */

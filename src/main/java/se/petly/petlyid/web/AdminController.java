@@ -84,9 +84,14 @@ public class AdminController {
     }
 
     @PostMapping("/tags/{code}/release")
-    public String release(@PathVariable String code, RedirectAttributes redirect) {
-        petService.release(code);
-        redirect.addFlashAttribute("message", "Tag " + code + " is no longer linked to an owner.");
+    public String release(@PathVariable String code, @RequestParam Long version,
+                          RedirectAttributes redirect) {
+        try {
+            petService.release(code, version);
+            redirect.addFlashAttribute("message", "Tag " + code + " is no longer linked to an owner.");
+        } catch (OptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+        }
         return "redirect:/admin";
     }
 

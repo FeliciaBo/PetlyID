@@ -36,6 +36,7 @@
                 <form th:if="${p.owner != null}" th:action="@{/admin/tags/{c}/release(c=${p.code})}"
                       method="post" class="inline"
                       onsubmit="return confirm('Unlink this tag from its owner?')">
+                    <input type="hidden" name="version" th:value="${p.version}">
                     <button type="submit" class="secondary">Unlink</button>
                 </form>
                 <form th:action="@{/admin/tags/{c}/delete(c=${p.code})}" method="post" class="inline"
