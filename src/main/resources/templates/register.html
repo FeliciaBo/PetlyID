@@ -11,17 +11,26 @@
         <input th:field="*{email}" type="email" required autocomplete="email">
         <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
     </label>
-    <label>Password (at least 10 characters)
-        <input name="password" type="password" required minlength="10" autocomplete="new-password">
+    <div class="field">
+        <label for="password">Password (at least 10 characters)</label>
+        <div class="password-field">
+            <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password">
+            <button th:replace="~{fragments :: passwordToggle('password')}"></button>
+        </div>
         <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
-    </label>
-    <label>Repeat password
-        <input name="confirmPassword" type="password" required autocomplete="new-password">
+    </div>
+    <div class="field">
+        <label for="confirmPassword">Repeat password</label>
+        <div class="password-field">
+            <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password">
+            <button th:replace="~{fragments :: passwordToggle('confirmPassword')}"></button>
+        </div>
         <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
-    </label>
+    </div>
 
     <button type="submit">Create account</button>
     <p class="small">Already have one? <a th:href="@{/login}">Log in</a></p>
 </form>
+<script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>
 </html>
