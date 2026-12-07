@@ -79,10 +79,15 @@ public class PetService {
 
     // ---------- admin only (checked by SecurityConfig for /admin/**) ----------
 
+    /**
+     * Creates new, unclaimed tags. If a code already exists, the primary key rejects it
+     * (DataIntegrityViolationException) and the whole batch is rolled back.
+     */
     public List<Pet> generate(int count) {
         List<Pet> created = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            created.add(pets.save(new Pet(newUniqueCode())));
+            // flush now, so a duplicate fails here as a DataIntegrityViolationException
+            created.add(pets.saveAndFlush(new Pet(newUniqueCode())));
         }
         return created;
     }
