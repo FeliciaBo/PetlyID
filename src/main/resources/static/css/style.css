@@ -139,6 +139,11 @@ p { margin: 0 0 1rem; }
   background: var(--pink-soft); border-radius: var(--radius-lg);
 }
 .pet-picture img { display: block; }
+/* The set backgrounds owners can choose (PictureBackground.java) */
+.bg-pink { background: var(--pink-soft); }
+.bg-rose { background: var(--pink); }
+.bg-plum { background: var(--plum); }
+.bg-grey { background: #ececee; }
 .pet-picture .pet-photo { width: 100%; height: 100%; object-fit: cover; }
 .pet-picture .character { width: 62%; height: auto; }
 
@@ -302,3 +307,53 @@ th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-al
 @media (min-width: 640px) {
   .card.simple.centered { margin-top: 0; margin-bottom: 0; }
 }
+/* The "+" tile at the end of My pets */
+.add-tile {
+  display: flex; align-items: center; justify-content: center; height: 100%; min-height: 190px;
+  color: var(--muted); text-decoration: none; background: var(--surface);
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius);
+}
+.add-tile:hover { color: var(--pink-ink); background: var(--pink-soft); border-color: var(--pink-ink); }
+.add-tile .plus { font-size: 2.75rem; font-weight: 300; line-height: 1; }
+
+/* ---------- profile ---------- */
+.details { margin: 0; }
+.details dt { font-size: .85rem; color: var(--muted); }
+.details dd { margin: 0 0 .75rem; font-weight: 500; overflow-wrap: anywhere; }
+
+/* ---------- bottom bar with icons (logged in, phones) ---------- */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; justify-content: space-around;
+  padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+  border-top: 1px solid var(--line);
+}
+.tabbar a {
+  flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  padding: .35rem .25rem; border-radius: var(--radius-sm);
+  font-size: .75rem; font-weight: 500; color: var(--muted); text-decoration: none;
+}
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar a[aria-current="page"] { color: var(--pink-ink); font-weight: 600; }
+.tabbar a[aria-current="page"] svg { fill: var(--pink-soft); }
+.tabbar a:hover { color: var(--ink); }
+body:has(.tabbar) { padding-bottom: 4.5rem; }
+.top-only { display: none; }
+.nav .nav-link[aria-current="page"] { color: var(--pink-ink); text-decoration: underline; text-decoration-color: var(--rose); }
+@media (min-width: 640px) {
+  .tabbar { display: none; }
+  body:has(.tabbar) { padding-bottom: 0; }
+  .top-only { display: inline; }
+}
+
+/* ---------- background picker on the edit page ---------- */
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .75rem; }
+legend h2 { margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.swatch { position: relative; margin: 0; text-align: center; font-size: .8rem; font-weight: 500; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.swatch .pet-picture { margin-bottom: .35rem; border-radius: var(--radius-sm); border: 2px solid transparent; }
+.swatch input:checked + .pet-picture { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+.swatch input:focus-visible + .pet-picture { outline: 3px solid var(--ink); outline-offset: 2px; }

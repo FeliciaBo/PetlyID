@@ -10,10 +10,7 @@
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
-    <p th:if="${#lists.isEmpty(pets)}">
-        You have no tags yet. Scan your pet's new tag with your phone and choose
-        <em>Activate this tag</em>.
-    </p>
+    <p class="lead" th:if="${#lists.isEmpty(pets)}">No pets yet. Add your first one with the +.</p>
 
     <ul class="pet-grid">
         <li class="pet-tile" th:each="p : ${pets}">
@@ -28,12 +25,13 @@
             <img th:unless="${photoVersions[p.code] != null}" alt=""
                  th:src="@{/images/pets/{c}.svg(c=${p.character})}">
         </li>
+        <li>
+            <a class="add-tile" th:href="@{/my/pets/add}" aria-label="Add a pet">
+                <span class="plus" aria-hidden="true">+</span>
+            </a>
+        </li>
     </ul>
 
-    <p class="tip" th:unless="${#lists.isEmpty(pets)}"><strong>Got a new tag?</strong>
-        Scan it with your phone and choose <em>Activate this tag</em>.</p>
-
-    <p class="small"><a th:href="@{/my/password}">Change password</a></p>
 </main>
 </body>
 </html>

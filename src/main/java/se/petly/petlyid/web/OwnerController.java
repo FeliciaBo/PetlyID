@@ -19,6 +19,7 @@ import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.pet.PetService;
+import se.petly.petlyid.pet.PictureBackground;
 import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
@@ -63,6 +64,26 @@ public class OwnerController {
 
     // ---------- activating a new tag ----------
 
+    /**
+     * "Add a pet" (the + on My pets): explains that each pet needs a tag, and takes the code
+     * printed on it. A known code goes on to the normal activate step.
+     */
+    @GetMapping("/my/pets/add")
+    public String addPet(@RequestParam(required = false) String code,
+                         @AuthenticationPrincipal UserDetails principal, Model model) {
+        currentUser.require(principal);
+        String normalized = PetService.normalize(code);
+        if (normalized.isEmpty()) {
+            return "add-pet";
+        }
+        if (!pets.existsById(normalized)) {
+            model.addAttribute("code", code.trim());
+            model.addAttribute("codeError", "We couldn't find a tag with that code. Check the code printed on the tag.");
+            return "add-pet";
+        }
+        return "redirect:/my/claim/" + normalized;
+    }
+
     @GetMapping("/my/claim/{code}")
     public String claimConfirm(@PathVariable String code,
                                @AuthenticationPrincipal UserDetails principal, Model model) {
@@ -91,6 +112,12 @@ public class OwnerController {
     @ModelAttribute("speciesOptions")
     public Species[] speciesOptions() {
         return Species.values();
+    }
+
+    /** The background choices on the edit page. */
+    @ModelAttribute("backgroundOptions")
+    public PictureBackground[] backgroundOptions() {
+        return PictureBackground.values();
     }
 
     // ---------- editing a pet (own pets for owners, any pet for admins) ----------
