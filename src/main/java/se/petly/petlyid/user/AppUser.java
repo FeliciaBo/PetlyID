@@ -30,6 +30,10 @@ public class AppUser {
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** Users are disabled, never deleted. A disabled user can't log in. */
+    @Column(nullable = false)
+    private Boolean enabled = Boolean.TRUE;
+
     protected AppUser() {
         // for JPA
     }
@@ -47,6 +51,14 @@ public class AppUser {
 
     public boolean isAdmin() {
         return role == Role.ADMIN;
+    }
+
+    public boolean isEnabled() {
+        return Boolean.TRUE.equals(enabled);
+    }
+
+    public void disable() {
+        enabled = Boolean.FALSE;
     }
 
     public Long getId() { return id; }

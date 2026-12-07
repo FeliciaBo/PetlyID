@@ -1,6 +1,7 @@
 package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -42,6 +43,9 @@ public class PublicController {
     public String tag(@PathVariable String code, Model model) {
         Pet pet = petService.get(code);
         model.addAttribute("pet", pet);
+        if (pet.isRetired()) {
+            return "tag-retired"; // never 404: the QR code is printed and someone scanned it
+        }
         return pet.isClaimed() ? "tag" : "tag-unclaimed";
     }
 
@@ -56,6 +60,8 @@ public class PublicController {
         return "register";
     }
 
+    private static final String EMAIL_TAKEN = "An account with this email already exists";
+
     /** Anyone can create an owner account. Admins are only made by other admins. */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result) {
@@ -63,13 +69,21 @@ public class PublicController {
             result.rejectValue("confirmPassword", "mismatch", "The passwords don't match");
         }
         if (form.getEmail() != null && users.existsByEmailIgnoreCase(form.getEmail().trim())) {
-            result.rejectValue("email", "taken", "An account with this email already exists");
+            result.rejectValue("email", "taken", EMAIL_TAKEN);
         }
         if (result.hasErrors()) {
             return "register";
         }
         String email = form.getEmail().trim().toLowerCase(Locale.ROOT);
-        users.save(new AppUser(email, encoder.encode(form.getPassword()), Role.OWNER));
+        try {
+            // flush now, so a duplicate email fails here and not after the redirect
+            users.saveAndFlush(new AppUser(email, encoder.encode(form.getPassword()), Role.OWNER));
+        } catch (DataIntegrityViolationException e) {
+            // Someone registered the same email between the check above and this insert.
+            // The unique constraint on app_user.email stopped it; show the normal message.
+            result.rejectValue("email", "taken", EMAIL_TAKEN);
+            return "register";
+        }
         return "redirect:/login?registered";
     }
 }

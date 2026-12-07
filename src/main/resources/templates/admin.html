@@ -36,12 +36,13 @@
                 <form th:if="${p.owner != null}" th:action="@{/admin/tags/{c}/release(c=${p.code})}"
                       method="post" class="inline"
                       onsubmit="return confirm('Unlink this tag from its owner?')">
+                    <input type="hidden" name="version" th:value="${p.version}">
                     <button type="submit" class="secondary">Unlink</button>
                 </form>
-                <form th:action="@{/admin/tags/{c}/delete(c=${p.code})}" method="post" class="inline"
-                      onsubmit="return confirm('Delete this tag? Its printed QR code will stop working.')">
+                <form th:action="@{/admin/tags/{c}/retire(c=${p.code})}" method="post" class="inline"
+                      onsubmit="return confirm('Retire this tag? Scanning it will say it is no longer in use. This cannot be undone.')">
                     <input type="hidden" name="version" th:value="${p.version}">
-                    <button type="submit" class="danger">Delete</button>
+                    <button type="submit" class="danger">Retire</button>
                 </form>
             </td>
         </tr>
@@ -68,9 +69,9 @@
                 </form>
             </td>
             <td>
-                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/delete(id=${u.id})}"
+                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/disable(id=${u.id})}"
                       method="post" class="inline"
-                      onsubmit="return confirm('Remove this user? Their tags become not activated.')">
+                      onsubmit="return confirm('Remove this user? They can no longer log in, and their tags become not activated.')">
                     <input type="hidden" name="version" th:value="${u.version}">
                     <button type="submit" class="danger">Remove</button>
                 </form>

@@ -26,6 +26,7 @@ public class PetService {
     /** No I, O, 0 or 1, so printed codes can't be misread. */
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 8;
+    private static final String RETIRED_MESSAGE = "This tag is no longer in use";
 
     private final PetRepository pets;
     private final SecureRandom random = new SecureRandom();
@@ -53,6 +54,9 @@ public class PetService {
 
     public Pet getEditable(String code, AppUser user) {
         Pet pet = get(code);
+        if (pet.isRetired()) {
+            throw new ResponseStatusException(HttpStatus.GONE, RETIRED_MESSAGE);
+        }
         if (!canEdit(pet, user)) {
             throw new AccessDeniedException("You can only edit your own pets");
         }
@@ -75,6 +79,9 @@ public class PetService {
         String normalized = normalize(code);
         int claimed = pets.claimIfUnowned(normalized, user, Instant.now());
         Pet pet = get(normalized); // 404 if the tag doesn't exist
+        if (pet.isRetired()) {
+            throw new ResponseStatusException(HttpStatus.GONE, RETIRED_MESSAGE);
+        }
         if (claimed == 0 && !pet.getOwner().getId().equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This tag is already activated by someone else");
         }
@@ -96,15 +103,22 @@ public class PetService {
         return created;
     }
 
-    public void release(String code) {
-        get(code).setOwner(null);
-    }
-
     /** Throws OptimisticLockingFailureException if the tag changed since the admin page was shown. */
-    public void delete(String code, Long version) {
+    public void release(String code, Long version) {
         Pet pet = get(code);
         checkVersion(version, pet.getVersion());
-        pets.delete(pet);
+        pet.setOwner(null);
+    }
+
+    /**
+     * Takes a tag out of use. It is never deleted: scanning it shows "no longer in use"
+     * and its code can't be created again.
+     * Throws OptimisticLockingFailureException if the tag changed since the admin page was shown.
+     */
+    public void retire(String code, Long version) {
+        Pet pet = get(code);
+        checkVersion(version, pet.getVersion());
+        pet.retire();
     }
 
     /**
