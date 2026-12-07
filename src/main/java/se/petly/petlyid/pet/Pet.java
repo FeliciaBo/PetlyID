@@ -49,6 +49,11 @@ public class Pet implements Persistable<String> {
     @Column(length = 20)
     private Species species;
 
+    /** Behind the photo or cartoon. Null in the database means the default, PINK. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PictureBackground background;
+
     private String breed;
 
     @Column(length = 2000)
@@ -132,6 +137,8 @@ public class Pet implements Persistable<String> {
     public String getPetName() { return petName; }
     public void setPetName(String petName) { this.petName = petName; }
     public Species getSpecies() { return species; }
+    public PictureBackground getBackground() { return background == null ? PictureBackground.PINK : background; }
+    public void setBackground(PictureBackground background) { this.background = background; }
     public void setSpecies(Species species) { this.species = species; }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }

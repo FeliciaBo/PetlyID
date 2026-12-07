@@ -38,6 +38,23 @@
     </div>
 
     <div class="panel">
+        <fieldset class="bg-picker">
+            <legend><h2>Picture background</h2>
+                <span class="hint">Shown behind the photo, or the cartoon if there is no photo</span></legend>
+            <div class="swatches">
+                <label class="swatch" th:each="b : ${backgroundOptions}">
+                    <input type="radio" th:field="*{background}" th:value="${b}">
+                    <span class="pet-picture" th:classappend="${b.cssClass}">
+                        <img class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+                    </span>
+                    <span th:text="${b.label}">Soft pink</span>
+                </label>
+            </div>
+            <span class="field-error" th:if="${#fields.hasErrors('background')}">Please choose one of the backgrounds</span>
+        </fieldset>
+    </div>
+
+    <div class="panel">
         <h2>Contact <span class="hint">Shown to whoever finds your pet</span></h2>
         <label>Name <input th:field="*{contactName}"></label>
         <label>Phone <input th:field="*{contactPhone}" type="tel"></label>
@@ -63,7 +80,7 @@
 <section class="section">
     <h2>Photo on the tag page</h2>
     <div class="photo-row">
-        <div class="pet-picture">
+        <div class="pet-picture" th:classappend="${pet.background.cssClass}">
             <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName ?: 'your pet'}"
                  th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
             <img th:unless="${photoVersion != null}" class="character" alt=""
