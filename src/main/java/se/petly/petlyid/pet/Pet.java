@@ -44,7 +44,11 @@ public class Pet implements Persistable<String> {
     private AppUser owner;
 
     private String petName;
-    private String species;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Species species;
+
     private String breed;
 
     @Column(length = 2000)
@@ -105,6 +109,11 @@ public class Pet implements Persistable<String> {
         owner = null;
     }
 
+    /** Which character picture the pages show: the species' own, or the mascot. */
+    public String getCharacter() {
+        return species == null ? "mascot" : species.getCharacter();
+    }
+
     /** Last update as a date in Swedish time, for showing on pages. */
     public LocalDate getUpdatedDate() {
         return updatedAt == null ? null : updatedAt.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
@@ -117,8 +126,8 @@ public class Pet implements Persistable<String> {
     public void setOwner(AppUser owner) { this.owner = owner; }
     public String getPetName() { return petName; }
     public void setPetName(String petName) { this.petName = petName; }
-    public String getSpecies() { return species; }
-    public void setSpecies(String species) { this.species = species; }
+    public Species getSpecies() { return species; }
+    public void setSpecies(Species species) { this.species = species; }
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }

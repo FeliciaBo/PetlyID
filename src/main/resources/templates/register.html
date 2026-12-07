@@ -5,6 +5,7 @@
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <form class="card" th:action="@{/register}" th:object="${form}" method="post">
+    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
     <h1>Create account</h1>
 
     <label>Email
@@ -20,7 +21,7 @@
         <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
     </label>
 
-    <button type="submit">Create account</button>
+    <button type="submit" class="block big">Create account</button>
     <p class="small">Already have one? <a th:href="@{/login}">Log in</a></p>
 </form>
 </body>

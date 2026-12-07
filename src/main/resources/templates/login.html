@@ -6,13 +6,14 @@
 
 <!-- Keep the field names "username" and "password": Spring Security expects them. -->
 <form class="card" th:action="@{/login}" method="post">
+    <img class="page-mascot" th:src="@{/images/pets/mascot.svg}" alt="">
     <h1>Log in</h1>
     <p class="notice" th:if="${param.registered}">Account created. Log in to continue.</p>
     <p class="notice error" th:if="${param.error}">Wrong email or password.</p>
 
     <label>Email <input name="username" type="text" required autocomplete="username" autofocus></label>
     <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-    <button type="submit">Log in</button>
+    <button type="submit" class="block big">Log in</button>
 
     <p class="small">No account yet? <a th:href="@{/register}">Create one</a></p>
 </form>

@@ -7,24 +7,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' · Petly ID'">Petly ID</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
-<nav th:fragment="nav" class="nav">
-    <a th:href="@{/}" class="brand">🐾 Petly ID</a>
-    <span class="spacer"></span>
-    <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
-    <a sec:authorize="isAuthenticated()" th:href="@{/my/pets}">My pets</a>
-    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
-    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
-        <button type="submit" class="link">Log out</button>
-    </form>
-</nav>
+<div th:fragment="nav" class="nav-wrap">
+    <nav class="nav">
+        <a th:href="@{/}" class="brand">Petly ID</a>
+        <span class="spacer"></span>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="nav-link">Log in</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/my/pets}" class="nav-link">My pets</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
+        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
+            <button type="submit" class="link">Log out</button>
+        </form>
+    </nav>
+</div>
 
 <div th:fragment="messages">
     <p class="notice" th:if="${message}" th:text="${message}"></p>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>
 </div>
+
+<!-- Small icons for headings (decorative, so hidden from screen readers). -->
+<svg th:fragment="icon-heart" class="icon" viewBox="0 0 24 24" fill="#db5a87" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.2 4.5 7 4.5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.8 0 6 3.8 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg>
+<svg th:fragment="icon-bone" class="icon" viewBox="0 0 24 24" fill="none" stroke="#db5a87" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5 14.5 17a2.5 2.5 0 1 0 3.5 2 2.5 2.5 0 1 0 2-3.5L12.5 8A2.5 2.5 0 1 0 9 6a2.5 2.5 0 1 0-2 3.5z"/></svg>
+<svg th:fragment="icon-phone" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+<svg th:fragment="icon-mail" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
 </body>
 </html>

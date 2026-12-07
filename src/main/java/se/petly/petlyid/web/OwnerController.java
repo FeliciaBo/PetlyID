@@ -16,6 +16,7 @@ import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.pet.PetService;
+import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
 
@@ -68,6 +69,12 @@ public class OwnerController {
         Pet pet = petService.claim(code, currentUser.require(principal));
         redirect.addFlashAttribute("message", "Tag activated! Now add your pet's details.");
         return "redirect:/pets/" + pet.getCode() + "/edit";
+    }
+
+    /** The species dropdown on the edit page. */
+    @ModelAttribute("speciesOptions")
+    public Species[] speciesOptions() {
+        return Species.values();
     }
 
     // ---------- editing a pet (own pets for owners, any pet for admins) ----------

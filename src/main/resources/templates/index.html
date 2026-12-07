@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="sv" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Welcome')}"></head>
-<body>
+<body class="pink-top">
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<main class="card">
-    <h1>Petly ID</h1>
-    <p>A QR tag on your pet's collar. If your pet gets lost, whoever finds it scans the tag
-        and sees how to reach you.</p>
-    <p class="muted" th:if="${param.logout}">You are logged out.</p>
-    <p>
-        <a class="button" th:href="@{/register}">Create account</a>
-        <a class="button secondary" th:href="@{/login}">Log in</a>
-    </p>
+<main class="hero-page">
+    <div class="hero">
+        <img th:src="@{/images/mascot-hero.svg}"
+             alt="The Petly ID mascot: a cute black Staffordshire bull terrier with a pink collar and a gold tag">
+    </div>
+    <div class="sheet">
+        <h1>A tag that helps lost pets get home</h1>
+        <p class="muted">A QR tag on your pet's collar. If your pet gets lost, whoever finds it scans the tag
+            and sees how to reach you.</p>
+        <p class="notice" th:if="${param.logout}">You are logged out.</p>
+        <a class="button block big" th:href="@{/register}">Create account</a>
+        <a class="button secondary block" th:href="@{/login}">Log in</a>
+    </div>
 </main>
 </body>
 </html>
