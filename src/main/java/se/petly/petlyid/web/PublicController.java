@@ -43,6 +43,11 @@ public class PublicController {
     public String tag(@PathVariable String code, Model model) {
         Pet pet = petService.get(code);
         model.addAttribute("pet", pet);
+        return tagView(pet);
+    }
+
+    /** Which template shows a scanned tag. Also used by the static archive, so both always match. */
+    public static String tagView(Pet pet) {
         if (pet.isRetired()) {
             return "tag-retired"; // never 404: the QR code is printed and someone scanned it
         }

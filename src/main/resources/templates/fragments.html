@@ -1,27 +1,32 @@
 <!DOCTYPE html>
 <html lang="sv" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<!-- Shared pieces used by every page. Change the menu or <head> here once. -->
+<!-- Shared pieces used by every page. Change the menu or <head> here once.
+     ${archive} is true when ArchiveService renders the static archive (GitHub Pages fallback):
+     then links are relative (${root} = path back to the archive root) and there is no menu,
+     because the archive has no login, forms or scripts. -->
 
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' · Petly ID'">Petly ID</title>
-    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/svg+xml" th:href="${archive} ? ${root} + 'images/favicon.svg' : @{/images/favicon.svg}">
+    <link rel="stylesheet" th:href="${archive} ? ${root} + 'css/style.css' : @{/css/style.css}">
 </head>
 
 <body>
 <div th:fragment="nav" class="nav-wrap">
     <nav class="nav">
-        <a th:href="@{/}" class="brand">Petly ID</a>
+        <a th:href="${archive} ? ${root} + 'index.html' : @{/}" class="brand">Petly ID</a>
         <span class="spacer"></span>
+        <th:block th:unless="${archive}">
         <a sec:authorize="isAnonymous()" th:href="@{/login}" class="nav-link">Log in</a>
         <a sec:authorize="isAuthenticated()" th:href="@{/my/pets}" class="nav-link">My pets</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link">Admin</a>
         <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
             <button type="submit" class="link">Log out</button>
         </form>
+        </th:block>
     </nav>
 </div>
 
@@ -35,5 +40,44 @@
 <svg th:fragment="icon-bone" class="icon" viewBox="0 0 24 24" fill="none" stroke="#db5a87" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5 14.5 17a2.5 2.5 0 1 0 3.5 2 2.5 2.5 0 1 0 2-3.5L12.5 8A2.5 2.5 0 1 0 9 6a2.5 2.5 0 1 0-2 3.5z"/></svg>
 <svg th:fragment="icon-phone" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
 <svg th:fragment="icon-mail" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+
+<!-- Show/hide password button. Put it right after a password input inside <div class="password-field">.
+     It stays hidden until the script below runs, so without JavaScript the plain field still works. -->
+<button th:fragment="passwordToggle(target)" type="button" class="password-toggle"
+        th:attr="aria-controls=${target}" aria-label="Show password" aria-pressed="false" hidden>
+    <svg class="eye-open" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <svg class="eye-closed" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+        <path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-7 0-11-7-11-7a19.5 19.5 0 0 1 5.1-5.9M9.9 5.2A9.9 9.9 0 0 1 12 5c7 0 11 7 11 7a19.6 19.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+</button>
+
+<!-- Wires up every .password-toggle on the page. Include once, at the end of <body>. -->
+<script th:fragment="passwordToggleScript">
+    document.querySelectorAll('.password-toggle').forEach(function (button) {
+        var input = document.getElementById(button.getAttribute('aria-controls'));
+        if (!input) return;
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            // The label stays "Show password"; aria-pressed tells screen readers if it's on.
+            button.setAttribute('aria-pressed', String(show));
+            input.focus();
+        });
+    });
+    // Never submit the password as visible text, so the browser treats it as a password when saving.
+    document.querySelectorAll('form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('.password-toggle').forEach(function (button) {
+                var input = document.getElementById(button.getAttribute('aria-controls'));
+                if (input) input.type = 'password';
+            });
+        });
+    });
+</script>
 </body>
 </html>

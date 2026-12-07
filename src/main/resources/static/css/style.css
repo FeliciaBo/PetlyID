@@ -123,6 +123,26 @@ input, textarea, select {
 }
 textarea { min-height: 110px; resize: vertical; }
 .hint { display: block; font-weight: 400; font-size: .85rem; color: var(--muted); }
+/* A label + input pair that isn't wrapped in one <label> (e.g. password with a show button) */
+.field { margin-bottom: 1rem; }
+.field label { margin-bottom: 0; }
+
+/* Password input with the eye button inside its right edge */
+.password-field { position: relative; margin-top: .35rem; }
+.password-field input { margin-top: 0; padding-right: 3rem; }
+.password-toggle {
+  position: absolute; top: 50%; right: .35rem; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; margin: 0;
+  color: var(--muted); background: none; border: 0; border-radius: 999px;
+}
+.password-toggle[hidden] { display: none; }
+.password-toggle:hover { color: var(--ink); background: var(--pink-soft); }
+.password-toggle:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.password-toggle .eye-closed,
+.password-toggle[aria-pressed="true"] .eye-open { display: none; }
+.password-toggle[aria-pressed="true"] .eye-closed { display: block; }
+
 .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
 .row input { width: 110px; margin: 0; }
 .inline { display: inline; }

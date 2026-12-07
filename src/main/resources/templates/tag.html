@@ -10,7 +10,8 @@
 
 <main class="hero-page">
     <div class="hero">
-        <img class="character" th:src="@{/images/pets/{c}.svg(c=${pet.character})}" alt="">
+        <img class="character" alt=""
+             th:src="${archive} ? ${root} + 'images/pets/' + ${pet.character} + '.svg' : @{/images/pets/{c}.svg(c=${pet.character})}">
     </div>
     <div class="sheet">
         <p class="eyebrow">Hi! You found me</p>
@@ -39,8 +40,10 @@
             Tag <span th:text="${pet.code}">ABCD2345</span> ·
             updated <span th:text="${pet.updatedDate}">2026-12-07</span>
         </p>
+        <th:block th:unless="${archive}">
         <a sec:authorize="isAuthenticated()" class="small"
            th:href="@{/pets/{c}/edit(c=${pet.code})}">Edit (owner)</a>
+        </th:block>
     </div>
 </main>
 </body>

@@ -12,10 +12,17 @@
     <p class="notice error" th:if="${param.error}">Wrong email or password.</p>
 
     <label>Email <input name="username" type="text" required autocomplete="username" autofocus></label>
-    <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+    <div class="field">
+        <label for="password">Password</label>
+        <div class="password-field">
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <button th:replace="~{fragments :: passwordToggle('password')}"></button>
+        </div>
+    </div>
     <button type="submit" class="block big">Log in</button>
 
     <p class="small">No account yet? <a th:href="@{/register}">Create one</a></p>
 </form>
+<script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>
 </html>

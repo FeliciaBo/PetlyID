@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<!-- Only used in the static archive (ArchiveService): its index.html and 404.html. -->
+<head th:replace="~{fragments :: head('Petly ID')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <h1 th:text="${notFound} ? 'Tag not found' : 'Petly ID'">Petly ID</h1>
+    <p th:if="${notFound}">There is no Petly ID tag at this address. Check the code printed on the tag.</p>
+    <p>Petly ID was a QR tag for pets. This is a read-only archive: scanning a tag still
+        shows the pet's details and how to contact the owner.</p>
+</main>
+</body>
+</html>
