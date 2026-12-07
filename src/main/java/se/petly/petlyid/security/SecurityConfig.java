@@ -12,7 +12,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 /**
  * Who can open which pages:
  *   Visitor (not logged in): home page, scanned tag pages, login, register
- *   Owner:  + "My pets", activating tags, editing their own pets (checked in PetService)
+ *   Owner:  + "My pets", activating tags, editing their own pets and photos (checked in PetService)
  *   Admin:  + everything under /admin, and editing every pet
  */
 @Configuration
@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/t/**", "/login", "/register",
                                  "/css/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/my/**", "/pets/*/edit").hasAnyRole("OWNER", "ADMIN")
+                .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove").hasAnyRole("OWNER", "ADMIN")
                 // Anything not listed above is blocked, so a new URL is closed until it gets a rule
                 .anyRequest().denyAll())
             .formLogin(form -> form

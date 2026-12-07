@@ -78,6 +78,12 @@
         </dependency>
 
         <!-- Excel export for the label printer app -->
+        <!-- Reads a photo's rotation (EXIF orientation) so phone photos aren't shown sideways -->
+        <dependency>
+            <groupId>com.drewnoakes</groupId>
+            <artifactId>metadata-extractor</artifactId>
+            <version>2.22.0</version>
+        </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>

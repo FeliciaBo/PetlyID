@@ -9,7 +9,7 @@ QR tags for pets. Scanning a tag shows the pet's info and how to reach the owner
 | Scan a tag and see the pet's info | ✓ | ✓ | ✓ |
 | Create an account | ✓ | | |
 | Activate a new tag (links it to your account) | | ✓ | ✓ |
-| Edit **own** pets | | ✓ | ✓ |
+| Edit **own** pets (and upload their photo) | | ✓ | ✓ |
 | Edit **every** pet | | | ✓ |
 | Create, print, unlink and retire tags | | | ✓ |
 | Change user roles, remove (disable) users | | | ✓ |
@@ -20,6 +20,13 @@ The rules are enforced on the server (`SecurityConfig` + `PetService`) and check
 **How a tag gets used:** an admin creates tags → prints the QR codes → the owner scans
 their new tag → "Activate this tag" → logs in or creates an account → fills in the pet's details.
 Tag codes are random (e.g. `K7MZ3QPA`), so nobody can guess other tags.
+
+**Pet photos:** owners can upload one photo per tag on the edit page; it replaces the species
+cartoon on the tag page. Photos are kept in the database (table `pet_photo`), because Render
+clears the disk on every deploy. `PhotoProcessor` turns each upload upright, shrinks it to
+about 80 KB and saves a new JPEG, so camera data such as GPS location is never stored.
+Unlinking or retiring a tag deletes its photo. In the static archive the photo is saved as
+`t/CODE/photo.jpg`, next to its page.
 
 ## Project layout
 
@@ -104,5 +111,4 @@ Render's free database expires after 30 days, so use it only for testing.
 ## Not built yet (good next steps)
 
 - "Forgot password" / change password (needs an email provider, SMTP)
-- A photo of the pet
 - A "lost" mode that highlights the pet as missing
