@@ -11,6 +11,7 @@
     <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
         Everything below is shown to anyone who scans the tag.</p>
     <div th:replace="~{fragments :: messages}"></div>
+    <input type="hidden" th:field="*{version}">
 
     <h2>About the pet</h2>
     <label>Name

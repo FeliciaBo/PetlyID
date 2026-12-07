@@ -1,6 +1,7 @@
 package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,9 @@ import se.petly.petlyid.user.AppUser;
 /** Pages for logged-in owners (admins can use them too). */
 @Controller
 public class OwnerController {
+
+    /** Shown when a form was based on an older version (also used by AdminController). */
+    static final String STALE_MESSAGE = "Someone else changed this, reload the page and try again.";
 
     private final PetService petService;
     private final PetRepository pets;
@@ -85,7 +89,14 @@ public class OwnerController {
             model.addAttribute("pet", pet);
             return "edit-pet";
         }
-        petService.update(code, me, form);
+        try {
+            petService.update(code, me, form);
+        } catch (OptimisticLockingFailureException e) {
+            // Keep what they typed on screen so they can copy it before reloading
+            model.addAttribute("pet", pet);
+            model.addAttribute("error", STALE_MESSAGE);
+            return "edit-pet";
+        }
         redirect.addFlashAttribute("message", "Saved ✓");
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }

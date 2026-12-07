@@ -5,6 +5,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -90,9 +91,14 @@ public class AdminController {
     }
 
     @PostMapping("/tags/{code}/delete")
-    public String deleteTag(@PathVariable String code, RedirectAttributes redirect) {
-        petService.delete(code);
-        redirect.addFlashAttribute("message", "Tag " + code + " deleted.");
+    public String deleteTag(@PathVariable String code, @RequestParam Long version,
+                            RedirectAttributes redirect) {
+        try {
+            petService.delete(code, version);
+            redirect.addFlashAttribute("message", "Tag " + code + " deleted.");
+        } catch (OptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+        }
         return "redirect:/admin";
     }
 
@@ -145,19 +151,27 @@ public class AdminController {
     // ---------- users ----------
 
     @PostMapping("/users/{id}/role")
-    public String changeRole(@PathVariable Long id, @RequestParam Role role,
+    public String changeRole(@PathVariable Long id, @RequestParam Role role, @RequestParam Long version,
                              @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         AppUser me = currentUser.require(principal);
-        userAdmin.changeRole(id, role, me);
-        redirect.addFlashAttribute("message", "Role updated. It takes effect the next time they log in.");
+        try {
+            userAdmin.changeRole(id, role, version, me);
+            redirect.addFlashAttribute("message", "Role updated. It takes effect the next time they log in.");
+        } catch (OptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+        }
         return "redirect:/admin";
     }
 
     @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable Long id, @AuthenticationPrincipal UserDetails principal,
-                             RedirectAttributes redirect) {
-        userAdmin.delete(id, currentUser.require(principal));
-        redirect.addFlashAttribute("message", "User removed. Their tags can be activated again.");
+    public String deleteUser(@PathVariable Long id, @RequestParam Long version,
+                             @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
+        try {
+            userAdmin.delete(id, version, currentUser.require(principal));
+            redirect.addFlashAttribute("message", "User removed. Their tags can be activated again.");
+        } catch (OptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+        }
         return "redirect:/admin";
     }
 }

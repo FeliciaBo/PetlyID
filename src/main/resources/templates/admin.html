@@ -40,6 +40,7 @@
                 </form>
                 <form th:action="@{/admin/tags/{c}/delete(c=${p.code})}" method="post" class="inline"
                       onsubmit="return confirm('Delete this tag? Its printed QR code will stop working.')">
+                    <input type="hidden" name="version" th:value="${p.version}">
                     <button type="submit" class="danger">Delete</button>
                 </form>
             </td>
@@ -58,6 +59,7 @@
                 <span th:if="${u.id == me.id}" th:text="${u.role}">ADMIN</span>
                 <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.id})}"
                       method="post" class="inline">
+                    <input type="hidden" name="version" th:value="${u.version}">
                     <select name="role">
                         <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
                                 th:selected="${r == u.role}">OWNER</option>
@@ -69,6 +71,7 @@
                 <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/delete(id=${u.id})}"
                       method="post" class="inline"
                       onsubmit="return confirm('Remove this user? Their tags become not activated.')">
+                    <input type="hidden" name="version" th:value="${u.version}">
                     <button type="submit" class="danger">Remove</button>
                 </form>
             </td>
