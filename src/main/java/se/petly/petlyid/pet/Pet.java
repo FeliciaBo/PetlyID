@@ -34,6 +34,11 @@ public class Pet implements Persistable<String> {
     @Column(nullable = false)
     private Long version;
 
+    /** Tags are retired, never deleted, so a printed code keeps working and is never reused. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private PetStatus status = PetStatus.ACTIVE;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
     private AppUser owner;
@@ -90,6 +95,16 @@ public class Pet implements Persistable<String> {
         return owner != null;
     }
 
+    public boolean isRetired() {
+        return status == PetStatus.RETIRED;
+    }
+
+    /** Takes the tag out of use and unlinks its owner. The row (and its code) stays. */
+    public void retire() {
+        status = PetStatus.RETIRED;
+        owner = null;
+    }
+
     /** Last update as a date in Swedish time, for showing on pages. */
     public LocalDate getUpdatedDate() {
         return updatedAt == null ? null : updatedAt.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
@@ -97,6 +112,7 @@ public class Pet implements Persistable<String> {
 
     public String getCode() { return code; }
     public Long getVersion() { return version; }
+    public PetStatus getStatus() { return status; }
     public AppUser getOwner() { return owner; }
     public void setOwner(AppUser owner) { this.owner = owner; }
     public String getPetName() { return petName; }

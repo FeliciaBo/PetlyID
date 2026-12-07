@@ -105,35 +105,35 @@ class OptimisticLockingTest {
                 .param("role", "ADMIN").param("version", "0"));
         commit();
 
-        mvc.perform(post("/admin/users/" + annaId + "/delete").with(csrf()).param("version", "0"))
+        mvc.perform(post("/admin/users/" + annaId + "/disable").with(csrf()).param("version", "0"))
                 .andExpect(flash().attribute("error", containsString(STALE)));
         commit();
 
-        assertThat(users.findById(annaId)).isPresent();
+        assertThat(users.findById(annaId).orElseThrow().isEnabled()).isTrue();
     }
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void deletingTagWithOldVersionIsRefused() throws Exception {
+    void retiringTagWithOldVersionIsRefused() throws Exception {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                 .param("petName", "Changed").param("version", "0"));
         commit();
 
-        mvc.perform(post("/admin/tags/BELLA234/delete").with(csrf()).param("version", "0"))
+        mvc.perform(post("/admin/tags/BELLA234/retire").with(csrf()).param("version", "0"))
                 .andExpect(flash().attribute("error", containsString(STALE)));
         commit();
 
-        assertThat(pets.findById("BELLA234")).isPresent();
+        assertThat(pets.findById("BELLA234").orElseThrow().isRetired()).isFalse();
     }
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void deletingWithCurrentVersionWorks() throws Exception {
-        mvc.perform(post("/admin/tags/BELLA234/delete").with(csrf()).param("version", "0"))
-                .andExpect(flash().attribute("message", containsString("deleted")));
+    void retiringWithCurrentVersionWorks() throws Exception {
+        mvc.perform(post("/admin/tags/BELLA234/retire").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("message", containsString("retired")));
         commit();
 
-        assertThat(pets.findById("BELLA234")).isEmpty();
+        assertThat(pets.findById("BELLA234").orElseThrow().isRetired()).isTrue();
     }
 
     @Test

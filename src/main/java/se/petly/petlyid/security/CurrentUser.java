@@ -20,7 +20,12 @@ public class CurrentUser {
         if (principal == null) {
             throw new AccessDeniedException("Not logged in");
         }
-        return users.findByEmailIgnoreCase(principal.getUsername())
+        AppUser user = users.findByEmailIgnoreCase(principal.getUsername())
                 .orElseThrow(() -> new AccessDeniedException("Account no longer exists"));
+        if (!user.isEnabled()) {
+            // Disabled while logged in: refuse right away, not only at the next login
+            throw new AccessDeniedException("Account disabled");
+        }
+        return user;
     }
 }

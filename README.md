@@ -11,8 +11,8 @@ QR tags for pets. Scanning a tag shows the pet's info and how to reach the owner
 | Activate a new tag (links it to your account) | | ✓ | ✓ |
 | Edit **own** pets | | ✓ | ✓ |
 | Edit **every** pet | | | ✓ |
-| Create, print, unlink and delete tags | | | ✓ |
-| Change user roles, remove users | | | ✓ |
+| Create, print, unlink and retire tags | | | ✓ |
+| Change user roles, remove (disable) users | | | ✓ |
 
 The rules are enforced on the server (`SecurityConfig` + `PetService`) and checked by
 `AccessRulesTest`, which runs on every push.

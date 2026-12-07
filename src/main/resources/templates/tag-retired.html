@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<!-- Shown when someone scans a tag an admin has retired. Never a 404: the code is printed. -->
+<head th:replace="~{fragments :: head('Tag not in use')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <h1>This tag is no longer in use</h1>
+    <p>This Petly ID tag has been retired and isn't linked to a pet any more.</p>
+    <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span></p>
+</main>
+</body>
+</html>
