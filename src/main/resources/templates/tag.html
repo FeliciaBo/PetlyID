@@ -30,8 +30,10 @@
         Tag <span th:text="${pet.code}">ABCD2345</span> ·
         updated <span th:text="${pet.updatedDate}">2026-12-07</span>
     </p>
+    <th:block th:unless="${archive}">
     <a sec:authorize="isAuthenticated()" class="small"
        th:href="@{/pets/{c}/edit(c=${pet.code})}">Edit (owner)</a>
+    </th:block>
 </main>
 </body>
 </html>
