@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<!-- How Petly ID handles personal data (GDPR). Open to everyone.
+     ${privacyName} and ${privacyEmail} come from PRIVACY_NAME and PRIVACY_EMAIL (null when not set).
+     Keep this page true: if the app starts storing something new, add it here. -->
+<head th:replace="~{fragments :: head('Privacy')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <div class="page-head">
+        <h1>Privacy</h1>
+        <p class="lead">What Petly ID stores about you, why, and for how long.</p>
+    </div>
+
+    <section class="section">
+        <h2>Who is responsible</h2>
+        <p>
+            <th:block th:if="${privacyName}">Petly ID is run by <strong th:text="${privacyName}">Anna Andersson</strong>
+                in Sweden, who is responsible for your personal data (the "data controller").</th:block>
+            <th:block th:unless="${privacyName}">Petly ID is a small service run from Sweden. The person who
+                runs it is responsible for your personal data (the "data controller").</th:block>
+            <th:block th:if="${privacyEmail}">For any question about your data, email
+                <a th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">privacy@example.se</a>.</th:block>
+            <th:block th:unless="${privacyEmail}">For any question about your data, contact the Petly ID admin.</th:block>
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>What we store and why</h2>
+        <ul>
+            <li><strong>Your account:</strong> email address, your password (only as a scrambled hash we
+                can't read), and when you joined. Needed to log you in and keep your pets yours.</li>
+            <li><strong>Your pets:</strong> name, species, breed, description, background colour and photo.
+                Photos are shrunk and saved as a new picture, so camera data such as GPS location is never kept.</li>
+            <li><strong>Your contact details on each tag:</strong> name, phone and email, and which of them you
+                show publicly. This is the point of the tag: so whoever finds your pet can reach you.</li>
+            <li><strong>Login attempts:</strong> the email typed and the time, to stop password guessing.
+                Deleted after 15 minutes, or when you log in.</li>
+            <li><strong>A login cookie</strong> that keeps you logged in. There are no tracking, analytics
+                or advertising cookies.</li>
+        </ul>
+        <p>The legal basis is our agreement with you (GDPR article 6.1 b): we need this data to run the
+            tag service you signed up for. Login attempts are kept to protect your account (legitimate
+            interest, article 6.1 f). We never sell your data or use it for marketing.</p>
+    </section>
+
+    <section class="section">
+        <h2>Who can see it</h2>
+        <ul>
+            <li><strong>Anyone who scans your tag</strong> sees the pet's details, photo and the contact
+                details you chose to show. Your email is hidden unless you tick "show publicly".</li>
+            <li><strong>Petly ID admins</strong> can see and edit every tag and see account emails, to help
+                owners and manage tags.</li>
+            <li><strong>Render</strong> (render.com) hosts the app and database in Frankfurt, in the EU. Like any
+                web host it keeps short-lived technical logs, such as IP addresses and pages visited.</li>
+        </ul>
+    </section>
+
+    <section class="section">
+        <h2>How long we keep it</h2>
+        <p>As long as you have an account. You can delete your account yourself on the Profile page:
+            your account and login attempts are deleted, and on each of your tags the pet's details,
+            photo and your contact details are erased. Copies can stay in the database backups for up to
+            7 days before they are overwritten.</p>
+    </section>
+
+    <section class="section">
+        <h2>When Petly ID becomes an archive</h2>
+        <p>About a year after launch, Petly ID plans to stop running as an app. Printed tags will keep
+            working: every tag page will be saved as a read-only copy on petlyid.github.io (hosted by
+            GitHub), so a finder can still reach you.</p>
+        <p>The copy shows exactly what the tag page showed publicly at that moment, and editing stops.
+            You'll be told a few weeks before. If you don't want your pet's page in the archive, change
+            what it shows or delete your account before then. After the switch, contact us to have a
+            page removed.</p>
+    </section>
+
+    <section class="section">
+        <h2>Your rights</h2>
+        <p>You can ask to see the data we have about you, get a copy of it, have it corrected or deleted,
+            or object to how we use it. You can change your pets' details yourself at any time, and delete
+            your account on the Profile page.</p>
+        <p>If you think we handle your data wrongly, you can complain to the Swedish Authority for Privacy
+            Protection, <a href="https://www.imy.se">IMY (imy.se)</a>.</p>
+    </section>
+
+    <p class="muted small">Last updated 7 December 2026.</p>
+</main>
+</body>
+</html>
