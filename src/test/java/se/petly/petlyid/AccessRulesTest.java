@@ -99,7 +99,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCanEditOwnPet() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("petName", "Bella Updated"))
+        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("petName", "Bella Updated").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella Updated");
     }
@@ -151,7 +151,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCanEditAnyPet() throws Exception {
-        mvc.perform(post("/pets/REX23456/edit").with(csrf()).param("petName", "Rex Updated"))
+        mvc.perform(post("/pets/REX23456/edit").with(csrf()).param("petName", "Rex Updated").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("REX23456").orElseThrow().getPetName()).isEqualTo("Rex Updated");
     }
@@ -190,7 +190,7 @@ class AccessRulesTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCannotDemoteThemselves() throws Exception {
         Long myId = users.findByEmailIgnoreCase("admin@test.se").orElseThrow().getId();
-        mvc.perform(post("/admin/users/" + myId + "/role").with(csrf()).param("role", "OWNER"))
+        mvc.perform(post("/admin/users/" + myId + "/role").with(csrf()).param("role", "OWNER").param("version", "0"))
                 .andExpect(status().isBadRequest());
     }
 }

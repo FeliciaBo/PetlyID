@@ -1,5 +1,6 @@
 package se.petly.petlyid.pet;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * All rules about who may do what with a tag live here, so they apply no matter
@@ -57,8 +59,10 @@ public class PetService {
         return pet;
     }
 
+    /** Throws OptimisticLockingFailureException if someone saved the pet after the form was shown. */
     public void update(String code, AppUser user, PetForm form) {
         Pet pet = getEditable(code, user);
+        checkVersion(form.getVersion(), pet.getVersion());
         form.applyTo(pet); // saved automatically when the transaction ends
     }
 
@@ -96,8 +100,22 @@ public class PetService {
         get(code).setOwner(null);
     }
 
-    public void delete(String code) {
-        pets.delete(get(code));
+    /** Throws OptimisticLockingFailureException if the tag changed since the admin page was shown. */
+    public void delete(String code, Long version) {
+        Pet pet = get(code);
+        checkVersion(version, pet.getVersion());
+        pets.delete(pet);
+    }
+
+    /**
+     * The version sent back by the form must match the database. @Version alone only
+     * catches changes during this request; this also catches changes made while the
+     * page was open.
+     */
+    private static void checkVersion(Long fromForm, Long current) {
+        if (!Objects.equals(fromForm, current)) {
+            throw new OptimisticLockingFailureException("Stale version " + fromForm + ", current is " + current);
+        }
     }
 
     private String newUniqueCode() {

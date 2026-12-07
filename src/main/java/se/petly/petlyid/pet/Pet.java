@@ -29,6 +29,11 @@ public class Pet implements Persistable<String> {
     @Transient
     private Boolean newEntity = Boolean.TRUE;
 
+    /** Raised by 1 on every update; an update based on an older version is refused. */
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
     private AppUser owner;
@@ -91,6 +96,7 @@ public class Pet implements Persistable<String> {
     }
 
     public String getCode() { return code; }
+    public Long getVersion() { return version; }
     public AppUser getOwner() { return owner; }
     public void setOwner(AppUser owner) { this.owner = owner; }
     public String getPetName() { return petName; }

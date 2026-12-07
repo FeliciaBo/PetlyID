@@ -1,11 +1,14 @@
 package se.petly.petlyid.user;
 
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
+
+import java.util.Objects;
 
 /**
  * Admin actions on users. An admin can never change or remove their own account,
@@ -23,24 +26,34 @@ public class UserAdminService {
         this.pets = pets;
     }
 
-    public void changeRole(Long userId, Role role, AppUser actingAdmin) {
+    /** Throws OptimisticLockingFailureException if the user changed since the admin page was shown. */
+    public void changeRole(Long userId, Role role, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't change your own role");
         }
+        checkVersion(version, user.getVersion());
         user.setRole(role);
     }
 
     /** Removes the account. Their tags become "not activated" again. */
-    public void delete(Long userId, AppUser actingAdmin) {
+    public void delete(Long userId, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't remove yourself");
         }
+        checkVersion(version, user.getVersion());
         for (Pet pet : pets.findByOwnerOrderByPetNameAsc(user)) {
             pet.setOwner(null);
         }
         users.delete(user);
+    }
+
+    /** The version sent back by the admin page must match the database. */
+    private static void checkVersion(Long fromForm, Long current) {
+        if (!Objects.equals(fromForm, current)) {
+            throw new OptimisticLockingFailureException("Stale version " + fromForm + ", current is " + current);
+        }
     }
 
     private AppUser find(Long id) {

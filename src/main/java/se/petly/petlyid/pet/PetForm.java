@@ -31,8 +31,12 @@ public class PetForm {
     @Size(max = 255)
     private String contactEmail;
 
+    /** The pet's version when the form was shown; sent back in a hidden field. */
+    private Long version;
+
     public static PetForm from(Pet pet) {
         PetForm f = new PetForm();
+        f.version = pet.getVersion();
         f.petName = pet.getPetName();
         f.species = pet.getSpecies();
         f.breed = pet.getBreed();
@@ -59,6 +63,8 @@ public class PetForm {
         return t.isEmpty() ? null : t;
     }
 
+    public Long getVersion() { return version; }
+    public void setVersion(Long version) { this.version = version; }
     public String getPetName() { return petName; }
     public void setPetName(String petName) { this.petName = petName; }
     public String getSpecies() { return species; }

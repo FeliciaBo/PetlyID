@@ -12,6 +12,11 @@ public class AppUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Raised by 1 on every update; an update based on an older version is refused. */
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @Column(nullable = false, unique = true)
     private String email;
 
@@ -45,6 +50,7 @@ public class AppUser {
     }
 
     public Long getId() { return id; }
+    public Long getVersion() { return version; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }

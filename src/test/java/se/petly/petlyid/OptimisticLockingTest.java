@@ -1,0 +1,148 @@
+package se.petly.petlyid;
+
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.user.AppUser;
+import se.petly.petlyid.user.AppUserRepository;
+import se.petly.petlyid.user.Role;
+
+import java.time.Instant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Two people working from the same page: the first save wins, the second one is told
+ * "Someone else changed this" and changes nothing.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class OptimisticLockingTest {
+
+    private static final String STALE = "Someone else changed this";
+
+    @Autowired MockMvc mvc;
+    @Autowired AppUserRepository users;
+    @Autowired PetRepository pets;
+    @Autowired EntityManager em;
+
+    Long annaId;
+
+    @BeforeEach
+    void setUp() {
+        AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
+        users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
+        annaId = anna.getId();
+
+        Pet bella = new Pet("BELLA234");
+        bella.setPetName("Bella");
+        bella.setOwner(anna);
+        pets.save(bella);
+        em.flush();
+    }
+
+    /** Ends the "request" like a real commit would: writes changes and raises versions. */
+    private void commit() {
+        em.flush();
+        em.clear();
+    }
+
+    @Test
+    @WithMockUser(username = "anna@test.se", roles = "OWNER")
+    void secondPetEditWithOldVersionLoses() throws Exception {
+        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+                        .param("petName", "First").param("version", "0"))
+                .andExpect(status().is3xxRedirection());
+        commit();
+
+        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+                        .param("petName", "Second").param("version", "0"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(STALE)))
+                .andExpect(content().string(containsString("Second"))); // their input is kept
+        commit();
+
+        assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("First");
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void secondRoleChangeWithOldVersionLoses() throws Exception {
+        mvc.perform(post("/admin/users/" + annaId + "/role").with(csrf())
+                        .param("role", "ADMIN").param("version", "0"))
+                .andExpect(flash().attribute("message", containsString("Role updated")));
+        commit();
+
+        mvc.perform(post("/admin/users/" + annaId + "/role").with(csrf())
+                        .param("role", "OWNER").param("version", "0"))
+                .andExpect(flash().attribute("error", containsString(STALE)));
+        commit();
+
+        assertThat(users.findById(annaId).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void removingUserWithOldVersionIsRefused() throws Exception {
+        mvc.perform(post("/admin/users/" + annaId + "/role").with(csrf())
+                .param("role", "ADMIN").param("version", "0"));
+        commit();
+
+        mvc.perform(post("/admin/users/" + annaId + "/delete").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("error", containsString(STALE)));
+        commit();
+
+        assertThat(users.findById(annaId)).isPresent();
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void deletingTagWithOldVersionIsRefused() throws Exception {
+        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+                .param("petName", "Changed").param("version", "0"));
+        commit();
+
+        mvc.perform(post("/admin/tags/BELLA234/delete").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("error", containsString(STALE)));
+        commit();
+
+        assertThat(pets.findById("BELLA234")).isPresent();
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void deletingWithCurrentVersionWorks() throws Exception {
+        mvc.perform(post("/admin/tags/BELLA234/delete").with(csrf()).param("version", "0"))
+                .andExpect(flash().attribute("message", containsString("deleted")));
+        commit();
+
+        assertThat(pets.findById("BELLA234")).isEmpty();
+    }
+
+    @Test
+    void claimingATagRaisesItsVersion() {
+        pets.save(new Pet("FREE2345"));
+        commit();
+
+        pets.claimIfUnowned("FREE2345", users.findById(annaId).orElseThrow(), Instant.now());
+
+        assertThat(pets.findById("FREE2345").orElseThrow().getVersion()).isEqualTo(1L);
+    }
+}
