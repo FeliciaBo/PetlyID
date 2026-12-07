@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Two people working from the same page: the first save wins, the second one is told
- * "Someone else changed this" and changes nothing.
+ * "Någon annan har ändrat det här" and changes nothing.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class OptimisticLockingTest {
 
-    private static final String STALE = "Someone else changed this";
+    private static final String STALE = "Någon annan har ändrat det här";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -87,7 +87,7 @@ class OptimisticLockingTest {
     void secondRoleChangeWithOldVersionLoses() throws Exception {
         mvc.perform(post("/admin/users/" + annaId + "/role").with(csrf())
                         .param("role", "ADMIN").param("version", "0"))
-                .andExpect(flash().attribute("message", containsString("Role updated")));
+                .andExpect(flash().attribute("message", containsString("Rollen är ändrad")));
         commit();
 
         mvc.perform(post("/admin/users/" + annaId + "/role").with(csrf())
@@ -130,7 +130,7 @@ class OptimisticLockingTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void retiringWithCurrentVersionWorks() throws Exception {
         mvc.perform(post("/admin/tags/BELLA234/retire").with(csrf()).param("version", "0"))
-                .andExpect(flash().attribute("message", containsString("retired")));
+                .andExpect(flash().attribute("message", containsString("tagen ur bruk")));
         commit();
 
         assertThat(pets.findById("BELLA234").orElseThrow().isRetired()).isTrue();
@@ -154,7 +154,7 @@ class OptimisticLockingTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void unlinkingWithCurrentVersionWorks() throws Exception {
         mvc.perform(post("/admin/tags/BELLA234/release").with(csrf()).param("version", "0"))
-                .andExpect(flash().attribute("message", containsString("no longer linked")));
+                .andExpect(flash().attribute("message", containsString("inte längre kopplad")));
         commit();
 
         Pet bella = pets.findById("BELLA234").orElseThrow();

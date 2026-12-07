@@ -39,7 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class ConfirmRemoveUserTest {
 
-    private static final String STALE = "Someone else changed this";
+    private static final String STALE = "Någon annan har ändrat det här";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -100,18 +100,18 @@ class ConfirmRemoveUserTest {
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Remove anna@test.se?"),
-                        containsString("OWNER"),
-                        containsString("no longer be able to log in"),
-                        containsString("These 2 tags will be unlinked"),
+                        containsString("Ta bort anna@test.se?"),
+                        containsString("Ägare"),
+                        containsString("kan inte logga in längre"),
+                        containsString("De här 2 brickorna kopplas bort"),
                         containsString("BELLA234"),
                         containsString("Bella"),
                         containsString("REXX2345"),
                         containsString("Rex"),
                         containsString("action=\"/admin/users/" + annaId + "/disable\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Confirm remove"),
-                        containsString("Cancel"))));
+                        containsString("Bekräfta borttagning"),
+                        containsString("Avbryt"))));
         commit();
 
         assertThat(anna().isEnabled()).isTrue();
@@ -125,9 +125,9 @@ class ConfirmRemoveUserTest {
         mvc.perform(get("/admin/users/" + bertilId + "/disable").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Remove bertil@test.se?"),
-                        containsString("They have no tags."),
-                        not(containsString("will be unlinked")))));
+                        containsString("Ta bort bertil@test.se?"),
+                        containsString("Personen har inga brickor."),
+                        not(containsString("kopplas bort från personen")))));
     }
 
     @Test
@@ -137,7 +137,7 @@ class ConfirmRemoveUserTest {
                 .andExpect(status().isOk());
         mvc.perform(post("/admin/users/" + annaId + "/disable").with(csrf()).param("version", "0"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("message", containsString("User removed")));
+                .andExpect(flash().attribute("message", containsString("Användaren är borttagen")));
         commit();
 
         assertThat(anna().isEnabled()).isFalse();
@@ -184,7 +184,7 @@ class ConfirmRemoveUserTest {
     void confirmForYourselfGoesBack() throws Exception {
         mvc.perform(get("/admin/users/" + adminId + "/disable").param("version", "0"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("error", containsString("can't remove yourself")));
+                .andExpect(flash().attribute("error", containsString("kan inte ta bort dig själv")));
     }
 
     @Test
@@ -195,7 +195,7 @@ class ConfirmRemoveUserTest {
 
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "1"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("error", containsString("already removed")));
+                .andExpect(flash().attribute("error", containsString("redan borttagen")));
     }
 
     @Test

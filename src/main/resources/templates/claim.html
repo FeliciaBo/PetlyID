@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Activate tag')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{claim.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple">
     <div th:if="${takenByOther}">
-        <h1>Already activated</h1>
-        <p>This tag belongs to another account. If you think that's wrong, contact us.</p>
+        <h1 th:text="#{claim.takenHeading}">Redan aktiverad</h1>
+        <p th:text="#{claim.takenText}">Den här brickan tillhör ett annat konto.</p>
     </div>
 
     <form th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}" method="post">
-        <h1>Activate tag <span th:text="${pet.code}">ABCD2345</span>?</h1>
-        <p>The tag will be linked to your account and you can add your pet's details.</p>
-        <button type="submit">Yes, activate it</button>
-        <a class="button secondary" th:href="@{/my/pets}">Cancel</a>
+        <h1 th:text="#{claim.heading(${pet.code})}">Aktivera bricka ABCD2345?</h1>
+        <p th:text="#{claim.text}">Brickan kopplas till ditt konto.</p>
+        <button type="submit" th:text="#{claim.confirm}">Ja, aktivera den</button>
+        <a class="button secondary" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
     </form>
 </main>
 </body>

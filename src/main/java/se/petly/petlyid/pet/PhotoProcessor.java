@@ -43,11 +43,12 @@ public class PhotoProcessor {
     /** Refuse pictures this big before decoding them (a small file can unpack to gigabytes). */
     private static final long MAX_PIXELS = 50_000_000L;
 
-    static final String NOT_A_PICTURE = "That file isn't a picture we can read. Please choose a JPEG, PNG or GIF photo.";
+    /** Keys of the texts in messages.properties, shown to the owner by OwnerController. */
+    static final String NOT_A_PICTURE = "photo.notPicture";
 
     public byte[] toStoredJpeg(byte[] upload) {
         if (upload == null || upload.length == 0) {
-            throw new InvalidPhotoException("Please choose a photo first.");
+            throw new InvalidPhotoException("photo.missing");
         }
         BufferedImage original = decode(upload);
         BufferedImage upright = applyOrientation(original, readOrientation(upload));
@@ -83,7 +84,7 @@ public class PhotoProcessor {
                 reader.setInput(in, true, true); // ignore metadata: we only want the pixels
                 long pixels = (long) reader.getWidth(0) * reader.getHeight(0);
                 if (pixels > MAX_PIXELS) {
-                    throw new InvalidPhotoException("That photo is too large. Please choose one under 50 megapixels.");
+                    throw new InvalidPhotoException("photo.tooManyPixels");
                 }
                 BufferedImage image = reader.read(0);
                 if (image == null) {

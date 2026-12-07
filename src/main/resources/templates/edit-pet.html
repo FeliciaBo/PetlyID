@@ -1,81 +1,79 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- Where owners (and admins) edit a pet. Each input's th:field must match a
      field in PetForm.java. Everything else is yours to design. -->
-<head th:replace="~{fragments :: head('Edit pet')}"></head>
+<head th:replace="~{fragments :: head(#{editPet.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <form class="card" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
     <div class="page-head">
-        <h1>Edit <span th:text="${pet.petName ?: 'your pet'}">Bella</span></h1>
-        <p class="lead small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
-            Everything below is shown to anyone who scans the tag, except contact details you choose to hide.</p>
+        <h1 th:text="#{editPet.heading(${pet.petName} ?: #{editPet.yourPet})}">Ändra Bella</h1>
+        <p class="lead small" th:text="#{editPet.lead(${pet.code})}">Bricka ABCD2345 · Allt nedan visas för alla som skannar brickan.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">
 
     <div class="panel">
-        <h2>About the pet</h2>
-        <label>Name
+        <h2 th:text="#{editPet.about}">Om djuret</h2>
+        <label><th:block th:text="#{editPet.name}">Namn</th:block>
             <input th:field="*{petName}" required>
             <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
         </label>
-        <label>Species
+        <label><th:block th:text="#{editPet.species}">Djurslag</th:block>
             <select th:field="*{species}">
-                <option value="">Choose…</option>
-                <option th:each="s : ${speciesOptions}" th:value="${s}" th:text="${s.label}">Dog</option>
+                <option value="" th:text="#{editPet.choose}">Välj…</option>
+                <option th:each="s : ${speciesOptions}" th:value="${s}" th:text="#{${s.messageKey}}">Hund</option>
             </select>
-            <span class="field-error" th:if="${#fields.hasErrors('species')}">Please choose one of the options</span>
+            <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
         </label>
-        <label>Breed or type <span class="hint">For example Labrador, or "parrot" if you chose Other</span>
+        <label><th:block th:text="#{editPet.breed}">Ras eller sort</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
             <input th:field="*{breed}">
         </label>
-        <label>Description
+        <label><th:block th:text="#{editPet.description}">Beskrivning</th:block>
             <textarea th:field="*{description}" rows="4"
-                      placeholder="Friendly? Allergies? Needs medicine?"></textarea>
+                      th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
         </label>
     </div>
 
     <div class="panel">
         <fieldset class="bg-picker">
-            <legend><h2>Picture background</h2>
-                <span class="hint">Shown behind the photo, or the cartoon if there is no photo</span></legend>
+            <legend><h2 th:text="#{editPet.background}">Bakgrund till bilden</h2>
+                <span class="hint" th:text="#{editPet.backgroundHint}">Visas bakom fotot</span></legend>
             <div class="swatches">
                 <label class="swatch" th:each="b : ${backgroundOptions}">
                     <input type="radio" th:field="*{background}" th:value="${b}">
                     <span class="pet-picture" th:classappend="${b.cssClass}">
                         <img class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
                     </span>
-                    <span th:text="${b.label}">Soft pink</span>
+                    <span th:text="#{${b.messageKey}}">Ljusrosa</span>
                 </label>
             </div>
-            <span class="field-error" th:if="${#fields.hasErrors('background')}">Please choose one of the backgrounds</span>
+            <span class="field-error" th:if="${#fields.hasErrors('background')}" th:text="#{editPet.backgroundError}">Välj en av bakgrunderna</span>
         </fieldset>
     </div>
 
     <div class="panel">
-        <h2>Contact</h2>
-        <p class="hint">Untick "Show on the tag page" to keep a detail private. Hidden details
-            are saved here but never shown to finders or in the archive.</p>
-        <label>Name <input th:field="*{contactName}"></label>
-        <label class="check"><input type="checkbox" th:field="*{showContactName}"> Show on the tag page</label>
-        <label>Phone <input th:field="*{contactPhone}" type="tel"></label>
-        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> Show on the tag page</label>
-        <label>Email
+        <h2 th:text="#{editPet.contact}">Kontakt</h2>
+        <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på brickans sida” för att hålla en uppgift privat.</p>
+        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}"></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel"></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <label><th:block th:text="#{editPet.email}">E-post</th:block>
             <input th:field="*{contactEmail}" type="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
-        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> Show on the tag page</label>
-        <p class="notice error" th:if="*{noContactShown}">
-            Your phone and email are both hidden, so whoever finds your pet has no way to reach you.</p>
+        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">
+            Både din telefon och din e-post är dolda.</p>
     </div>
 
     <div class="form-actions">
-        <button type="submit" class="block big">Save</button>
+        <button type="submit" class="block big" th:text="#{common.save}">Spara</button>
         <div class="button-row">
-            <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}">Tag page</a>
-            <a class="button secondary" th:href="@{/my/pets}">My pets</a>
+            <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}" th:text="#{editPet.tagPage}">Brickans sida</a>
+            <a class="button secondary" th:href="@{/my/pets}" th:text="#{editPet.myPets}">Mina djur</a>
         </div>
     </div>
 </form>
@@ -85,30 +83,28 @@
      (the server may refuse to read the body, and with it the hidden token field). -->
 <div class="card photo-card">
 <section class="section">
-    <h2>Photo on the tag page</h2>
+    <h2 th:text="#{editPet.photoHeading}">Foto på brickans sida</h2>
     <div class="photo-row">
         <div class="pet-picture" th:classappend="${pet.background.cssClass}">
-            <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName ?: 'your pet'}"
+            <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"
                  th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
             <img th:unless="${photoVersion != null}" class="character" alt=""
                  th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
         </div>
-        <p class="muted small" th:text="${photoVersion != null}
-                ? 'Anyone who scans the tag sees this photo.'
-                : 'No photo yet, so the tag page shows this cartoon. A real photo helps a finder recognise your pet.'">
-            No photo yet.</p>
+        <p class="muted small" th:text="${photoVersion != null} ? #{editPet.photoShown} : #{editPet.noPhoto}">
+            Inget foto än.</p>
     </div>
     <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token})}" method="post"
           enctype="multipart/form-data" class="photo-upload">
-        <label class="file-box">Choose a photo <span class="hint" th:text="'JPEG, PNG or GIF, up to ' + ${maxUploadMb} + ' MB. We shrink it and remove hidden data such as where it was taken.'">JPEG, PNG or GIF</span>
+        <label class="file-box"><th:block th:text="#{editPet.choosePhoto}">Välj ett foto</th:block> <span class="hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF</span>
             <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required
                    th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
             <span class="field-error photo-too-big" hidden
-                  th:text="'That photo is too big. Please choose one under ' + ${maxUploadMb} + ' MB.'"></span>
+                  th:text="#{photo.tooBig(${maxUploadMb})}"></span>
         </label>
         <div class="photo-buttons">
-            <button type="submit" th:text="${photoVersion != null} ? 'Replace photo' : 'Upload photo'">Upload photo</button>
-            <button th:if="${photoVersion != null}" type="submit" class="secondary" form="remove-photo">Remove photo</button>
+            <button type="submit" th:text="${photoVersion != null} ? #{editPet.replacePhoto} : #{editPet.uploadPhoto}">Ladda upp foto</button>
+            <button th:if="${photoVersion != null}" type="submit" class="secondary" form="remove-photo" th:text="#{editPet.removePhoto}">Ta bort foto</button>
         </div>
     </form>
     <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post" hidden></form>

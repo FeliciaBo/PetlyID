@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Log in')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{login.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <!-- Keep the field names "username" and "password": Spring Security expects them. -->
 <form class="card simple centered" th:action="@{/login}" method="post">
     <div class="page-head">
-        <h1>Log in</h1>
-        <p class="lead">Manage your pets and their tags.</p>
+        <h1 th:text="#{login.title}">Logga in</h1>
+        <p class="lead" th:text="#{login.lead}">Hantera dina djur och deras brickor.</p>
     </div>
-    <p class="notice" th:if="${param.registered}">Account created. Log in to continue.</p>
-    <p class="notice error" th:if="${param.error}">Wrong email or password.</p>
+    <p class="notice" th:if="${param.registered}" th:text="#{login.registered}">Kontot är skapat.</p>
+    <p class="notice error" th:if="${param.error}" th:text="#{login.error}">Fel e-post eller lösenord.</p>
 
-    <label>Email <input name="username" type="text" required autocomplete="username" autofocus></label>
+    <label><th:block th:text="#{login.email}">E-post</th:block> <input name="username" type="text" required autocomplete="username" autofocus></label>
     <div class="field">
-        <label for="password">Password</label>
+        <label for="password" th:text="#{login.password}">Lösenord</label>
         <div class="password-field">
             <input id="password" name="password" type="password" required autocomplete="current-password">
             <button th:replace="~{fragments :: passwordToggle('password')}"></button>
         </div>
     </div>
-    <button type="submit" class="block big">Log in</button>
+    <button type="submit" class="block big" th:text="#{login.submit}">Logga in</button>
 
-    <p class="small switch">No account yet? <a th:href="@{/register}">Create one</a></p>
+    <p class="small switch"><th:block th:text="#{login.noAccount}">Inget konto än?</th:block> <a th:href="@{/register}" th:text="#{login.createOne}">Skapa ett</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>

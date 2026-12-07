@@ -32,7 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class RegisterDuplicateEmailTest {
 
-    private static final String TAKEN = "An account with this email already exists";
+    private static final String TAKEN = "Det finns redan ett konto med den här e-posten";
 
     @Autowired MockMvc mvc;
     @MockitoSpyBean AppUserRepository users;

@@ -95,7 +95,7 @@ class RetireInsteadOfDeleteTest {
 
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("no longer in use")))
+                .andExpect(content().string(containsString("används inte längre")))
                 .andExpect(content().string(not(containsString("0701234567"))));
     }
 

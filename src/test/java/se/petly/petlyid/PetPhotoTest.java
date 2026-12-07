@@ -94,11 +94,11 @@ class PetPhotoTest {
 
         upload(landscapeJpegTurnedByExif(600, 400))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"))
-                .andExpect(flash().attribute("message", "Photo saved ✓"));
+                .andExpect(flash().attribute("message", "Fotot är sparat ✓"));
 
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("/t/BELLA234/photo.jpg?v=")))
-                .andExpect(content().string(containsString("alt=\"Photo of Bella\"")))
+                .andExpect(content().string(containsString("alt=\"Foto på Bella\"")))
                 .andExpect(content().string(not(containsString("images/pets/dog.svg"))));
     }
 
@@ -128,7 +128,7 @@ class PetPhotoTest {
         ImageIO.write(png, "png", bytes);
 
         upload(bytes.toByteArray(), "bella.png", "image/png")
-                .andExpect(flash().attribute("message", "Photo saved ✓"));
+                .andExpect(flash().attribute("message", "Fotot är sparat ✓"));
         assertThat(photos.existsById("BELLA234")).isTrue();
     }
 
@@ -137,7 +137,7 @@ class PetPhotoTest {
     void fileThatIsNotAPictureIsRefusedWithAMessage() throws Exception {
         upload("not a picture".getBytes(StandardCharsets.UTF_8), "notes.jpg", "image/jpeg")
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"))
-                .andExpect(flash().attribute("error", containsString("isn't a picture")));
+                .andExpect(flash().attribute("error", containsString("ingen bild som vi kan läsa")));
         assertThat(photos.existsById("BELLA234")).isFalse();
     }
 
@@ -156,8 +156,8 @@ class PetPhotoTest {
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString("enctype=\"multipart/form-data\"")))
                 .andExpect(content().string(containsString("/pets/BELLA234/photo?_csrf=")))
-                .andExpect(content().string(containsString("Upload photo")))
-                .andExpect(content().string(not(containsString("Remove photo"))));
+                .andExpect(content().string(containsString("Ladda upp foto")))
+                .andExpect(content().string(not(containsString("Ta bort foto"))));
     }
 
     // ---------- removing ----------
@@ -167,7 +167,7 @@ class PetPhotoTest {
     void removedPhotoIsGoneAndTheCartoonIsBack() throws Exception {
         upload(landscapeJpegTurnedByExif(600, 400));
         mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(containsString("Remove photo")));
+                .andExpect(content().string(containsString("Ta bort foto")));
 
         mvc.perform(post("/pets/BELLA234/photo/remove").with(csrf()))
                 .andExpect(redirectedUrl("/pets/BELLA234/edit"));

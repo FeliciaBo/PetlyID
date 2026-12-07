@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Not found')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{error404.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 <main class="card simple">
-    <h1>Not found</h1>
-    <p>We couldn't find this tag or page. Check that the QR code was scanned correctly.</p>
-    <a class="button" th:href="@{/}">Home</a>
+    <h1 th:text="#{error404.title}">Hittades inte</h1>
+    <p th:text="#{error404.text}">Vi hittade inte den här brickan eller sidan.</p>
+    <a class="button" th:href="@{/}" th:text="#{common.home}">Startsidan</a>
 </main>
 </body>
 </html>

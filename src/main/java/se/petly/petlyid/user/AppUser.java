@@ -38,6 +38,10 @@ public class AppUser {
     @Column(nullable = false)
     private Boolean mustChangePassword = Boolean.FALSE;
 
+    /** "sv" or "en", chosen with the SV | EN switch. Null = never chosen (Swedish). */
+    @Column(length = 2)
+    private String language;
+
     protected AppUser() {
         // for JPA
     }
@@ -88,4 +92,5 @@ public class AppUser {
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getLanguage() { return language; }
 }

@@ -52,7 +52,7 @@ class OwnerFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("href=\"/my/pets/add\""),
-                        containsString("aria-label=\"Add a pet\""),
+                        containsString("aria-label=\"Lägg till ett djur\""),
                         not(containsString("/my/password")))));
     }
 
@@ -62,7 +62,7 @@ class OwnerFlowTest {
         mvc.perform(get("/my/pets/add"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("add-pet"))
-                .andExpect(content().string(containsString("Each pet needs a Petly ID tag")));
+                .andExpect(content().string(containsString("Varje djur behöver en Petly ID-bricka")));
     }
 
     @Test
@@ -77,7 +77,7 @@ class OwnerFlowTest {
     void unknownCodeShowsAMessage() throws Exception {
         mvc.perform(get("/my/pets/add").param("code", "NOPE9999"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("We couldn&#39;t find a tag with that code")));
+                .andExpect(content().string(containsString("Vi hittade ingen bricka med den koden")));
     }
 
     @Test
@@ -93,7 +93,7 @@ class OwnerFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("owner@test.se"),
-                        containsString("Change password"),
+                        containsString("Byt lösenord"),
                         containsString("action=\"/logout\""))));
     }
 
@@ -109,7 +109,7 @@ class OwnerFlowTest {
         mvc.perform(get("/my/pets"))
                 .andExpect(content().string(allOf(
                         containsString("href=\"/my/profile\""),
-                        not(containsString("Log out")))));
+                        not(containsString("Logga ut")))));
     }
 
     @Test

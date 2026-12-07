@@ -94,7 +94,7 @@ class ChangePasswordTest {
     void wrongCurrentPasswordIsRefused() throws Exception {
         mvc.perform(change("not-my-password", NEW, NEW))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("That&#39;s not your current password")));
+                .andExpect(content().string(containsString("Det är inte ditt nuvarande lösenord")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -104,7 +104,7 @@ class ChangePasswordTest {
     void mismatchedConfirmationIsRefused() throws Exception {
         mvc.perform(change(OLD, NEW, "something-else-789"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("The passwords don&#39;t match")));
+                .andExpect(content().string(containsString("Lösenorden är inte likadana")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -114,7 +114,7 @@ class ChangePasswordTest {
     void tooShortNewPasswordIsRefused() throws Exception {
         mvc.perform(change(OLD, "short", "short"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("at least 10 characters")));
+                .andExpect(content().string(containsString("minst 10 tecken")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -124,7 +124,7 @@ class ChangePasswordTest {
     void samePasswordAgainIsRefused() throws Exception {
         mvc.perform(change(OLD, OLD, OLD))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("must be different")));
+                .andExpect(content().string(containsString("måste vara ett annat")));
     }
 
     @Test

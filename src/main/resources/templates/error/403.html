@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Not allowed')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{error403.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 <main class="card simple">
-    <h1>Not allowed</h1>
-    <p>You don't have permission to do that. Owners can only change their own pets.</p>
-    <a class="button" th:href="@{/my/pets}">My pets</a>
+    <h1 th:text="#{error403.title}">Inte tillåtet</h1>
+    <p th:text="#{error403.text}">Du har inte behörighet att göra det.</p>
+    <a class="button" th:href="@{/my/pets}" th:text="#{nav.myPets}">Mina djur</a>
 </main>
 </body>
 </html>

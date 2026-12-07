@@ -35,16 +35,18 @@ import java.util.Map;
 public class OwnerController {
 
     /** Shown when a form was based on an older version (also used by AdminController). */
-    static final String STALE_MESSAGE = "Someone else changed this, reload the page and try again.";
+    static final String STALE_MESSAGE = "flash.stale";
 
     private final PetService petService;
     private final PetRepository pets;
     private final CurrentUser currentUser;
+    private final Messages messages;
 
-    public OwnerController(PetService petService, PetRepository pets, CurrentUser currentUser) {
+    public OwnerController(PetService petService, PetRepository pets, CurrentUser currentUser, Messages messages) {
         this.petService = petService;
         this.pets = pets;
         this.currentUser = currentUser;
+        this.messages = messages;
     }
 
     @GetMapping("/my/pets")
@@ -78,7 +80,7 @@ public class OwnerController {
         }
         if (!pets.existsById(normalized)) {
             model.addAttribute("code", code.trim());
-            model.addAttribute("codeError", "We couldn't find a tag with that code. Check the code printed on the tag.");
+            model.addAttribute("codeError", messages.get("addPet.notFound"));
             return "add-pet";
         }
         return "redirect:/my/claim/" + normalized;
@@ -104,7 +106,7 @@ public class OwnerController {
     public String claim(@PathVariable String code, @AuthenticationPrincipal UserDetails principal,
                         RedirectAttributes redirect) {
         Pet pet = petService.claim(code, currentUser.require(principal));
-        redirect.addFlashAttribute("message", "Tag activated! Now add your pet's details.");
+        redirect.addFlashAttribute("message", messages.get("flash.tagActivated"));
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
 
@@ -153,10 +155,10 @@ public class OwnerController {
             petService.update(code, me, form);
         } catch (OptimisticLockingFailureException e) {
             // Keep what they typed on screen so they can copy it before reloading
-            model.addAttribute("error", STALE_MESSAGE);
+            model.addAttribute("error", messages.get(STALE_MESSAGE));
             return editPage(pet, model);
         }
-        redirect.addFlashAttribute("message", "Saved ✓");
+        redirect.addFlashAttribute("message", messages.get("flash.saved"));
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
 
@@ -172,9 +174,9 @@ public class OwnerController {
         Pet pet = petService.getEditable(code, currentUser.require(principal)); // permission first
         try {
             petService.setPhoto(pet.getCode(), currentUser.require(principal), file.getBytes());
-            redirect.addFlashAttribute("message", "Photo saved ✓");
+            redirect.addFlashAttribute("message", messages.get("flash.photoSaved"));
         } catch (InvalidPhotoException e) {
-            redirect.addFlashAttribute("error", e.getMessage());
+            redirect.addFlashAttribute("error", messages.get(e.getMessageKey()));
         }
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
@@ -184,7 +186,7 @@ public class OwnerController {
                               RedirectAttributes redirect) {
         Pet pet = petService.getEditable(code, currentUser.require(principal));
         petService.removePhoto(pet.getCode(), currentUser.require(principal));
-        redirect.addFlashAttribute("message", "Photo removed. The tag page shows the cartoon again.");
+        redirect.addFlashAttribute("message", messages.get("flash.photoRemoved"));
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
 }

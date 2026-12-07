@@ -49,11 +49,13 @@ public class AdminController {
     private final QrCodeService qr;
     private final ArchiveService archive;
     private final CurrentUser currentUser;
+    private final Messages messages;
     private final String baseUrl;
 
     public AdminController(PetService petService, PetRepository pets, AppUserRepository users,
                            UserAdminService userAdmin, QrCodeService qr, ArchiveService archive,
-                           CurrentUser currentUser, @Value("${app.base-url}") String baseUrl) {
+                           CurrentUser currentUser, Messages messages,
+                           @Value("${app.base-url}") String baseUrl) {
         this.petService = petService;
         this.pets = pets;
         this.users = users;
@@ -61,6 +63,7 @@ public class AdminController {
         this.qr = qr;
         this.archive = archive;
         this.currentUser = currentUser;
+        this.messages = messages;
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
@@ -79,14 +82,14 @@ public class AdminController {
     @PostMapping("/tags/generate")
     public String generate(@RequestParam int count, RedirectAttributes redirect) {
         if (count < 1 || count > MAX_TAGS_PER_BATCH) {
-            redirect.addFlashAttribute("error", "Choose between 1 and " + MAX_TAGS_PER_BATCH + " tags.");
+            redirect.addFlashAttribute("error", messages.get("flash.tagCountRange", MAX_TAGS_PER_BATCH));
         } else {
             try {
                 petService.generate(count);
-                redirect.addFlashAttribute("message", count + " new tag(s) created.");
+                redirect.addFlashAttribute("message", messages.get("flash.tagsCreated", count));
             } catch (DataIntegrityViolationException e) {
                 // A generated code already existed; nothing was saved
-                redirect.addFlashAttribute("error", "Could not create the tags, please try again.");
+                redirect.addFlashAttribute("error", messages.get("flash.tagsFailed"));
             }
         }
         return "redirect:/admin";
@@ -113,16 +116,16 @@ public class AdminController {
                                Model model, RedirectAttributes redirect) {
         Pet pet = petService.get(code);
         if (pet.isRetired()) {
-            redirect.addFlashAttribute("error", "Tag " + pet.getCode() + " is already retired.");
+            redirect.addFlashAttribute("error", messages.get("flash.tagAlreadyRetired", pet.getCode()));
             return "redirect:/admin";
         }
         if (!pet.getVersion().equals(version)) {
             // Changed since the admin page was shown: say so now instead of after Confirm
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return "redirect:/admin";
         }
         if (unlink && pet.getOwner() == null) {
-            redirect.addFlashAttribute("error", "Tag " + pet.getCode() + " isn't linked to an owner.");
+            redirect.addFlashAttribute("error", messages.get("flash.tagNotLinked", pet.getCode()));
             return "redirect:/admin";
         }
         model.addAttribute("pet", pet);
@@ -136,9 +139,9 @@ public class AdminController {
                           RedirectAttributes redirect) {
         try {
             petService.release(code, version);
-            redirect.addFlashAttribute("message", "Tag " + code + " is no longer linked to an owner.");
+            redirect.addFlashAttribute("message", messages.get("flash.tagReleased", code));
         } catch (OptimisticLockingFailureException e) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
         return "redirect:/admin";
     }
@@ -148,10 +151,9 @@ public class AdminController {
                             RedirectAttributes redirect) {
         try {
             petService.retire(code, version);
-            redirect.addFlashAttribute("message",
-                    "Tag " + code + " retired. Scanning it now says it's no longer in use.");
+            redirect.addFlashAttribute("message", messages.get("flash.tagRetired", code));
         } catch (OptimisticLockingFailureException e) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
         return "redirect:/admin";
     }
@@ -224,9 +226,9 @@ public class AdminController {
         AppUser me = currentUser.require(principal);
         try {
             userAdmin.changeRole(id, role, version, me);
-            redirect.addFlashAttribute("message", "Role updated. It takes effect the next time they log in.");
+            redirect.addFlashAttribute("message", messages.get("flash.roleUpdated"));
         } catch (OptimisticLockingFailureException e) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
         return "redirect:/admin";
     }
@@ -243,16 +245,16 @@ public class AdminController {
         AppUser user = users.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
-            redirect.addFlashAttribute("error", "You can't remove yourself.");
+            redirect.addFlashAttribute("error", messages.get("flash.cantRemoveSelf"));
             return "redirect:/admin";
         }
         if (!user.isEnabled()) {
-            redirect.addFlashAttribute("error", user.getEmail() + " is already removed.");
+            redirect.addFlashAttribute("error", messages.get("flash.userAlreadyRemoved", user.getEmail()));
             return "redirect:/admin";
         }
         if (!user.getVersion().equals(version)) {
             // Changed since the admin page was shown: say so now instead of after Confirm
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return "redirect:/admin";
         }
         model.addAttribute("user", user);
@@ -266,10 +268,9 @@ public class AdminController {
                               @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         try {
             userAdmin.disable(id, version, currentUser.require(principal));
-            redirect.addFlashAttribute("message",
-                    "User removed. They can't log in any more, and their tags can be activated again.");
+            redirect.addFlashAttribute("message", messages.get("flash.userRemoved"));
         } catch (OptimisticLockingFailureException e) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
         return "redirect:/admin";
     }
@@ -285,15 +286,15 @@ public class AdminController {
         AppUser user = users.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
-            redirect.addFlashAttribute("error", "Change your own password on your Profile page.");
+            redirect.addFlashAttribute("error", messages.get("flash.resetOwnPassword"));
             return "redirect:/admin";
         }
         if (!user.isEnabled()) {
-            redirect.addFlashAttribute("error", user.getEmail() + " has been removed.");
+            redirect.addFlashAttribute("error", messages.get("flash.userHasBeenRemoved", user.getEmail()));
             return "redirect:/admin";
         }
         if (!user.getVersion().equals(version)) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return "redirect:/admin";
         }
         model.addAttribute("user", user);
@@ -314,7 +315,7 @@ public class AdminController {
             redirect.addFlashAttribute("resetEmail", users.findById(id).map(AppUser::getEmail).orElse(""));
             return "redirect:/admin/users/" + id + "/reset-password/done";
         } catch (OptimisticLockingFailureException e) {
-            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return "redirect:/admin";
         }
     }

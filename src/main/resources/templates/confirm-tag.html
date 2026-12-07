@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head(${unlink ? 'Unlink tag' : 'Retire tag'})}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${unlink} ? #{confirmTag.unlinkTitle} : #{confirmTag.retireTitle})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
@@ -9,26 +9,21 @@
 <main class="card">
     <form th:action="${unlink} ? @{/admin/tags/{c}/release(c=${pet.code})} : @{/admin/tags/{c}/retire(c=${pet.code})}"
           method="post">
-        <h1 th:text="${(unlink ? 'Unlink tag ' : 'Retire tag ') + pet.code + '?'}">Retire tag ABCD2345?</h1>
+        <h1 th:text="${unlink} ? #{confirmTag.unlinkHeading(${pet.code})} : #{confirmTag.retireHeading(${pet.code})}">Ta bricka ABCD2345 ur bruk?</h1>
 
         <p>
-            Pet: <strong th:text="${pet.petName ?: 'No name yet'}">Bella</strong><br>
-            Owner: <strong th:text="${pet.owner != null ? pet.owner.email : 'Not activated'}">anna@example.se</strong>
+            <th:block th:text="#{confirmTag.pet}">Djur:</th:block> <strong th:text="${pet.petName} ?: #{common.noNameYet}">Bella</strong><br>
+            <th:block th:text="#{confirmTag.owner}">Ägare:</th:block> <strong th:text="${pet.owner != null} ? ${pet.owner.email} : #{common.notActivated}">anna@example.se</strong>
         </p>
 
-        <p th:if="${unlink}">
-            The tag will no longer be linked to this owner. The pet's details are kept, and
-            anyone who has the tag can activate it again.
-        </p>
-        <p th:unless="${unlink}">
-            The tag will be taken out of use. Scanning it will say it is no longer in use, and it
-            can't be activated or edited again. <strong>This cannot be undone.</strong>
-        </p>
+        <p th:if="${unlink}" th:text="#{confirmTag.unlinkText}">Brickan kopplas bort från den här ägaren.</p>
+        <p th:unless="${unlink}"><th:block th:text="#{confirmTag.retireText}">Brickan tas ur bruk.</th:block>
+            <strong th:text="#{confirmTag.cannotUndo}">Det går inte att ångra.</strong></p>
 
         <input type="hidden" name="version" th:value="${version}">
         <button type="submit" th:class="${unlink} ? '' : 'danger'"
-                th:text="${unlink} ? 'Confirm unlink' : 'Confirm retire'">Confirm retire</button>
-        <a class="button secondary" th:href="@{/admin}">Cancel</a>
+                th:text="${unlink} ? #{confirmTag.unlinkConfirm} : #{confirmTag.retireConfirm}">Bekräfta</button>
+        <a class="button secondary" th:href="@{/admin}" th:text="#{common.cancel}">Avbryt</a>
     </form>
 </main>
 </body>

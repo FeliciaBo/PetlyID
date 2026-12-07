@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
  *  database (new Flyway file) and in the templates to show/edit it. */
 public class PetForm {
 
-    @NotBlank(message = "Please enter the pet's name")
+    @NotBlank(message = "{error.petName.required}")
     @Size(max = 100)
     private String petName;
 
@@ -30,7 +30,7 @@ public class PetForm {
     @Size(max = 50)
     private String contactPhone;
 
-    @Email(message = "Not a valid email address")
+    @Email(message = "{error.email.invalid}")
     @Size(max = 255)
     private String contactEmail;
 

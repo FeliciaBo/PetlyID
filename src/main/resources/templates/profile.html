@@ -1,40 +1,39 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- The logged-in user's own account: details, change password, log out, delete account. -->
-<head th:replace="~{fragments :: head('Profile')}"></head>
+<head th:replace="~{fragments :: head(#{profile.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
     <div class="page-head">
-        <h1>Profile</h1>
-        <p class="lead">Your account details.</p>
+        <h1 th:text="#{profile.title}">Profil</h1>
+        <p class="lead" th:text="#{profile.lead}">Dina kontouppgifter.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
     <section class="section">
-        <h2>Account</h2>
+        <h2 th:text="#{profile.account}">Konto</h2>
         <dl class="details">
-            <dt>Email</dt>
+            <dt th:text="#{profile.email}">E-post</dt>
             <dd th:text="${me.email}">anna@example.se</dd>
             <th:block th:if="${memberSince}">
-            <dt>Member since</dt>
-            <dd th:text="${memberSince}">7 December 2026</dd>
+            <dt th:text="#{profile.memberSince}">Medlem sedan</dt>
+            <dd th:text="${memberSince}">7 december 2026</dd>
             </th:block>
         </dl>
     </section>
 
     <form class="section" th:action="@{/my/password}" th:object="${form}" method="post">
-        <h2>Change password</h2>
-        <p class="notice" th:if="${me.mustChangePassword}">
-            An admin has reset your password. Type the temporary password you were given,
-            then choose a new one to keep using Petly ID.</p>
+        <h2 th:text="#{profile.changePassword}">Byt lösenord</h2>
+        <p class="notice" th:if="${me.mustChangePassword}" th:text="#{profile.mustChange}">
+            En admin har återställt ditt lösenord.</p>
 
         <!-- Hidden email field so password managers know which account to update. -->
         <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
 
         <div class="field">
-            <label for="currentPassword" th:text="${me.mustChangePassword} ? 'Temporary password' : 'Current password'">Current password</label>
+            <label for="currentPassword" th:text="${me.mustChangePassword} ? #{profile.temporaryPassword} : #{profile.currentPassword}">Nuvarande lösenord</label>
             <div class="password-field">
                 <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
                 <button th:replace="~{fragments :: passwordToggle('currentPassword')}"></button>
@@ -42,7 +41,7 @@
             <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
         </div>
         <div class="field">
-            <label for="newPassword">New password <span class="hint">At least 10 characters</span></label>
+            <label for="newPassword"><th:block th:text="#{profile.newPassword}">Nytt lösenord</th:block> <span class="hint" th:text="#{profile.newPasswordHint}">Minst 10 tecken</span></label>
             <div class="password-field">
                 <input id="newPassword" name="newPassword" type="password" required minlength="10" autocomplete="new-password">
                 <button th:replace="~{fragments :: passwordToggle('newPassword')}"></button>
@@ -50,7 +49,7 @@
             <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
         </div>
         <div class="field">
-            <label for="confirmPassword">Repeat new password</label>
+            <label for="confirmPassword" th:text="#{profile.confirmPassword}">Upprepa det nya lösenordet</label>
             <div class="password-field">
                 <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password">
                 <button th:replace="~{fragments :: passwordToggle('confirmPassword')}"></button>
@@ -58,26 +57,24 @@
             <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
         </div>
 
-        <button type="submit">Change password</button>
+        <button type="submit" th:text="#{profile.changePassword}">Byt lösenord</button>
     </form>
 
     <form class="section" th:action="@{/logout}" method="post">
-        <h2>Log out</h2>
-        <p class="muted small">You'll need your email and password to log in again.</p>
-        <button type="submit" class="secondary">Log out</button>
+        <h2 th:text="#{profile.logoutHeading}">Logga ut</h2>
+        <p class="muted small" th:text="#{profile.logoutText}">Du behöver din e-post och ditt lösenord för att logga in igen.</p>
+        <button type="submit" class="secondary" th:text="#{profile.logout}">Logga ut</button>
     </form>
 
     <section class="section">
-        <h2>Your data</h2>
-        <p class="muted small">See what Petly ID stores about you and for how long:
-            <a th:href="@{/privacy}">Privacy</a>.</p>
+        <h2 th:text="#{profile.yourData}">Dina uppgifter</h2>
+        <p class="muted small"><th:block th:text="#{profile.dataText}">Se vad Petly ID sparar om dig och hur länge:</th:block>
+            <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a>.</p>
         <th:block th:unless="${me.admin}">
-        <p class="muted small">Deleting your account erases it, and the details and photos of your pets.
-            Your tags can then be activated again.</p>
-        <a class="button danger" th:href="@{/my/delete}">Delete account</a>
+        <p class="muted small" th:text="#{profile.deleteText}">Om du raderar ditt konto försvinner det.</p>
+        <a class="button danger" th:href="@{/my/delete}" th:text="#{profile.deleteAccount}">Radera konto</a>
         </th:block>
-        <p class="muted small" th:if="${me.admin}">Admins can't delete their own account. Ask another
-            admin to make you an owner first.</p>
+        <p class="muted small" th:if="${me.admin}" th:text="#{profile.adminCantDelete}">Admins kan inte radera sitt eget konto.</p>
     </section>
 </main>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
