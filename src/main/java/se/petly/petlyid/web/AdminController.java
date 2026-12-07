@@ -90,6 +90,45 @@ public class AdminController {
         return "redirect:/admin";
     }
 
+    /**
+     * Confirm page shown before Unlink. Nothing changes here. The version the admin page
+     * showed is passed on to the form, so a change made since then is still refused on POST.
+     */
+    @GetMapping("/tags/{code}/release")
+    public String confirmRelease(@PathVariable String code, @RequestParam Long version,
+                                 Model model, RedirectAttributes redirect) {
+        return confirmPage(code, version, true, model, redirect);
+    }
+
+    /** Confirm page shown before Retire. Works like confirmRelease. */
+    @GetMapping("/tags/{code}/retire")
+    public String confirmRetire(@PathVariable String code, @RequestParam Long version,
+                                Model model, RedirectAttributes redirect) {
+        return confirmPage(code, version, false, model, redirect);
+    }
+
+    private String confirmPage(String code, Long version, boolean unlink,
+                               Model model, RedirectAttributes redirect) {
+        Pet pet = petService.get(code);
+        if (pet.isRetired()) {
+            redirect.addFlashAttribute("error", "Tag " + pet.getCode() + " is already retired.");
+            return "redirect:/admin";
+        }
+        if (!pet.getVersion().equals(version)) {
+            // Changed since the admin page was shown: say so now instead of after Confirm
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            return "redirect:/admin";
+        }
+        if (unlink && pet.getOwner() == null) {
+            redirect.addFlashAttribute("error", "Tag " + pet.getCode() + " isn't linked to an owner.");
+            return "redirect:/admin";
+        }
+        model.addAttribute("pet", pet);
+        model.addAttribute("version", version);
+        model.addAttribute("unlink", unlink);
+        return "confirm-tag";
+    }
+
     @PostMapping("/tags/{code}/release")
     public String release(@PathVariable String code, @RequestParam Long version,
                           RedirectAttributes redirect) {

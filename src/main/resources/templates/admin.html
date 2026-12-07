@@ -34,17 +34,10 @@
             <td th:text="${p.owner != null ? p.owner.email : 'Not activated'}">anna@example.se</td>
             <td class="actions">
                 <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
-                <form th:if="${p.owner != null}" th:action="@{/admin/tags/{c}/release(c=${p.code})}"
-                      method="post" class="inline"
-                      onsubmit="return confirm('Unlink this tag from its owner?')">
-                    <input type="hidden" name="version" th:value="${p.version}">
-                    <button type="submit" class="secondary">Unlink</button>
-                </form>
-                <form th:action="@{/admin/tags/{c}/retire(c=${p.code})}" method="post" class="inline"
-                      onsubmit="return confirm('Retire this tag? Scanning it will say it is no longer in use. This cannot be undone.')">
-                    <input type="hidden" name="version" th:value="${p.version}">
-                    <button type="submit" class="danger">Retire</button>
-                </form>
+                <a th:if="${p.owner != null}" class="button secondary"
+                   th:href="@{/admin/tags/{c}/release(c=${p.code},version=${p.version})}">Unlink</a>
+                <a class="button danger"
+                   th:href="@{/admin/tags/{c}/retire(c=${p.code},version=${p.version})}">Retire</a>
             </td>
         </tr>
         </tbody>
