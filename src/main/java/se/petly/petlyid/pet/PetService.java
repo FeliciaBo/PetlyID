@@ -8,6 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 import se.petly.petlyid.user.AppUser;
 
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -61,12 +62,16 @@ public class PetService {
         form.applyTo(pet); // saved automatically when the transaction ends
     }
 
-    /** Whoever has the physical tag activates it by linking it to their account. */
+    /**
+     * Whoever has the physical tag activates it by linking it to their account.
+     * The check and the write happen in one UPDATE, so if two people claim at the
+     * same moment only one can win.
+     */
     public Pet claim(String code, AppUser user) {
-        Pet pet = get(code);
-        if (pet.getOwner() == null) {
-            pet.setOwner(user);
-        } else if (!pet.getOwner().getId().equals(user.getId())) {
+        String normalized = normalize(code);
+        int claimed = pets.claimIfUnowned(normalized, user, Instant.now());
+        Pet pet = get(normalized); // 404 if the tag doesn't exist
+        if (claimed == 0 && !pet.getOwner().getId().equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This tag is already activated by someone else");
         }
         return pet;
