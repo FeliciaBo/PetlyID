@@ -3,8 +3,11 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!-- What a VISITOR sees after scanning an activated tag. Design freely.
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
-                contactName, contactPhone, contactEmail, updatedDate, code, character
-                ${photoVersion}: set when the pet has a photo (null = show the species cartoon) -->
+                publicContactName, publicContactPhone, publicContactEmail, hasPublicContact(),
+                updatedDate, code, character
+                ${photoVersion}: set when the pet has a photo (null = show the species cartoon)
+     Contact details: ONLY use the public... versions. They are null when the owner chose to
+     hide the detail. This page is also the static archive page, which anyone can read. -->
 <head th:replace="~{fragments :: head(${pet.petName})}"></head>
 <body class="pink-top">
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -28,11 +31,12 @@
 
         <div class="panel">
             <p class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <span th:text="${pet.contactName != null} ? ('Please contact my owner, ' + ${pet.contactName}) : 'Please contact my owner'">Please contact my owner, Anna</span></p>
-            <a class="button block big" th:if="${pet.contactPhone}" th:href="'tel:' + ${pet.contactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="'Call ' + ${pet.contactPhone}">Call 070-123 45 67</span></a>
-            <a class="button secondary block" th:if="${pet.contactEmail}" th:href="'mailto:' + ${pet.contactEmail}">
-                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="'Email ' + ${pet.contactEmail}">Email anna@example.se</span></a>
+                <span th:text="${pet.publicContactName != null} ? ('Please contact my owner, ' + ${pet.publicContactName}) : 'Please contact my owner'">Please contact my owner, Anna</span></p>
+            <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="'Call ' + ${pet.publicContactPhone}">Call 070-123 45 67</span></a>
+            <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
+                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="'Email ' + ${pet.publicContactEmail}">Email anna@example.se</span></a>
+            <p class="muted" th:unless="${pet.hasPublicContact()}">My owner hasn't shared a phone number or email here.</p>
         </div>
 
         <div th:if="${pet.description}">

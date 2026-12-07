@@ -31,6 +31,11 @@ public class PetForm {
     @Size(max = 255)
     private String contactEmail;
 
+    /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
+    private boolean showContactName;
+    private boolean showContactPhone;
+    private boolean showContactEmail;
+
     /** The pet's version when the form was shown; sent back in a hidden field. */
     private Long version;
 
@@ -44,6 +49,9 @@ public class PetForm {
         f.contactName = pet.getContactName();
         f.contactPhone = pet.getContactPhone();
         f.contactEmail = pet.getContactEmail();
+        f.showContactName = pet.isShowContactName();
+        f.showContactPhone = pet.isShowContactPhone();
+        f.showContactEmail = pet.isShowContactEmail();
         return f;
     }
 
@@ -55,6 +63,9 @@ public class PetForm {
         pet.setContactName(clean(contactName));
         pet.setContactPhone(clean(contactPhone));
         pet.setContactEmail(clean(contactEmail));
+        pet.setShowContactName(showContactName);
+        pet.setShowContactPhone(showContactPhone);
+        pet.setShowContactEmail(showContactEmail);
     }
 
     private static String clean(String s) {
@@ -79,4 +90,18 @@ public class PetForm {
     public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
     public String getContactEmail() { return contactEmail; }
     public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
+    public boolean isShowContactName() { return showContactName; }
+    public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
+    public boolean isShowContactPhone() { return showContactPhone; }
+    public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
+    public boolean isShowContactEmail() { return showContactEmail; }
+    public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
+
+    /** Contact details were entered, but none that lets a finder reach the owner is shown. */
+    public boolean isNoContactShown() {
+        boolean anyEntered = clean(contactPhone) != null || clean(contactEmail) != null;
+        boolean anyShown = (showContactPhone && clean(contactPhone) != null)
+                || (showContactEmail && clean(contactEmail) != null);
+        return anyEntered && !anyShown;
+    }
 }
