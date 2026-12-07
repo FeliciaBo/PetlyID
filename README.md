@@ -54,7 +54,9 @@ Dockerfile, .github/workflows/ci.yml   Build + CI/CD
 5. Log in as admin → **Admin** → create a few tags → open one of them (`/t/CODE`)
    in a private window to see what a visitor sees.
 
-Run the tests: `mvn verify` (or the Maven panel → Lifecycle → verify). No Docker needed for tests.
+Run the tests: `mvn verify` (or the Maven panel → Lifecycle → verify), with Docker Desktop
+running. The tests start their own throwaway PostgreSQL 17 in Docker (Testcontainers), so they
+check the real database and the real migrations, and they never touch your `docker compose` data.
 
 ## Designing the pages
 

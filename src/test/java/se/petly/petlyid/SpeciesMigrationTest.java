@@ -11,14 +11,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * V5 turns the old free-text species into the fixed choices. Runs the real migrations on
- * its own in-memory database: up to V4, insert old-style rows, then V5.
+ * its own empty PostgreSQL (a second Testcontainers database, separate from the one the
+ * other tests share): up to V4, insert old-style rows, then V5.
  */
 class SpeciesMigrationTest {
 
     @Test
     void oldFreeTextIsMappedAndNothingTypedIsLost() {
         DriverManagerDataSource db = new DriverManagerDataSource(
-                "jdbc:h2:mem:species_migration;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1", "sa", "");
+                "jdbc:tc:postgresql:17:///species_migration?TC_DAEMON=true", "test", "test");
         Flyway.configure().dataSource(db).target("4").load().migrate();
 
         JdbcTemplate jdbc = new JdbcTemplate(db);
