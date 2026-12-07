@@ -10,7 +10,7 @@
     <div class="page-head">
         <h1>Edit <span th:text="${pet.petName ?: 'your pet'}">Bella</span></h1>
         <p class="lead small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
-            Everything below is shown to anyone who scans the tag.</p>
+            Everything below is shown to anyone who scans the tag, except contact details you choose to hide.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">
@@ -38,13 +38,20 @@
     </div>
 
     <div class="panel">
-        <h2>Contact <span class="hint">Shown to whoever finds your pet</span></h2>
+        <h2>Contact</h2>
+        <p class="hint">Untick "Show on the tag page" to keep a detail private. Hidden details
+            are saved here but never shown to finders or in the archive.</p>
         <label>Name <input th:field="*{contactName}"></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactName}"> Show on the tag page</label>
         <label>Phone <input th:field="*{contactPhone}" type="tel"></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> Show on the tag page</label>
         <label>Email
             <input th:field="*{contactEmail}" type="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
+        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> Show on the tag page</label>
+        <p class="notice error" th:if="*{noContactShown}">
+            Your phone and email are both hidden, so whoever finds your pet has no way to reach you.</p>
     </div>
 
     <div class="form-actions">
