@@ -119,6 +119,20 @@ class AccessRulesTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void postWithoutCsrfTokenIsRejected() throws Exception {
+        mvc.perform(post("/pets/BELLA234/edit").param("petName", "Hacked"))
+                .andExpect(status().isForbidden());
+        assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella");
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void unlistedUrlIsDeniedEvenWhenLoggedIn() throws Exception {
+        mvc.perform(get("/not-a-real-page")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCanActivateNewTag() throws Exception {
         mvc.perform(post("/my/claim/FREE2345").with(csrf()))
                 .andExpect(status().is3xxRedirection());
