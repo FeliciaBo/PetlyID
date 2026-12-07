@@ -60,6 +60,7 @@ class StaticArchiveTest {
         bella.setContactName("Anna");
         bella.setContactPhone("0701234567");
         bella.setContactEmail("bella-contact@test.se");
+        bella.setShowContactEmail(true); // hidden by default; this test needs it shown
         bella.setOwner(anna);
         pets.save(bella);
 
