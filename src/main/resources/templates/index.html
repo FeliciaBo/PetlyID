@@ -12,8 +12,10 @@
     <h1>Help lost pets get home</h1>
     <p class="lead">A QR tag for your pet's collar.</p>
     <p class="notice" th:if="${param.logout}">You are logged out.</p>
+    <p class="notice" th:if="${param.deleted}">Your account is deleted.</p>
     <a class="button block big" th:href="@{/register}">Create account</a>
     <a class="button secondary block" th:href="@{/login}">Log in</a>
+    <p class="small switch"><a th:href="@{/privacy}">Privacy</a></p>
 </main>
 
 </body>

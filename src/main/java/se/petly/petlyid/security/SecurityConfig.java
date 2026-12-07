@@ -11,9 +11,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 /**
  * Who can open which pages:
- *   Visitor (not logged in): home page, scanned tag pages, login, register
+ *   Visitor (not logged in): home page, scanned tag pages, login, register, privacy
  *   Owner:  + "My pets", activating tags, editing their own pets and photos (checked in PetService),
- *           changing their own password (/my/password)
+ *           changing their own password (/my/password), deleting their own account (/my/delete,
+ *           owners only, checked in AccountController)
  *   Admin:  + everything under /admin, and editing every pet
  */
 @Configuration
@@ -26,7 +27,7 @@ public class SecurityConfig {
             // Max 5 login attempts per email per 15 minutes (LoginAttemptService)
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/t/**", "/login", "/register",
+                .requestMatchers("/", "/t/**", "/login", "/register", "/privacy",
                                  "/css/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove").hasAnyRole("OWNER", "ADMIN")

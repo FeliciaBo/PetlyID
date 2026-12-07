@@ -1,6 +1,7 @@
 package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -34,17 +35,34 @@ public class PublicController {
     private final PetService petService;
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
+    private final String privacyName;
+    private final String privacyEmail;
 
-    public PublicController(PetService petService, AppUserRepository users, PasswordEncoder encoder) {
+    public PublicController(PetService petService, AppUserRepository users, PasswordEncoder encoder,
+                            @Value("${app.privacy.name:}") String privacyName,
+                            @Value("${app.privacy.email:}") String privacyEmail) {
         this.petService = petService;
         this.users = users;
         this.encoder = encoder;
+        this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
+        this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
     }
 
     /** The start page. Someone who is already logged in goes straight to their pets. */
     @GetMapping("/")
     public String home(Authentication auth) {
         return isLoggedIn(auth) ? "redirect:/my/pets" : "index";
+    }
+
+    /**
+     * How Petly ID handles personal data (GDPR). Who runs the service and the contact
+     * address come from PRIVACY_NAME and PRIVACY_EMAIL; the page still works without them.
+     */
+    @GetMapping("/privacy")
+    public String privacy(Model model) {
+        model.addAttribute("privacyName", privacyName);
+        model.addAttribute("privacyEmail", privacyEmail);
+        return "privacy";
     }
 
     /** The page the QR code opens. */

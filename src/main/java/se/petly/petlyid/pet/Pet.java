@@ -122,6 +122,27 @@ public class Pet implements Persistable<String> {
         owner = null;
     }
 
+    /**
+     * The owner deleted their account: unlink them and clear everything they wrote, so the
+     * tag is like a new one. The code and status stay, so the printed tag can be activated
+     * again. (The photo lives in pet_photo and is deleted by the caller.)
+     */
+    public void eraseOwnerData() {
+        owner = null;
+        petName = null;
+        species = null;
+        breed = null;
+        description = null;
+        background = null;
+        contactName = null;
+        contactPhone = null;
+        contactEmail = null;
+        showContactName = true;
+        showContactPhone = true;
+        showContactEmail = false;
+        touch();
+    }
+
     /** Marks the pet as changed now (e.g. a new photo), which also raises its version. */
     public void touch() {
         updatedAt = Instant.now();

@@ -10,9 +10,11 @@ QR tags for pets. Scanning a tag shows the pet's info and how to reach the owner
 | Create an account | ✓ | | |
 | Activate a new tag (links it to your account) | | ✓ | ✓ |
 | Edit **own** pets (and upload their photo) | | ✓ | ✓ |
+| Delete **own** account (erases their data) | | ✓ | |
 | Edit **every** pet | | | ✓ |
 | Create, print, unlink and retire tags | | | ✓ |
 | Change user roles, remove (disable) users | | | ✓ |
+| Read the privacy page | ✓ | ✓ | ✓ |
 
 The rules are enforced on the server (`SecurityConfig` + `PetService`) and checked by
 `AccessRulesTest`, which runs on every push.
@@ -27,6 +29,14 @@ clears the disk on every deploy. `PhotoProcessor` turns each upload upright, shr
 about 80 KB and saves a new JPEG, so camera data such as GPS location is never stored.
 Unlinking or retiring a tag deletes its photo. In the static archive the photo is saved as
 `t/CODE/photo.jpg`, next to its page.
+
+**Privacy and deleting an account:** `/privacy` explains what is stored, why and for how long
+(GDPR). An owner can delete their own account on the Profile page, after a confirm page that
+asks for their password. Unlike admin *Remove user* (which only disables the account), this
+erases their data: the account and its login attempts are deleted, and on each of their tags the
+photo and all pet and contact details are cleared. The tags stay in use and can be activated
+again. Admins can't delete themselves, so there is always an admin left. Set `PRIVACY_NAME` and
+`PRIVACY_EMAIL` on Render to show who runs the service and where to send privacy questions.
 
 ## Project layout
 
@@ -71,6 +81,8 @@ that insert data. Change layout, text, classes and CSS freely. Keep:
 | Scanned tag | `tag.html` | everyone |
 | Tag not activated yet | `tag-unclaimed.html` | everyone |
 | Login / create account | `login.html`, `register.html` | everyone |
+| Privacy | `privacy.html` | everyone |
+| Profile, delete account | `profile.html`, `delete-account.html` | owner, admin |
 | My pets | `my-pets.html` | owner, admin |
 | Edit pet | `edit-pet.html` | owner (own pets), admin |
 | Admin | `admin.html`, `print.html` | admin |
@@ -102,6 +114,8 @@ Never edit `V1__create_tables.sql` after it has run. Always add a new `V2__`, `V
    | `BASE_URL` | `https://tags.yourdomain.se` (what's printed in the QR codes) |
    | `ADMIN_EMAIL` | your email |
    | `ADMIN_PASSWORD` | a long password |
+   | `PRIVACY_NAME` | who runs Petly ID, shown on the privacy page (optional) |
+   | `PRIVACY_EMAIL` | address for privacy questions, shown on the privacy page (optional) |
 
 3. **Settings → Auto-Deploy:** *After CI Checks Pass*. Now every push to `main` runs the
    tests in GitHub Actions, and Render only deploys if they pass.

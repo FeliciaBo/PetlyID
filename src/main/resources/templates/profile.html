@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<!-- The logged-in user's own account: details, change password, log out. -->
+<!-- The logged-in user's own account: details, change password, log out, delete account. -->
 <head th:replace="~{fragments :: head('Profile')}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -63,6 +63,19 @@
         <p class="muted small">You'll need your email and password to log in again.</p>
         <button type="submit" class="secondary">Log out</button>
     </form>
+
+    <section class="section">
+        <h2>Your data</h2>
+        <p class="muted small">See what Petly ID stores about you and for how long:
+            <a th:href="@{/privacy}">Privacy</a>.</p>
+        <th:block th:unless="${me.admin}">
+        <p class="muted small">Deleting your account erases it, and the details and photos of your pets.
+            Your tags can then be activated again.</p>
+        <a class="button danger" th:href="@{/my/delete}">Delete account</a>
+        </th:block>
+        <p class="muted small" th:if="${me.admin}">Admins can't delete their own account. Ask another
+            admin to make you an owner first.</p>
+    </section>
 </main>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>

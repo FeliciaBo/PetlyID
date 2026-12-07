@@ -1,6 +1,9 @@
 package se.petly.petlyid.web;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -10,8 +13,12 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
+import se.petly.petlyid.pet.PetRepository;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.security.CurrentUser;
+import se.petly.petlyid.user.AccountDeletionService;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 
@@ -24,7 +31,7 @@ import java.util.Objects;
 /**
  * A logged-in user's own account: the Profile page shows the email and when they joined,
  * and has the "change password" form (you must know your current password, there is no email reset)
- * and the Log out button.
+ * the Log out button, and "Delete account" (which first opens a confirm page).
  */
 @Controller
 public class AccountController {
@@ -32,11 +39,16 @@ public class AccountController {
     private final CurrentUser currentUser;
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
+    private final PetRepository pets;
+    private final AccountDeletionService accountDeletion;
 
-    public AccountController(CurrentUser currentUser, AppUserRepository users, PasswordEncoder encoder) {
+    public AccountController(CurrentUser currentUser, AppUserRepository users, PasswordEncoder encoder,
+                             PetRepository pets, AccountDeletionService accountDeletion) {
         this.currentUser = currentUser;
         this.users = users;
         this.encoder = encoder;
+        this.pets = pets;
+        this.accountDeletion = accountDeletion;
     }
 
     /** Dates on the page are shown in Swedish time. */
@@ -84,5 +96,51 @@ public class AccountController {
         users.save(me);
         redirect.addFlashAttribute("message", "Password changed ✓");
         return "redirect:/my/profile";
+    }
+
+    // ---------- delete account ----------
+
+    private static final String ADMIN_CANT_DELETE =
+            "Admins can't delete their own account. Ask another admin to make you an owner first.";
+
+    /** Confirm page shown before deleting. Nothing changes here. Names the tags that will be reset. */
+    @GetMapping("/my/delete")
+    public String confirmDelete(@AuthenticationPrincipal UserDetails principal, Model model,
+                                RedirectAttributes redirect) {
+        AppUser me = currentUser.require(principal);
+        if (me.isAdmin()) {
+            redirect.addFlashAttribute("error", ADMIN_CANT_DELETE);
+            return "redirect:/my/profile";
+        }
+        return deletePage(me, model);
+    }
+
+    private String deletePage(AppUser me, Model model) {
+        model.addAttribute("me", me);
+        model.addAttribute("pets", pets.findByOwnerOrderByPetNameAsc(me));
+        return "delete-account";
+    }
+
+    /**
+     * Deletes the account after checking the password (so someone at an unlocked phone can't),
+     * then logs out and goes to the start page.
+     */
+    @PostMapping("/my/delete")
+    public String delete(@RequestParam(defaultValue = "") String password,
+                         @AuthenticationPrincipal UserDetails principal, Authentication authentication,
+                         HttpServletRequest request, HttpServletResponse response,
+                         Model model, RedirectAttributes redirect) {
+        AppUser me = currentUser.require(principal);
+        if (me.isAdmin()) {
+            redirect.addFlashAttribute("error", ADMIN_CANT_DELETE);
+            return "redirect:/my/profile";
+        }
+        if (!encoder.matches(password, me.getPasswordHash())) {
+            model.addAttribute("passwordError", "That's not your password");
+            return deletePage(me, model);
+        }
+        accountDeletion.deleteOwnAccount(me);
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        return "redirect:/?deleted";
     }
 }
