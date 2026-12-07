@@ -123,9 +123,11 @@ public class Pet implements Persistable<String> {
     }
 
     /**
-     * The owner deleted their account: unlink them and clear everything they wrote, so the
-     * tag is like a new one. The code and status stay, so the printed tag can be activated
-     * again. (The photo lives in pet_photo and is deleted by the caller.)
+     * Unlinks the owner and clears everything they wrote, so the tag is like a new one and
+     * whoever activates it next sees nothing of the old owner. Used when an owner deletes
+     * their account, when an admin removes a user, and when an admin unlinks a tag.
+     * The code and status stay, so the printed tag can be activated again.
+     * (The photo lives in pet_photo and is deleted by the caller.)
      */
     public void eraseOwnerData() {
         owner = null;

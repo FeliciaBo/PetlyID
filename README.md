@@ -27,7 +27,8 @@ Tag codes are random (e.g. `K7MZ3QPA`), so nobody can guess other tags.
 cartoon on the tag page. Photos are kept in the database (table `pet_photo`), because Render
 clears the disk on every deploy. `PhotoProcessor` turns each upload upright, shrinks it to
 about 80 KB and saves a new JPEG, so camera data such as GPS location is never stored.
-Unlinking or retiring a tag deletes its photo. In the static archive the photo is saved as
+Unlinking or retiring a tag deletes its photo. Unlinking a tag, removing a user and deleting
+an account also clear the pet and contact details, so the next owner never sees the old ones. In the static archive the photo is saved as
 `t/CODE/photo.jpg`, next to its page.
 
 **Privacy and deleting an account:** `/privacy` explains what is stored, why and for how long

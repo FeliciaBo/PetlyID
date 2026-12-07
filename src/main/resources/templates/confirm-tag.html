@@ -17,8 +17,9 @@
         </p>
 
         <p th:if="${unlink}">
-            The tag will no longer be linked to this owner. The pet's details are kept, and
-            anyone who has the tag can activate it again.
+            The tag will no longer be linked to this owner. The pet's details, photo and contact
+            details are erased, and anyone who has the tag can activate it again.
+            <strong>This cannot be undone.</strong>
         </p>
         <p th:unless="${unlink}">
             The tag will be taken out of use. Scanning it will say it is no longer in use, and it
@@ -26,7 +27,7 @@
         </p>
 
         <input type="hidden" name="version" th:value="${version}">
-        <button type="submit" th:class="${unlink} ? '' : 'danger'"
+        <button type="submit" class="danger"
                 th:text="${unlink} ? 'Confirm unlink' : 'Confirm retire'">Confirm retire</button>
         <a class="button secondary" th:href="@{/admin}">Cancel</a>
     </form>

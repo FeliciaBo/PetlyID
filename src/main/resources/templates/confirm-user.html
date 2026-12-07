@@ -29,8 +29,8 @@
                     <span th:text="${'· ' + (p.petName ?: 'No name yet') + (p.retired ? ' (retired)' : '')}">· Bella</span>
                 </li>
             </ul>
-            <p>The pets' details are kept, and anyone who has a tag can activate it again
-                (retired tags stay out of use).</p>
+            <p>The pets' details, photos and contact details are erased, and anyone who has
+                a tag can activate it again (retired tags stay out of use).</p>
         </th:block>
         <p th:if="${pets.isEmpty()}">They have no tags.</p>
 
