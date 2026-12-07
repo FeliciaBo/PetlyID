@@ -165,7 +165,7 @@ class StaticArchiveTest {
     void liveTagPageStillHasEditLinkAndMenu() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("/pets/BELLA234/edit")))
-                .andExpect(content().string(containsString("Log out")))
+                .andExpect(content().string(containsString("href=\"/my/profile\"")))
                 .andExpect(content().string(containsString("href=\"/css/style.css\"")));
     }
 
