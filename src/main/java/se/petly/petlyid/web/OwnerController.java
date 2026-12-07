@@ -51,6 +51,9 @@ public class OwnerController {
                                @AuthenticationPrincipal UserDetails principal, Model model) {
         AppUser me = currentUser.require(principal);
         Pet pet = petService.get(code);
+        if (pet.isRetired()) {
+            return "redirect:/t/" + pet.getCode(); // shows "no longer in use"
+        }
         if (pet.isClaimed() && pet.getOwner().getId().equals(me.getId())) {
             return "redirect:/pets/" + pet.getCode() + "/edit";
         }

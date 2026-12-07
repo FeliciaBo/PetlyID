@@ -36,8 +36,11 @@ public class UserAdminService {
         user.setRole(role);
     }
 
-    /** Removes the account. Their tags become "not activated" again. */
-    public void delete(Long userId, Long version, AppUser actingAdmin) {
+    /**
+     * Disables the account: they can't log in any more and their tags become
+     * "not activated" again. The row is kept, never deleted.
+     */
+    public void disable(Long userId, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't remove yourself");
@@ -46,7 +49,7 @@ public class UserAdminService {
         for (Pet pet : pets.findByOwnerOrderByPetNameAsc(user)) {
             pet.setOwner(null);
         }
-        users.delete(user);
+        user.disable();
     }
 
     /** The version sent back by the admin page must match the database. */

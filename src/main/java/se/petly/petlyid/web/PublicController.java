@@ -43,6 +43,9 @@ public class PublicController {
     public String tag(@PathVariable String code, Model model) {
         Pet pet = petService.get(code);
         model.addAttribute("pet", pet);
+        if (pet.isRetired()) {
+            return "tag-retired"; // never 404: the QR code is printed and someone scanned it
+        }
         return pet.isClaimed() ? "tag" : "tag-unclaimed";
     }
 

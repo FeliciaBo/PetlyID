@@ -25,6 +25,8 @@ public class AppUserDetailsService implements UserDetailsService {
         return User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
                 .roles(user.getRole().name())
+                // Disabled users can't log in; they see the normal "wrong email or password"
+                .disabled(!user.isEnabled())
                 .build();
     }
 }

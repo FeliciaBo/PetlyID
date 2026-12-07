@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.pet.PetService;
+import se.petly.petlyid.pet.PetStatus;
 import se.petly.petlyid.pet.QrCodeService;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AppUser;
@@ -58,8 +59,8 @@ public class AdminController {
     @GetMapping
     public String dashboard(@AuthenticationPrincipal UserDetails principal, Model model) {
         model.addAttribute("me", currentUser.require(principal));
-        model.addAttribute("pets", pets.findAllByOrderByCodeAsc());
-        model.addAttribute("users", users.findAllByOrderByEmailAsc());
+        model.addAttribute("pets", pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE));
+        model.addAttribute("users", users.findByEnabledTrueOrderByEmailAsc());
         model.addAttribute("roles", Role.values());
         model.addAttribute("baseUrl", baseUrl);
         return "admin";
@@ -95,12 +96,13 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    @PostMapping("/tags/{code}/delete")
-    public String deleteTag(@PathVariable String code, @RequestParam Long version,
+    @PostMapping("/tags/{code}/retire")
+    public String retireTag(@PathVariable String code, @RequestParam Long version,
                             RedirectAttributes redirect) {
         try {
-            petService.delete(code, version);
-            redirect.addFlashAttribute("message", "Tag " + code + " deleted.");
+            petService.retire(code, version);
+            redirect.addFlashAttribute("message",
+                    "Tag " + code + " retired. Scanning it now says it's no longer in use.");
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
         }
@@ -128,7 +130,7 @@ public class AdminController {
             header.createCell(1).setCellValue("url");
 
             int rowIndex = 1;
-            for (Pet pet : pets.findByOwnerIsNullOrderByCodeAsc()) {
+            for (Pet pet : pets.findByOwnerIsNullAndStatusOrderByCodeAsc(PetStatus.ACTIVE)) {
                 Row row = sheet.createRow(rowIndex++);
                 row.createCell(0).setCellValue(pet.getCode());
                 row.createCell(1).setCellValue(baseUrl + "/t/" + pet.getCode());
@@ -148,7 +150,7 @@ public class AdminController {
     /** Printable sheet with QR codes for all tags that aren't activated yet. */
     @GetMapping("/print")
     public String print(Model model) {
-        model.addAttribute("pets", pets.findByOwnerIsNullOrderByCodeAsc());
+        model.addAttribute("pets", pets.findByOwnerIsNullAndStatusOrderByCodeAsc(PetStatus.ACTIVE));
         model.addAttribute("baseUrl", baseUrl);
         return "print";
     }
@@ -168,12 +170,13 @@ public class AdminController {
         return "redirect:/admin";
     }
 
-    @PostMapping("/users/{id}/delete")
-    public String deleteUser(@PathVariable Long id, @RequestParam Long version,
-                             @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
+    @PostMapping("/users/{id}/disable")
+    public String disableUser(@PathVariable Long id, @RequestParam Long version,
+                              @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         try {
-            userAdmin.delete(id, version, currentUser.require(principal));
-            redirect.addFlashAttribute("message", "User removed. Their tags can be activated again.");
+            userAdmin.disable(id, version, currentUser.require(principal));
+            redirect.addFlashAttribute("message",
+                    "User removed. They can't log in any more, and their tags can be activated again.");
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
         }
