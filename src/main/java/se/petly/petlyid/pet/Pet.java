@@ -1,0 +1,91 @@
+package se.petly.petlyid.pet;
+
+import jakarta.persistence.*;
+import se.petly.petlyid.user.AppUser;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+/**
+ * One physical QR tag and the pet it belongs to.
+ * The code is printed in the QR (https://yourdomain/t/CODE) and never changes.
+ * A tag without an owner is "not activated yet".
+ */
+@Entity
+@Table(name = "pet")
+public class Pet {
+
+    @Id
+    @Column(length = 32)
+    private String code;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private AppUser owner;
+
+    private String petName;
+    private String species;
+    private String breed;
+
+    @Column(length = 2000)
+    private String description;
+
+    private String contactName;
+    private String contactPhone;
+    private String contactEmail;
+
+    @Column(nullable = false)
+    private Instant createdAt;
+
+    @Column(nullable = false)
+    private Instant updatedAt;
+
+    protected Pet() {
+        // for JPA
+    }
+
+    public Pet(String code) {
+        this.code = code;
+    }
+
+    @PrePersist
+    void onCreate() {
+        createdAt = Instant.now();
+        updatedAt = createdAt;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = Instant.now();
+    }
+
+    public boolean isClaimed() {
+        return owner != null;
+    }
+
+    /** Last update as a date in Swedish time, for showing on pages. */
+    public LocalDate getUpdatedDate() {
+        return updatedAt == null ? null : updatedAt.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
+    }
+
+    public String getCode() { return code; }
+    public AppUser getOwner() { return owner; }
+    public void setOwner(AppUser owner) { this.owner = owner; }
+    public String getPetName() { return petName; }
+    public void setPetName(String petName) { this.petName = petName; }
+    public String getSpecies() { return species; }
+    public void setSpecies(String species) { this.species = species; }
+    public String getBreed() { return breed; }
+    public void setBreed(String breed) { this.breed = breed; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getContactName() { return contactName; }
+    public void setContactName(String contactName) { this.contactName = contactName; }
+    public String getContactPhone() { return contactPhone; }
+    public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+    public String getContactEmail() { return contactEmail; }
+    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+}

@@ -1,0 +1,157 @@
+package se.petly.petlyid.web;
+
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetRepository;
+import se.petly.petlyid.pet.PetService;
+import se.petly.petlyid.pet.QrCodeService;
+import se.petly.petlyid.security.CurrentUser;
+import se.petly.petlyid.user.AppUser;
+import se.petly.petlyid.user.AppUserRepository;
+import se.petly.petlyid.user.Role;
+import se.petly.petlyid.user.UserAdminService;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+
+/** Everything under /admin is admin-only (enforced in SecurityConfig). */
+@Controller
+@RequestMapping("/admin")
+public class AdminController {
+
+    private static final int MAX_TAGS_PER_BATCH = 500;
+
+    private final PetService petService;
+    private final PetRepository pets;
+    private final AppUserRepository users;
+    private final UserAdminService userAdmin;
+    private final QrCodeService qr;
+    private final CurrentUser currentUser;
+    private final String baseUrl;
+
+    public AdminController(PetService petService, PetRepository pets, AppUserRepository users,
+                           UserAdminService userAdmin, QrCodeService qr, CurrentUser currentUser,
+                           @Value("${app.base-url}") String baseUrl) {
+        this.petService = petService;
+        this.pets = pets;
+        this.users = users;
+        this.userAdmin = userAdmin;
+        this.qr = qr;
+        this.currentUser = currentUser;
+        this.baseUrl = baseUrl.replaceAll("/+$", "");
+    }
+
+    @GetMapping
+    public String dashboard(@AuthenticationPrincipal UserDetails principal, Model model) {
+        model.addAttribute("me", currentUser.require(principal));
+        model.addAttribute("pets", pets.findAllByOrderByCodeAsc());
+        model.addAttribute("users", users.findAllByOrderByEmailAsc());
+        model.addAttribute("roles", Role.values());
+        model.addAttribute("baseUrl", baseUrl);
+        return "admin";
+    }
+
+    // ---------- tags ----------
+
+    @PostMapping("/tags/generate")
+    public String generate(@RequestParam int count, RedirectAttributes redirect) {
+        if (count < 1 || count > MAX_TAGS_PER_BATCH) {
+            redirect.addFlashAttribute("error", "Choose between 1 and " + MAX_TAGS_PER_BATCH + " tags.");
+        } else {
+            petService.generate(count);
+            redirect.addFlashAttribute("message", count + " new tag(s) created.");
+        }
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/tags/{code}/release")
+    public String release(@PathVariable String code, RedirectAttributes redirect) {
+        petService.release(code);
+        redirect.addFlashAttribute("message", "Tag " + code + " is no longer linked to an owner.");
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/tags/{code}/delete")
+    public String deleteTag(@PathVariable String code, RedirectAttributes redirect) {
+        petService.delete(code);
+        redirect.addFlashAttribute("message", "Tag " + code + " deleted.");
+        return "redirect:/admin";
+    }
+
+    @GetMapping(value = "/tags/{code}/qr.png", produces = MediaType.IMAGE_PNG_VALUE)
+    @ResponseBody
+    public byte[] qrImage(@PathVariable String code) {
+        Pet pet = petService.get(code);
+        return qr.png(baseUrl + "/t/" + pet.getCode(), 400);
+    }
+
+    /**
+     * Excel file for the label printer app (e.g. Katasymbol): one row per tag that
+     * isn't activated yet. Use the "url" column as the QR code's content.
+     */
+    @GetMapping("/tags/export.xlsx")
+    public ResponseEntity<byte[]> exportForPrinter() throws IOException {
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("Tags");
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue("code");
+            header.createCell(1).setCellValue("url");
+
+            int rowIndex = 1;
+            for (Pet pet : pets.findByOwnerIsNullOrderByCodeAsc()) {
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(pet.getCode());
+                row.createCell(1).setCellValue(baseUrl + "/t/" + pet.getCode());
+            }
+            sheet.setColumnWidth(0, 14 * 256);
+            sheet.setColumnWidth(1, 50 * 256);
+
+            workbook.write(out);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"petly-tags.xlsx\"")
+                    .contentType(MediaType.parseMediaType(
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                    .body(out.toByteArray());
+        }
+    }
+
+    /** Printable sheet with QR codes for all tags that aren't activated yet. */
+    @GetMapping("/print")
+    public String print(Model model) {
+        model.addAttribute("pets", pets.findByOwnerIsNullOrderByCodeAsc());
+        model.addAttribute("baseUrl", baseUrl);
+        return "print";
+    }
+
+    // ---------- users ----------
+
+    @PostMapping("/users/{id}/role")
+    public String changeRole(@PathVariable Long id, @RequestParam Role role,
+                             @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
+        AppUser me = currentUser.require(principal);
+        userAdmin.changeRole(id, role, me);
+        redirect.addFlashAttribute("message", "Role updated. It takes effect the next time they log in.");
+        return "redirect:/admin";
+    }
+
+    @PostMapping("/users/{id}/delete")
+    public String deleteUser(@PathVariable Long id, @AuthenticationPrincipal UserDetails principal,
+                             RedirectAttributes redirect) {
+        userAdmin.delete(id, currentUser.require(principal));
+        redirect.addFlashAttribute("message", "User removed. Their tags can be activated again.");
+        return "redirect:/admin";
+    }
+}

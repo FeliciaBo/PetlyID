@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- Shared pieces used by every page. Change the menu or <head> here once. -->
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Petly ID'">Petly ID</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+<nav th:fragment="nav" class="nav">
+    <a th:href="@{/}" class="brand">🐾 Petly ID</a>
+    <span class="spacer"></span>
+    <a sec:authorize="isAnonymous()" th:href="@{/login}">Log in</a>
+    <a sec:authorize="isAuthenticated()" th:href="@{/my/pets}">My pets</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Admin</a>
+    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
+        <button type="submit" class="link">Log out</button>
+    </form>
+</nav>
+
+<div th:fragment="messages">
+    <p class="notice" th:if="${message}" th:text="${message}"></p>
+    <p class="notice error" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

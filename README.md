@@ -1,0 +1,108 @@
+# Petly ID
+
+QR tags for pets. Scanning a tag shows the pet's info and how to reach the owner.
+
+## Who can do what
+
+| | Visitor (no account) | Owner | Admin |
+|---|:-:|:-:|:-:|
+| Scan a tag and see the pet's info | ✓ | ✓ | ✓ |
+| Create an account | ✓ | | |
+| Activate a new tag (links it to your account) | | ✓ | ✓ |
+| Edit **own** pets | | ✓ | ✓ |
+| Edit **every** pet | | | ✓ |
+| Create, print, unlink and delete tags | | | ✓ |
+| Change user roles, remove users | | | ✓ |
+
+The rules are enforced on the server (`SecurityConfig` + `PetService`) and checked by
+`AccessRulesTest`, which runs on every push.
+
+**How a tag gets used:** an admin creates tags → prints the QR codes → the owner scans
+their new tag → "Activate this tag" → logs in or creates an account → fills in the pet's details.
+Tag codes are random (e.g. `K7MZ3QPA`), so nobody can guess other tags.
+
+## Project layout
+
+```
+src/main/java/se/petly/petlyid/
+  user/       AppUser, Role, UserAdminService
+  pet/        Pet, PetForm, PetService (permission rules), QrCodeService
+  security/   SecurityConfig (who can open which page), login, first admin
+  web/        Controllers for public, owner and admin pages
+src/main/resources/
+  templates/  The HTML pages (Thymeleaf) ← design these freely
+  static/css/ style.css
+  db/migration/  Database tables (Flyway)
+src/test/     Tests for the access rules
+Dockerfile, .github/workflows/ci.yml   Build + CI/CD
+```
+
+## Run it locally (IntelliJ)
+
+1. **Java 25:** File → Project Structure → SDK → pick or download a JDK 25 (e.g. Temurin).
+2. **Database:** with Docker Desktop running, in the project folder run `docker compose up -d`.
+3. **First admin:** Run → Edit Configurations → PetlyIdApplication → Environment variables:
+   `ADMIN_EMAIL=you@example.se;ADMIN_PASSWORD=choose-a-long-password`
+4. Run `PetlyIdApplication`, then open http://localhost:5080
+5. Log in as admin → **Admin** → create a few tags → open one of them (`/t/CODE`)
+   in a private window to see what a visitor sees.
+
+Run the tests: `mvn verify` (or the Maven panel → Lifecycle → verify). No Docker needed for tests.
+
+## Designing the pages
+
+Templates are plain HTML in `src/main/resources/templates/` with a few `th:` attributes
+that insert data. Change layout, text, classes and CSS freely. Keep:
+- `th:action`, `th:field` and `th:object` on forms (they connect to the Java code and add
+  the security token)
+- `name="username"` and `name="password"` on the login form
+
+| Page | File | Who sees it |
+|---|---|---|
+| Scanned tag | `tag.html` | everyone |
+| Tag not activated yet | `tag-unclaimed.html` | everyone |
+| Login / create account | `login.html`, `register.html` | everyone |
+| My pets | `my-pets.html` | owner, admin |
+| Edit pet | `edit-pet.html` | owner (own pets), admin |
+| Admin | `admin.html`, `print.html` | admin |
+| Menu, `<head>` | `fragments.html` | all pages |
+
+## Adding a field (example: microchip number)
+
+1. New file `src/main/resources/db/migration/V2__add_microchip.sql`:
+   `alter table pet add column microchip varchar(50);`
+2. `Pet.java`: add `private String microchip;` + getter/setter
+3. `PetForm.java`: add the field, getter/setter, and a line in `from()` and `applyTo()`
+4. `edit-pet.html`: `<label>Microchip <input th:field="*{microchip}"></label>`
+5. `tag.html`: `<p th:text="${pet.microchip}"></p>`
+
+Never edit `V1__create_tables.sql` after it has run. Always add a new `V2__`, `V3__` … file.
+
+## Deploy on Render
+
+1. **Postgres:** New → Postgres → region **Frankfurt**. From its *Connections* section,
+   note the internal **hostname, port, database, username, password**.
+2. **Web service:** New → Web Service → your GitHub repo → language **Docker** →
+   region **Frankfurt**. Environment variables:
+
+   | Key | Value |
+   |---|---|
+   | `DB_URL` | `jdbc:postgresql://HOSTNAME:5432/DATABASE` |
+   | `DB_USER` | username |
+   | `DB_PASSWORD` | password |
+   | `BASE_URL` | `https://tags.yourdomain.se` (what's printed in the QR codes) |
+   | `ADMIN_EMAIL` | your email |
+   | `ADMIN_PASSWORD` | a long password |
+
+3. **Settings → Auto-Deploy:** *After CI Checks Pass*. Now every push to `main` runs the
+   tests in GitHub Actions, and Render only deploys if they pass.
+4. **Settings → Custom Domains:** add `tags.yourdomain.se`, then add the CNAME it shows
+   at your domain provider. Set this up **before printing QR codes**.
+
+Render's free database expires after 30 days, so use it only for testing.
+
+## Not built yet (good next steps)
+
+- "Forgot password" / change password (needs an email provider, SMTP)
+- A photo of the pet
+- A "lost" mode that highlights the pet as missing

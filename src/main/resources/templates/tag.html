@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- What a VISITOR sees after scanning an activated tag. Design freely.
+     Available: ${pet.petName}, species, breed, description,
+                contactName, contactPhone, contactEmail, updatedDate, code -->
+<head th:replace="~{fragments :: head(${pet.petName})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <p class="muted">Hi! You found…</p>
+    <h1 th:text="${pet.petName}">Bella</h1>
+    <p class="muted">
+        <span th:text="${pet.species}">Dog</span><span th:if="${pet.breed}"> · </span><span th:text="${pet.breed}">Labrador</span>
+    </p>
+
+    <p th:if="${pet.description}" th:text="${pet.description}">Friendly, a bit shy.</p>
+
+    <h2>Please contact my owner</h2>
+    <p th:if="${pet.contactName}" th:text="${pet.contactName}">Anna</p>
+    <p>
+        <a class="button" th:if="${pet.contactPhone}"
+           th:href="'tel:' + ${pet.contactPhone}" th:text="'📞 ' + ${pet.contactPhone}">Call</a>
+        <a class="button secondary" th:if="${pet.contactEmail}"
+           th:href="'mailto:' + ${pet.contactEmail}" th:text="'✉️ ' + ${pet.contactEmail}">Email</a>
+    </p>
+
+    <p class="muted small">
+        Tag <span th:text="${pet.code}">ABCD2345</span> ·
+        updated <span th:text="${pet.updatedDate}">2026-12-07</span>
+    </p>
+    <a sec:authorize="isAuthenticated()" class="small"
+       th:href="@{/pets/{c}/edit(c=${pet.code})}">Edit (owner)</a>
+</main>
+</body>
+</html>

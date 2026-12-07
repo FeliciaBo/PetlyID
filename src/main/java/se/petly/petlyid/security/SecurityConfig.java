@@ -1,0 +1,46 @@
+package se.petly.petlyid.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Who can open which pages:
+ *   Visitor (not logged in): home page, scanned tag pages, login, register
+ *   Owner:  + "My pets", activating tags, editing their own pets (checked in PetService)
+ *   Admin:  + everything under /admin, and editing every pet
+ */
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/t/**", "/login", "/register",
+                                 "/css/**", "/images/**", "/error").permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .anyRequest().hasAnyRole("OWNER", "ADMIN"))
+            .formLogin(form -> form
+                .loginPage("/login")
+                // go back to the page the user wanted (e.g. "activate this tag"), else My pets
+                .defaultSuccessUrl("/my/pets", false)
+                .permitAll())
+            .logout(logout -> logout
+                .logoutSuccessUrl("/?logout")
+                .permitAll());
+        // CSRF protection is on by default; Thymeleaf adds the token to every th:action form.
+        return http.build();
+    }
+
+    /** Stores passwords as bcrypt hashes. */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+}

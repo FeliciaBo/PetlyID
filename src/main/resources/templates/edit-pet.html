@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<!-- Where owners (and admins) edit a pet. Each input's th:field must match a
+     field in PetForm.java. Everything else is yours to design. -->
+<head th:replace="~{fragments :: head('Edit pet')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<form class="card" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
+    <h1>Edit <span th:text="${pet.petName ?: 'your pet'}">Bella</span></h1>
+    <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span> ·
+        Everything below is shown to anyone who scans the tag.</p>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <h2>About the pet</h2>
+    <label>Name
+        <input th:field="*{petName}" required>
+        <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
+    </label>
+    <label>Species <input th:field="*{species}" placeholder="Dog, cat…"></label>
+    <label>Breed <input th:field="*{breed}"></label>
+    <label>Description
+        <textarea th:field="*{description}" rows="4"
+                  placeholder="Friendly? Allergies? Needs medicine?"></textarea>
+    </label>
+
+    <h2>Contact (shown to the finder)</h2>
+    <label>Name <input th:field="*{contactName}"></label>
+    <label>Phone <input th:field="*{contactPhone}" type="tel"></label>
+    <label>Email
+        <input th:field="*{contactEmail}" type="email">
+        <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
+    </label>
+
+    <button type="submit">Save</button>
+    <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}">View tag page</a>
+    <a class="button secondary" th:href="@{/my/pets}">Back</a>
+</form>
+</body>
+</html>

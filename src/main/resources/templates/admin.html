@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card wide">
+    <h1>Admin</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <!-- ================= TAGS ================= -->
+    <h2>Tags</h2>
+    <form th:action="@{/admin/tags/generate}" method="post" class="row">
+        <input type="number" name="count" value="10" min="1" max="500" required>
+        <button type="submit">Create new tags</button>
+        <a class="button secondary" th:href="@{/admin/tags/export.xlsx}">Export for label printer (Excel)</a>
+        <a class="button secondary" th:href="@{/admin/print}">Print sheet</a>
+    </form>
+    <p class="small muted">QR codes point to <code th:text="${baseUrl}">https://tags.example.se</code></p>
+    <p class="notice error small"
+       th:if="${#strings.contains(baseUrl, 'localhost') or #strings.contains(baseUrl, 'onrender.com')}">
+        Test address. Don't print real tags until BASE_URL is set to your own domain.
+    </p>
+
+    <table>
+        <thead><tr><th>QR</th><th>Code</th><th>Pet</th><th>Owner</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${pets}">
+            <td><a th:href="@{/admin/tags/{c}/qr.png(c=${p.code})}" target="_blank">
+                <img class="qr-small" th:src="@{/admin/tags/{c}/qr.png(c=${p.code})}" alt="QR"></a></td>
+            <td><a th:href="@{/t/{c}(c=${p.code})}" th:text="${p.code}">ABCD2345</a></td>
+            <td th:text="${p.petName ?: '—'}">Bella</td>
+            <td th:text="${p.owner != null ? p.owner.email : 'Not activated'}">anna@example.se</td>
+            <td class="actions">
+                <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
+                <form th:if="${p.owner != null}" th:action="@{/admin/tags/{c}/release(c=${p.code})}"
+                      method="post" class="inline"
+                      onsubmit="return confirm('Unlink this tag from its owner?')">
+                    <button type="submit" class="secondary">Unlink</button>
+                </form>
+                <form th:action="@{/admin/tags/{c}/delete(c=${p.code})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this tag? Its printed QR code will stop working.')">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- ================= USERS ================= -->
+    <h2>Users</h2>
+    <table>
+        <thead><tr><th>Email</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.email + (u.id == me.id ? ' (you)' : '')}">anna@example.se</td>
+            <td>
+                <span th:if="${u.id == me.id}" th:text="${u.role}">ADMIN</span>
+                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.id})}"
+                      method="post" class="inline">
+                    <select name="role">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                th:selected="${r == u.role}">OWNER</option>
+                    </select>
+                    <button type="submit" class="secondary">Save</button>
+                </form>
+            </td>
+            <td>
+                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/delete(id=${u.id})}"
+                      method="post" class="inline"
+                      onsubmit="return confirm('Remove this user? Their tags become not activated.')">
+                    <button type="submit" class="danger">Remove</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

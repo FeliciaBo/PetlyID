@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<!-- Printable sheet of QR codes. Use the browser's Print (Cmd+P). -->
+<head th:replace="~{fragments :: head('Print tags')}"></head>
+<body>
+<div class="no-print"><nav th:replace="~{fragments :: nav}"></nav></div>
+
+<p class="no-print card">
+    <span th:text="${#lists.size(pets)}">10</span> tags not activated yet. Press Cmd+P to print.
+</p>
+
+<div class="qr-grid">
+    <figure th:each="p : ${pets}" class="qr-label">
+        <img th:src="@{/admin/tags/{c}/qr.png(c=${p.code})}" alt="QR code">
+        <figcaption th:text="${p.code}">ABCD2345</figcaption>
+    </figure>
+</div>
+</body>
+</html>

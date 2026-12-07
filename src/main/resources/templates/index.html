@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Welcome')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card">
+    <h1>Petly ID</h1>
+    <p>A QR tag on your pet's collar. If your pet gets lost, whoever finds it scans the tag
+        and sees how to reach you.</p>
+    <p class="muted" th:if="${param.logout}">You are logged out.</p>
+    <p>
+        <a class="button" th:href="@{/register}">Create account</a>
+        <a class="button secondary" th:href="@{/login}">Log in</a>
+    </p>
+</main>
+</body>
+</html>

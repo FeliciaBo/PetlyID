@@ -1,0 +1,76 @@
+package se.petly.petlyid.pet;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+/** What an owner (or admin) can change on a pet. Add a field here, in Pet, in the
+ *  database (new Flyway file) and in the templates to show/edit it. */
+public class PetForm {
+
+    @NotBlank(message = "Please enter the pet's name")
+    @Size(max = 100)
+    private String petName;
+
+    @Size(max = 50)
+    private String species;
+
+    @Size(max = 100)
+    private String breed;
+
+    @Size(max = 2000)
+    private String description;
+
+    @Size(max = 100)
+    private String contactName;
+
+    @Size(max = 50)
+    private String contactPhone;
+
+    @Email(message = "Not a valid email address")
+    @Size(max = 255)
+    private String contactEmail;
+
+    public static PetForm from(Pet pet) {
+        PetForm f = new PetForm();
+        f.petName = pet.getPetName();
+        f.species = pet.getSpecies();
+        f.breed = pet.getBreed();
+        f.description = pet.getDescription();
+        f.contactName = pet.getContactName();
+        f.contactPhone = pet.getContactPhone();
+        f.contactEmail = pet.getContactEmail();
+        return f;
+    }
+
+    public void applyTo(Pet pet) {
+        pet.setPetName(clean(petName));
+        pet.setSpecies(clean(species));
+        pet.setBreed(clean(breed));
+        pet.setDescription(clean(description));
+        pet.setContactName(clean(contactName));
+        pet.setContactPhone(clean(contactPhone));
+        pet.setContactEmail(clean(contactEmail));
+    }
+
+    private static String clean(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    public String getPetName() { return petName; }
+    public void setPetName(String petName) { this.petName = petName; }
+    public String getSpecies() { return species; }
+    public void setSpecies(String species) { this.species = species; }
+    public String getBreed() { return breed; }
+    public void setBreed(String breed) { this.breed = breed; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getContactName() { return contactName; }
+    public void setContactName(String contactName) { this.contactName = contactName; }
+    public String getContactPhone() { return contactPhone; }
+    public void setContactPhone(String contactPhone) { this.contactPhone = contactPhone; }
+    public String getContactEmail() { return contactEmail; }
+    public void setContactEmail(String contactEmail) { this.contactEmail = contactEmail; }
+}

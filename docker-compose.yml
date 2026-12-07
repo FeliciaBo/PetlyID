@@ -1,0 +1,16 @@
+# Local PostgreSQL for development: run `docker compose up -d`
+# (matches the default settings in application.properties)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: petly
+      POSTGRES_USER: petly
+      POSTGRES_PASSWORD: petly
+    ports:
+      - "5432:5432"
+    volumes:
+      - petly-data:/var/lib/postgresql/data
+
+volumes:
+  petly-data:
