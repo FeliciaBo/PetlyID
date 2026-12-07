@@ -25,7 +25,9 @@ public class SecurityConfig {
                 .requestMatchers("/", "/t/**", "/login", "/register",
                                  "/css/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .anyRequest().hasAnyRole("OWNER", "ADMIN"))
+                .requestMatchers("/my/**", "/pets/*/edit").hasAnyRole("OWNER", "ADMIN")
+                // Anything not listed above is blocked, so a new URL is closed until it gets a rule
+                .anyRequest().denyAll())
             .formLogin(form -> form
                 .loginPage("/login")
                 // go back to the page the user wanted (e.g. "activate this tag"), else My pets
