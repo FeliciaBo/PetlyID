@@ -27,7 +27,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** A logged-in owner changes their password by typing the current one plus the new one twice. */
+/**
+ * A logged-in owner changes their password on the Profile page by typing the current one
+ * plus the new one twice.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -59,15 +62,15 @@ class ChangePasswordTest {
 
     @Test
     void visitorIsSentToLogin() throws Exception {
-        mvc.perform(get("/my/password"))
+        mvc.perform(get("/my/profile"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("**/login"));
     }
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void pageHasThreeFieldsWithShowPasswordToggles() throws Exception {
-        mvc.perform(get("/my/password"))
+    void profilePageHasThreeFieldsWithShowPasswordToggles() throws Exception {
+        mvc.perform(get("/my/profile"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("aria-controls=\"currentPassword\""),
@@ -80,7 +83,7 @@ class ChangePasswordTest {
     void correctCurrentPasswordChangesIt() throws Exception {
         mvc.perform(change(OLD, NEW, NEW))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/my/pets"));
+                .andExpect(redirectedUrl("/my/profile"));
 
         assertThat(encoder.matches(NEW, storedHash())).isTrue();
         assertThat(encoder.matches(OLD, storedHash())).isFalse();
