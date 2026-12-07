@@ -15,6 +15,7 @@
         <button type="submit">Create new tags</button>
         <a class="button secondary" th:href="@{/admin/tags/export.xlsx}">Export for label printer (Excel)</a>
         <a class="button secondary" th:href="@{/admin/print}">Print sheet</a>
+        <a class="button secondary" th:href="@{/admin/archive.zip}">Export static archive (zip)</a>
     </form>
     <p class="small muted">QR codes point to <code th:text="${baseUrl}">https://tags.example.se</code></p>
     <p class="notice error small"

@@ -3,6 +3,7 @@ package se.petly.petlyid.web;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import se.petly.petlyid.archive.ArchiveService;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.pet.PetService;
@@ -28,6 +30,8 @@ import se.petly.petlyid.user.UserAdminService;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /** Everything under /admin is admin-only (enforced in SecurityConfig). */
 @Controller
@@ -41,17 +45,19 @@ public class AdminController {
     private final AppUserRepository users;
     private final UserAdminService userAdmin;
     private final QrCodeService qr;
+    private final ArchiveService archive;
     private final CurrentUser currentUser;
     private final String baseUrl;
 
     public AdminController(PetService petService, PetRepository pets, AppUserRepository users,
-                           UserAdminService userAdmin, QrCodeService qr, CurrentUser currentUser,
-                           @Value("${app.base-url}") String baseUrl) {
+                           UserAdminService userAdmin, QrCodeService qr, ArchiveService archive,
+                           CurrentUser currentUser, @Value("${app.base-url}") String baseUrl) {
         this.petService = petService;
         this.pets = pets;
         this.users = users;
         this.userAdmin = userAdmin;
         this.qr = qr;
+        this.archive = archive;
         this.currentUser = currentUser;
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
@@ -145,6 +151,20 @@ public class AdminController {
                             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                     .body(out.toByteArray());
         }
+    }
+
+    /**
+     * Static read-only copy of every tag page, as a zip for the petlyid.github.io repo
+     * (replaces the redirect if the app is shut down). Also a backup. Streamed straight
+     * to the browser, so it isn't built in memory first.
+     */
+    @GetMapping("/archive.zip")
+    public void exportArchive(HttpServletResponse response) throws IOException {
+        String date = LocalDate.now(ZoneId.of("Europe/Stockholm")).toString();
+        response.setContentType("application/zip");
+        response.setHeader(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"petly-archive-" + date + ".zip\"");
+        archive.writeArchive(response.getOutputStream());
     }
 
     /** Printable sheet with QR codes for all tags that aren't activated yet. */

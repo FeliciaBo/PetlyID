@@ -1,5 +1,7 @@
 package se.petly.petlyid.pet;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +16,9 @@ public interface PetRepository extends JpaRepository<Pet, String> {
     List<Pet> findByOwnerOrderByPetNameAsc(AppUser owner);
 
     List<Pet> findByStatusOrderByCodeAsc(PetStatus status);
+
+    /** Every tag, any status, one page at a time (for the static archive). Slice = no count query. */
+    Slice<Pet> findAllBy(Pageable pageable);
 
     /** Tags that can still be activated (for printing and the label printer export). */
     List<Pet> findByOwnerIsNullAndStatusOrderByCodeAsc(PetStatus status);
