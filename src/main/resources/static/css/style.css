@@ -283,15 +283,16 @@ button.link:hover { background: none; color: var(--pink-ink); }
 .pet-tile:nth-child(4n+2) .code, .pet-tile:nth-child(4n+3) .code { color: var(--plum-text); }
 .pet-tile strong { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
 .pet-tile .code { font-size: .8rem; color: var(--ink-soft); }
-.pet-tile .tile-links { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; }
+.pet-tile .tile-links { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; }
 .pet-tile .tile-links a { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .8rem .25rem .65rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
 .pet-tile .tile-links a:hover { background: var(--pink-soft); color: var(--pink-ink); }
 .pet-tile .tile-links .btn-icon { width: 16px; height: 16px; }
-/* Icons only: round buttons side by side, the text kept for screen readers */
-.pet-tile .tile-links.icon-only { flex-direction: row; gap: .5rem; }
-.pet-tile .tile-links.icon-only a { width: 40px; height: 40px; padding: 0; justify-content: center; }
-.pet-tile .tile-links.icon-only .btn-icon { width: 19px; height: 19px; }
-.pet-tile .tile-links.icon-only .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The whole tile opens the pet: the name's link is stretched over the tile */
+.pet-tile .tile-open { color: inherit; text-decoration: none; }
+.pet-tile .tile-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.pet-tile .tile-open:focus-visible { outline: none; }
+.pet-tile .tile-open:focus-visible::after { outline: 3px solid var(--rose); outline-offset: 2px; }
+.pet-tile:hover { filter: brightness(1.03); }
 .pet-tile img { position: absolute; right: -12px; bottom: -10px; width: 96px; height: auto; }
 /* The pet's own photo, when there is one, sits in the corner as a small rounded square */
 .pet-tile img.tile-photo { right: .75rem; bottom: .75rem; width: 72px; height: 72px; object-fit: cover; border: 3px solid var(--surface); border-radius: 14px; }

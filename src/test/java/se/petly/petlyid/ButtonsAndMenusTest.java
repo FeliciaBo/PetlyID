@@ -17,12 +17,13 @@ import se.petly.petlyid.user.Role;
 
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Buttons with icons on My pets, and the less used admin tag actions under a "More" menu.
+ * My pets tiles: an Edit button with an icon, and a tap anywhere else opens the pet; and the less used admin tag actions under a "More" menu.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -46,15 +47,15 @@ class ButtonsAndMenusTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void petTileButtonsHaveIconsAndKeepTheirText() throws Exception {
+    void petTileHasAnEditButtonAndTheTileOpensThePet() throws Exception {
         mvc.perform(get("/my/pets"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("href=\"/pets/BILLY234/edit\" title=\"Edit\""),
-                        containsString("href=\"/t/BILLY234\" title=\"View\""),
+                        containsString("class=\"tile-open\" href=\"/t/BILLY234\">Billy</a>"),
+                        containsString("href=\"/pets/BILLY234/edit\" aria-label=\"Edit Billy\""),
                         containsString("class=\"btn-icon\""),
-                        containsString("<span class=\"label\">Edit</span>"),
-                        containsString("<span class=\"label\">View</span>"))));
+                        containsString("<span>Edit</span>"),
+                        not(containsString("View")))));
     }
 
     @Test
