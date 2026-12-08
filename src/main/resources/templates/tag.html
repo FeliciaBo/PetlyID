@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org"
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!-- What a VISITOR sees after scanning an activated tag. Design freely.
      Available: ${pet.petName}, species (Species enum: label, character), breed, description,
@@ -17,13 +17,13 @@
 <main class="profile">
     <th:block th:unless="${archive}">
     <a sec:authorize="isAuthenticated()" class="edit-pen" th:href="@{/pets/{c}/edit(c=${pet.code})}"
-       th:attr="aria-label='Edit ' + ${pet.petName}" th:title="'Edit ' + ${pet.petName}">
+       th:attr="aria-label=#{tag.editPet(${pet.petName})}" th:title="#{tag.editPet(${pet.petName})}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
     </a>
     </th:block>
     <div class="pet-picture" th:classappend="${pet.background.cssClass}">
         <!--/* In the static archive the photo sits next to this page: t/CODE/photo.jpg */-->
-        <img th:if="${photoVersion != null}" class="pet-photo" th:alt="'Photo of ' + ${pet.petName}"
+        <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{tag.photoAlt(${pet.petName})}"
              th:src="${archive} ? 'photo.jpg' : @{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
         <img th:unless="${photoVersion != null}" class="character" alt=""
              th:src="${archive} ? ${root} + 'images/pets/' + ${pet.character} + '.svg' : @{/images/pets/{c}.svg(c=${pet.character})}">
@@ -31,10 +31,10 @@
 
     <div>
         <div class="page-head">
-            <p class="eyebrow">Hi! You found me</p>
+            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Du har hittat mig</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
-                <span th:if="${pet.species}" th:text="${pet.species.label}">Dog</span><span
+                <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span
                     th:if="${pet.species != null and pet.breed != null}"> · </span><span
                     th:text="${pet.breed}">Labrador</span>
             </p>
@@ -42,23 +42,23 @@
 
         <section class="contact">
             <h2 class="panel-title"><svg th:replace="~{fragments :: icon-heart}"></svg>
-                <span th:text="${pet.publicContactName != null} ? ('Please contact my owner, ' + ${pet.publicContactName}) : 'Please contact my owner'">Please contact my owner, Anna</span></h2>
+                <span th:text="${pet.publicContactName != null} ? #{tag.contactOwnerNamed(${pet.publicContactName})} : #{tag.contactOwner}">Kontakta min ägare, Anna</span></h2>
             <a class="button block big" th:if="${pet.publicContactPhone}" th:href="'tel:' + ${pet.publicContactPhone}">
-                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="'Call ' + ${pet.publicContactPhone}">Call 070-123 45 67</span></a>
+                <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="#{tag.call(${pet.publicContactPhone})}">Ring 070-123 45 67</span></a>
             <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
-                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="'Email ' + ${pet.publicContactEmail}">Email anna@example.se</span></a>
-            <p class="muted" th:unless="${pet.hasPublicContact()}">My owner hasn't shared a phone number or email here.</p>
+                <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+            <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>
         </section>
 
         <section class="section" th:if="${pet.description}">
-            <h2>About me</h2>
+            <h2 th:text="#{tag.about}">Om mig</h2>
             <p th:text="${pet.description}">Friendly, a bit shy.</p>
         </section>
 
         <section class="footnote">
             <p class="muted small">
-                Tag <span th:text="${pet.code}">ABCD2345</span> ·
-                updated <span th:text="${pet.updatedDate}">2026-12-07</span>
+                <th:block th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</th:block> ·
+                <th:block th:text="#{tag.updated(${pet.updatedDate})}">uppdaterad 2026-12-07</th:block>
             </p>
         </section>
     </div>

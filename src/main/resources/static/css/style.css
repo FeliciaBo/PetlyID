@@ -368,6 +368,11 @@ th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-al
 body:has(.tabbar) { padding-bottom: 4.5rem; }
 .top-only { display: none; }
 .nav .nav-link[aria-current="page"] { color: var(--pink-ink); text-decoration: underline; text-decoration-color: var(--rose); }
+/* SV | EN language switch in the top bar (on phones too). The current language is bold. */
+.lang-switch { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--muted); }
+.nav .lang-switch a { color: var(--muted); font-weight: 500; padding: .25rem .1rem; }
+.nav .lang-switch a[aria-current="true"] { color: var(--pink-ink); font-weight: 700; }
+.nav .lang-switch a:hover { color: var(--ink); }
 @media (min-width: 640px) {
   .tabbar { display: none; }
   body:has(.tabbar) { padding-bottom: 0; }

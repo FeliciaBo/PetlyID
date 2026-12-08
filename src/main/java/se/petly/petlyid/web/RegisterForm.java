@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Size;
 
 public class RegisterForm {
 
-    @NotBlank(message = "Please enter your email")
-    @Email(message = "Not a valid email address")
+    @NotBlank(message = "{error.email.required}")
+    @Email(message = "{error.email.invalid}")
     @Size(max = 255)
     private String email;
 
-    @NotBlank(message = "Please choose a password")
-    @Size(min = 10, max = 100, message = "Password must be at least 10 characters")
+    @NotBlank(message = "{error.password.required}")
+    @Size(min = 10, max = 100, message = "{error.password.length}")
     private String password;
 
     private String confirmPassword;

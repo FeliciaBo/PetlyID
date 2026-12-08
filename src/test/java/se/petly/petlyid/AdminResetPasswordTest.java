@@ -48,7 +48,7 @@ class AdminResetPasswordTest {
 
     private static final String OLD = "old-password-123";
     private static final String NEW = "new-password-456";
-    private static final String STALE = "Someone else changed this";
+    private static final String STALE = "Någon annan har ändrat det här";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -113,12 +113,12 @@ class AdminResetPasswordTest {
         mvc.perform(get("/admin/users/" + annaId + "/reset-password").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Reset the password for anna@test.se?"),
-                        containsString("shown only once"),
+                        containsString("Återställa lösenordet för anna@test.se?"),
+                        containsString("visas bara en gång"),
                         containsString("action=\"/admin/users/" + annaId + "/reset-password\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Confirm reset"),
-                        containsString("Cancel"))));
+                        containsString("Bekräfta återställning"),
+                        containsString("Avbryt"))));
         commit();
 
         assertThat(encoder.matches(OLD, anna().getPasswordHash())).isTrue();
@@ -172,7 +172,7 @@ class AdminResetPasswordTest {
     void adminCantResetOwnPasswordHere() throws Exception {
         mvc.perform(get("/admin/users/" + adminId + "/reset-password").param("version", "0"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("error", containsString("Profile")));
+                .andExpect(flash().attribute("error", containsString("profilsida")));
         mvc.perform(post("/admin/users/" + adminId + "/reset-password").with(csrf()).param("version", "0"))
                 .andExpect(status().isBadRequest());
     }
@@ -210,8 +210,8 @@ class AdminResetPasswordTest {
         mvc.perform(get("/my/password").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("An admin has reset your password"),
-                        containsString("Temporary password"))));
+                        containsString("En admin har återställt ditt lösenord"),
+                        containsString("Tillfälligt lösenord"))));
 
         mvc.perform(post("/my/password").with(csrf()).with(user("anna@test.se").roles("OWNER"))
                         .param("currentPassword", temporary)
@@ -224,7 +224,7 @@ class AdminResetPasswordTest {
         assertThat(encoder.matches(NEW, anna().getPasswordHash())).isTrue();
         mvc.perform(get("/my/pets").with(user("anna@test.se").roles("OWNER"))).andExpect(status().isOk());
         mvc.perform(get("/my/profile").with(user("anna@test.se").roles("OWNER")))
-                .andExpect(content().string(not(containsString("An admin has reset your password"))));
+                .andExpect(content().string(not(containsString("En admin har återställt ditt lösenord"))));
     }
 
     @Test
@@ -236,7 +236,7 @@ class AdminResetPasswordTest {
                         .param("newPassword", NEW)
                         .param("confirmPassword", NEW))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("not the temporary password")));
+                .andExpect(content().string(containsString("inte det tillfälliga lösenordet")));
         commit();
 
         assertThat(anna().isMustChangePassword()).isTrue();

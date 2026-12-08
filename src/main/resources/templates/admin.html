@@ -1,51 +1,52 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Admin')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{admin.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card wide">
-    <h1>Admin</h1>
+    <h1 th:text="#{admin.title}">Admin</h1>
     <div th:replace="~{fragments :: messages}"></div>
 
     <!-- ================= TAGS ================= -->
-    <h2>Tags</h2>
+    <h2 th:text="#{admin.tags}">Brickor</h2>
     <form th:action="@{/admin/tags/generate}" method="post" class="row">
         <input type="number" name="count" value="10" min="1" max="500" required>
-        <button type="submit">Create new tags</button>
+        <button type="submit" th:text="#{admin.createTags}">Skapa nya brickor</button>
         <!--/* Less used tag actions, under "More" */-->
         <details class="more-menu">
             <summary class="button secondary">
-                <svg th:replace="~{fragments :: icon-more}"></svg><span>More</span></summary>
+                <svg th:replace="~{fragments :: icon-more}"></svg><span th:text="#{admin.more}">Mer</span></summary>
             <ul class="menu">
-                <li><a th:href="@{/admin/tags/export.xlsx}">Export for label printer (Excel)</a></li>
-                <li><a th:href="@{/admin/print}">Print sheet</a></li>
-                <li><a th:href="@{/admin/archive.zip}">Export static archive (zip)</a></li>
+                <li><a th:href="@{/admin/tags/export.xlsx}" th:text="#{admin.exportExcel}">Exportera till etikettskrivaren (Excel)</a></li>
+                <li><a th:href="@{/admin/print}" th:text="#{admin.printSheet}">Utskriftsark</a></li>
+                <li><a th:href="@{/admin/archive.zip}" th:text="#{admin.exportArchive}">Exportera statiskt arkiv (zip)</a></li>
             </ul>
         </details>
     </form>
-    <p class="small muted">QR codes point to <code th:text="${baseUrl}">https://tags.example.se</code></p>
+    <p class="small muted"><th:block th:text="#{admin.qrPointsTo}">QR-koderna pekar på</th:block> <code th:text="${baseUrl}">https://tags.example.se</code></p>
     <p class="notice error small"
-       th:if="${#strings.contains(baseUrl, 'localhost') or #strings.contains(baseUrl, 'onrender.com')}">
-        Test address. Don't print real tags until BASE_URL is set to your own domain.
+       th:if="${#strings.contains(baseUrl, 'localhost') or #strings.contains(baseUrl, 'onrender.com')}"
+       th:text="#{admin.testAddress}">
+        Testadress.
     </p>
 
     <div class="table-scroll">
     <table>
-        <thead><tr><th>QR</th><th>Code</th><th>Pet</th><th>Owner</th><th></th></tr></thead>
+        <thead><tr><th>QR</th><th th:text="#{admin.colCode}">Kod</th><th th:text="#{admin.colPet}">Djur</th><th th:text="#{admin.colOwner}">Ägare</th><th></th></tr></thead>
         <tbody>
         <tr th:each="p : ${pets}">
             <td><a th:href="@{/admin/tags/{c}/qr.png(c=${p.code})}" target="_blank">
                 <img class="qr-small" th:src="@{/admin/tags/{c}/qr.png(c=${p.code})}" alt="QR"></a></td>
             <td class="code"><a th:href="@{/t/{c}(c=${p.code})}" th:text="${p.code}">ABCD2345</a></td>
             <td th:text="${p.petName ?: '—'}">Bella</td>
-            <td><span th:if="${p.owner != null}" th:text="${p.owner.email}">anna@example.se</span><span th:if="${p.owner == null}" class="chip">Not activated</span></td>
+            <td><span th:if="${p.owner != null}" th:text="${p.owner.email}">anna@example.se</span><span th:if="${p.owner == null}" class="chip" th:text="#{common.notActivated}">Inte aktiverad</span></td>
             <td class="actions">
-                <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
+                <a class="button secondary" th:href="@{/pets/{c}/edit(c=${p.code})}" th:text="#{common.edit}">Ändra</a>
                 <a th:if="${p.owner != null}" class="button secondary"
-                   th:href="@{/admin/tags/{c}/release(c=${p.code},version=${p.version})}">Unlink</a>
+                   th:href="@{/admin/tags/{c}/release(c=${p.code},version=${p.version})}" th:text="#{admin.unlink}">Koppla bort</a>
                 <a class="button danger"
-                   th:href="@{/admin/tags/{c}/retire(c=${p.code},version=${p.version})}">Retire</a>
+                   th:href="@{/admin/tags/{c}/retire(c=${p.code},version=${p.version})}" th:text="#{admin.retire}">Ta ur bruk</a>
             </td>
         </tr>
         </tbody>
@@ -53,31 +54,31 @@
     </div>
 
     <!-- ================= USERS ================= -->
-    <h2>Users</h2>
+    <h2 th:text="#{admin.users}">Användare</h2>
     <div class="table-scroll">
     <table class="users">
-        <thead><tr><th>Email</th><th>Role</th><th></th></tr></thead>
+        <thead><tr><th th:text="#{admin.colEmail}">E-post</th><th th:text="#{admin.colRole}">Roll</th><th></th></tr></thead>
         <tbody>
         <tr th:each="u : ${users}">
-            <td th:text="${u.email + (u.id == me.id ? ' (you)' : '')}">anna@example.se</td>
+            <td th:text="${u.id == me.id} ? #{admin.you(${u.email})} : ${u.email}">anna@example.se</td>
             <td>
-                <span th:if="${u.id == me.id}" th:text="${u.role}">ADMIN</span>
+                <span th:if="${u.id == me.id}" th:text="#{${'role.' + u.role}}">Admin</span>
                 <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.id})}"
                       method="post" class="inline">
                     <input type="hidden" name="version" th:value="${u.version}">
                     <select name="role">
-                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
-                                th:selected="${r == u.role}">OWNER</option>
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'role.' + r}}"
+                                th:selected="${r == u.role}">Ägare</option>
                     </select>
-                    <button type="submit" class="secondary">Save</button>
+                    <button type="submit" class="secondary" th:text="#{common.save}">Spara</button>
                 </form>
             </td>
             <td class="actions" th:classappend="${u.id == me.id} ? 'none'">
                 <th:block th:unless="${u.id == me.id}">
                 <a class="button secondary"
-                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}">Reset password</a>
+                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}" th:text="#{admin.resetPassword}">Återställ lösenord</a>
                 <a class="button danger"
-                   th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}">Remove</a>
+                   th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}" th:text="#{admin.remove}">Ta bort</a>
                 </th:block>
             </td>
         </tr>

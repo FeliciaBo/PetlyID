@@ -17,12 +17,17 @@ import java.util.regex.Pattern;
 @ControllerAdvice
 public class PhotoUploadAdvice {
 
+    private final Messages messages;
+
+    public PhotoUploadAdvice(Messages messages) {
+        this.messages = messages;
+    }
+
     private static final Pattern PHOTO_URL = Pattern.compile("^/pets/([A-Za-z0-9]{1,32})/photo$");
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String tooBig(HttpServletRequest request, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error",
-                "That photo is too big. Please choose one under " + OwnerController.MAX_UPLOAD_MB + " MB.");
+        redirect.addFlashAttribute("error", messages.get("photo.tooBig", OwnerController.MAX_UPLOAD_MB));
         Matcher m = PHOTO_URL.matcher(request.getRequestURI().substring(request.getContextPath().length()));
         return m.matches() ? "redirect:/pets/" + m.group(1) + "/edit" : "redirect:/my/pets";
     }

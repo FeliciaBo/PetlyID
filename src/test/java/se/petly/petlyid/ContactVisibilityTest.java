@@ -119,7 +119,7 @@ class ContactVisibilityTest {
                 .andExpect(content().string(not(containsString(NAME))))
                 .andExpect(content().string(not(containsString(PHONE))))
                 .andExpect(content().string(not(containsString(EMAIL))))
-                .andExpect(content().string(containsString("a phone number or email here")));
+                .andExpect(content().string(containsString("något telefonnummer eller någon e-post här")));
     }
 
     @Test
@@ -129,7 +129,7 @@ class ContactVisibilityTest {
                 .andExpect(content().string(containsString(NAME)))
                 .andExpect(content().string(not(containsString(PHONE))))
                 .andExpect(content().string(containsString("mailto:" + EMAIL)))
-                .andExpect(content().string(not(containsString("hasn't shared"))));
+                .andExpect(content().string(not(containsString("har inte delat"))));
     }
 
     @Test
@@ -139,7 +139,7 @@ class ContactVisibilityTest {
         mvc.perform(get("/pets/BELLA234/edit"))
                 .andExpect(content().string(containsString(PHONE)))
                 .andExpect(content().string(containsString(EMAIL)))
-                .andExpect(content().string(containsString("no way to reach you")));
+                .andExpect(content().string(containsString("kan inte nå dig")));
     }
 
     // ---------- static archive ----------
@@ -166,7 +166,7 @@ class ContactVisibilityTest {
     @WithMockUser(username = "anna-account@test.se", roles = "OWNER")
     void editPageTicksNameAndPhoneButNotEmailByDefault() throws Exception {
         String page = mvc.perform(get("/pets/BELLA234/edit"))
-                .andExpect(content().string(not(containsString("no way to reach you"))))
+                .andExpect(content().string(not(containsString("kan inte nå dig"))))
                 .andReturn().getResponse().getContentAsString();
         assertThat(checkbox(page, "showContactName")).contains("checked");
         assertThat(checkbox(page, "showContactPhone")).contains("checked");

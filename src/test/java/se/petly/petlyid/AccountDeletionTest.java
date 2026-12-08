@@ -119,7 +119,7 @@ class AccountDeletionTest {
         mvc.perform(get("/my/profile"))
                 .andExpect(content().string(allOf(
                         not(containsString("href=\"/my/delete\"")),
-                        containsString("Admins can't delete their own account"))));
+                        containsString("Admins kan inte radera sitt eget konto"))));
     }
 
     @Test
@@ -128,14 +128,14 @@ class AccountDeletionTest {
         mvc.perform(get("/my/delete"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Delete your account?"),
-                        containsString("This tag will be reset"),
+                        containsString("Radera ditt konto?"),
+                        containsString("Den här brickan nollställs"),
                         containsString("BELLA234"),
                         containsString("Bella"),
                         not(containsString("REXX2345")),
-                        containsString("This cannot be undone"),
+                        containsString("Det går inte att ångra"),
                         containsString("name=\"password\""),
-                        containsString(">Delete account</button>"))));
+                        containsString(">Radera konto</button>"))));
         commit();
 
         assertThat(users.findById(annaId)).isPresent();
@@ -202,7 +202,7 @@ class AccountDeletionTest {
     void wrongPasswordDeletesNothing() throws Exception {
         mvc.perform(post("/my/delete").with(csrf()).param("password", "not-my-password"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("That&#39;s not your password")));
+                .andExpect(content().string(containsString("Det är inte ditt lösenord")));
         commit();
 
         assertThat(users.findById(annaId)).isPresent();
@@ -224,7 +224,7 @@ class AccountDeletionTest {
     void adminsCantDeleteThemselves() throws Exception {
         mvc.perform(get("/my/delete"))
                 .andExpect(redirectedUrl("/my/profile"))
-                .andExpect(flash().attribute("error", containsString("Admins can't delete")));
+                .andExpect(flash().attribute("error", containsString("Admins kan inte radera")));
         mvc.perform(post("/my/delete").with(csrf()).param("password", PASSWORD))
                 .andExpect(redirectedUrl("/my/profile"));
         commit();
@@ -242,7 +242,7 @@ class AccountDeletionTest {
     @Test
     void startPageSaysTheAccountIsDeleted() throws Exception {
         mvc.perform(get("/").param("deleted", ""))
-                .andExpect(content().string(containsString("Your account is deleted.")));
+                .andExpect(content().string(containsString("Ditt konto är raderat.")));
     }
 
     // ---------- privacy page ----------
@@ -252,13 +252,13 @@ class AccountDeletionTest {
         mvc.perform(get("/privacy"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("What we store and why"),
+                        containsString("Vad vi sparar och varför"),
                         containsString("Frankfurt"),
                         containsString("petlyid.github.io"),
-                        containsString("7 days"),
+                        containsString("7 dagar"),
                         containsString("imy.se"),
                         // no PRIVACY_EMAIL in tests: falls back to the admin
-                        containsString("contact the Petly ID admin"))));
+                        containsString("kontakta Petly ID:s admin"))));
     }
 
     @Test

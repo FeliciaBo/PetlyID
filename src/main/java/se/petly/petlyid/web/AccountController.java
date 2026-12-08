@@ -3,6 +3,7 @@ package se.petly.petlyid.web;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,8 +16,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import se.petly.petlyid.pet.PetRepository;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.security.CurrentUser;
 import se.petly.petlyid.user.AccountDeletionService;
 import se.petly.petlyid.user.AppUser;
@@ -25,7 +26,6 @@ import se.petly.petlyid.user.AppUserRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -41,19 +41,20 @@ public class AccountController {
     private final PasswordEncoder encoder;
     private final PetRepository pets;
     private final AccountDeletionService accountDeletion;
+    private final Messages messages;
 
     public AccountController(CurrentUser currentUser, AppUserRepository users, PasswordEncoder encoder,
-                             PetRepository pets, AccountDeletionService accountDeletion) {
+                             PetRepository pets, AccountDeletionService accountDeletion, Messages messages) {
         this.currentUser = currentUser;
         this.users = users;
         this.encoder = encoder;
         this.pets = pets;
         this.accountDeletion = accountDeletion;
+        this.messages = messages;
     }
 
     /** Dates on the page are shown in Swedish time. */
     private static final ZoneId ZONE = ZoneId.of("Europe/Stockholm");
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH);
 
     @GetMapping("/my/profile")
     public String profile(@AuthenticationPrincipal UserDetails principal, Model model) {
@@ -64,7 +65,9 @@ public class AccountController {
     private String profilePage(AppUser me, Model model) {
         model.addAttribute("me", me);
         model.addAttribute("memberSince", me.getCreatedAt() == null ? null
-                : LocalDate.ofInstant(me.getCreatedAt(), ZONE).format(DATE));
+                : LocalDate.ofInstant(me.getCreatedAt(), ZONE)
+                        // "7 december 2026" in Swedish, "7 December 2026" in English
+                        .format(DateTimeFormatter.ofPattern("d MMMM yyyy", LocaleContextHolder.getLocale())));
         return "profile";
     }
 
@@ -87,28 +90,28 @@ public class AccountController {
         AppUser me = currentUser.require(principal);
         if (form.getCurrentPassword() != null && !form.getCurrentPassword().isEmpty()
                 && !encoder.matches(form.getCurrentPassword(), me.getPasswordHash())) {
-            result.rejectValue("currentPassword", "wrong", me.isMustChangePassword()
-                    ? "That's not the temporary password" : "That's not your current password");
+            result.rejectValue("currentPassword", me.isMustChangePassword()
+                    ? "error.password.wrongTemporary" : "error.password.wrong");
         }
         if (!Objects.equals(form.getNewPassword(), form.getConfirmPassword())) {
-            result.rejectValue("confirmPassword", "mismatch", "The passwords don't match");
+            result.rejectValue("confirmPassword", "error.password.mismatch");
         }
         if (!result.hasFieldErrors("newPassword") && Objects.equals(form.getNewPassword(), form.getCurrentPassword())) {
-            result.rejectValue("newPassword", "same", "The new password must be different from the current one");
+            result.rejectValue("newPassword", "error.password.same");
         }
         if (result.hasErrors()) {
             return passwordPage(me, model);
         }
         me.changePasswordHash(encoder.encode(form.getNewPassword()));
         users.save(me);
-        redirect.addFlashAttribute("message", "Password changed ✓");
+        redirect.addFlashAttribute("message", messages.get("flash.passwordChanged"));
         return "redirect:/my/profile";
     }
 
     // ---------- delete account ----------
 
-    private static final String ADMIN_CANT_DELETE =
-            "Admins can't delete their own account. Ask another admin to make you an owner first.";
+    /** Key in messages.properties. */
+    private static final String ADMIN_CANT_DELETE = "profile.adminCantDelete";
 
     /** Confirm page shown before deleting. Nothing changes here. Names the tags that will be reset. */
     @GetMapping("/my/delete")
@@ -116,7 +119,7 @@ public class AccountController {
                                 RedirectAttributes redirect) {
         AppUser me = currentUser.require(principal);
         if (me.isAdmin()) {
-            redirect.addFlashAttribute("error", ADMIN_CANT_DELETE);
+            redirect.addFlashAttribute("error", messages.get(ADMIN_CANT_DELETE));
             return "redirect:/my/profile";
         }
         return deletePage(me, model);
@@ -139,11 +142,11 @@ public class AccountController {
                          Model model, RedirectAttributes redirect) {
         AppUser me = currentUser.require(principal);
         if (me.isAdmin()) {
-            redirect.addFlashAttribute("error", ADMIN_CANT_DELETE);
+            redirect.addFlashAttribute("error", messages.get(ADMIN_CANT_DELETE));
             return "redirect:/my/profile";
         }
         if (!encoder.matches(password, me.getPasswordHash())) {
-            model.addAttribute("passwordError", "That's not your password");
+            model.addAttribute("passwordError", messages.get("deleteAccount.wrongPassword"));
             return deletePage(me, model);
         }
         accountDeletion.deleteOwnAccount(me);

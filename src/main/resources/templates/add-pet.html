@@ -1,27 +1,27 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- The + on My pets. A pet is added by activating its tag. -->
-<head th:replace="~{fragments :: head('Add a pet')}"></head>
+<head th:replace="~{fragments :: head(#{addPet.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple">
     <div class="page-head">
-        <h1>Add a pet</h1>
+        <h1 th:text="#{addPet.title}">Lägg till ett djur</h1>
     </div>
 
-    <p class="tip"><strong>Each pet needs a Petly ID tag.</strong>
-        Scan the tag with your phone's camera, or type the code printed on it below.</p>
+    <p class="tip"><strong th:text="#{addPet.tipStrong}">Varje djur behöver en Petly ID-bricka.</strong>
+        <th:block th:text="#{addPet.tip}">Skanna brickan med mobilens kamera.</th:block></p>
 
     <form th:action="@{/my/pets/add}" method="get">
-        <label>Tag code <span class="hint">8 letters and numbers, for example ABCD2345</span>
+        <label><th:block th:text="#{addPet.code}">Brickans kod</th:block> <span class="hint" th:text="#{addPet.codeHint}">8 bokstäver och siffror</span>
             <input name="code" th:value="${code}" required autocomplete="off" autocapitalize="characters"
                    spellcheck="false" th:attr="aria-invalid=${codeError != null} ? 'true' : null,aria-describedby=${codeError != null} ? 'code-error' : null">
             <span class="field-error" id="code-error" th:if="${codeError}" th:text="${codeError}"></span>
         </label>
-        <button type="submit" class="block big">Continue</button>
+        <button type="submit" class="block big" th:text="#{addPet.continue}">Fortsätt</button>
     </form>
-    <a class="button secondary block" th:href="@{/my/pets}">Cancel</a>
+    <a class="button secondary block" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
 </main>
 </body>
 </html>

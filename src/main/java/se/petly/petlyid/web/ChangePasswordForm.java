@@ -6,11 +6,11 @@ import jakarta.validation.constraints.Size;
 /** The "Change password" form on /my/password. Same length rule as RegisterForm. */
 public class ChangePasswordForm {
 
-    @NotBlank(message = "Please enter your current password")
+    @NotBlank(message = "{error.currentPassword.required}")
     private String currentPassword;
 
-    @NotBlank(message = "Please choose a new password")
-    @Size(min = 10, max = 100, message = "Password must be at least 10 characters")
+    @NotBlank(message = "{error.newPassword.required}")
+    @Size(min = 10, max = 100, message = "{error.password.length}")
     private String newPassword;
 
     private String confirmPassword;

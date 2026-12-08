@@ -8,6 +8,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import se.petly.petlyid.language.LanguageLoginHandler;
 
 /**
  * Who can open which pages:
@@ -22,7 +23,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, LoginAttemptService loginAttempts) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, LoginAttemptService loginAttempts,
+                                   LanguageLoginHandler languageLoginHandler) throws Exception {
         http
             // Max 5 login attempts per email per 15 minutes (LoginAttemptService)
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
@@ -35,8 +37,9 @@ public class SecurityConfig {
                 .anyRequest().denyAll())
             .formLogin(form -> form
                 .loginPage("/login")
-                // go back to the page the user wanted (e.g. "activate this tag"), else My pets
-                .defaultSuccessUrl("/my/pets", false)
+                // switch to the user's saved language, then go back to the page they wanted
+                // (e.g. "activate this tag"), else My pets
+                .successHandler(languageLoginHandler)
                 .permitAll())
             .logout(logout -> logout
                 .logoutSuccessUrl("/?logout")

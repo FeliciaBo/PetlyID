@@ -1,43 +1,41 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- Shown before an owner deletes their own account (AccountController), so nobody deletes
      it by mistake. Asks for the password, like Change password. -->
-<head th:replace="~{fragments :: head('Delete account')}"></head>
+<head th:replace="~{fragments :: head(#{deleteAccount.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
     <div class="page-head">
-        <h1>Delete your account?</h1>
+        <h1 th:text="#{deleteAccount.heading}">Radera ditt konto?</h1>
         <p class="lead" th:text="${me.email}">anna@example.se</p>
     </div>
 
     <form class="section" th:action="@{/my/delete}" method="post">
-        <h2>What happens</h2>
-        <p>Your account is deleted, and you can't log in with it again.</p>
+        <h2 th:text="#{deleteAccount.what}">Vad som händer</h2>
+        <p th:text="#{deleteAccount.deleted}">Ditt konto raderas.</p>
 
         <th:block th:if="${!pets.isEmpty()}">
-            <p th:text="${pets.size() == 1 ? 'This tag will be reset:' : 'These ' + pets.size() + ' tags will be reset:'}">
-                These tags will be reset:</p>
+            <p th:text="${pets.size() == 1} ? #{deleteAccount.oneTag} : #{deleteAccount.manyTags(${pets.size()})}">
+                De här brickorna nollställs:</p>
             <ul>
                 <li th:each="p : ${pets}">
                     <span class="code" th:text="${p.code}">ABCD2345</span>
-                    <span th:text="${'· ' + (p.petName ?: 'No name yet')}">· Bella</span>
+                    <span th:text="'· ' + (${p.petName} ?: #{common.noNameYet})">· Bella</span>
                 </li>
             </ul>
-            <p>Each pet's name, details, photo and your contact details are erased.
-                Scanning the tag will say it isn't activated, and anyone who has it can
-                activate it again.</p>
+            <p th:text="#{deleteAccount.erased}">Varje djurs namn, uppgifter och foto raderas.</p>
         </th:block>
-        <p th:if="${pets.isEmpty()}">You have no tags.</p>
+        <p th:if="${pets.isEmpty()}" th:text="#{deleteAccount.noTags}">Du har inga brickor.</p>
 
-        <p><strong>This cannot be undone.</strong>
-            <a th:href="@{/privacy}">How we handle your data</a></p>
+        <p><strong th:text="#{deleteAccount.cannotUndo}">Det går inte att ångra.</strong>
+            <a th:href="@{/privacy}" th:text="#{deleteAccount.privacyLink}">Så hanterar vi dina uppgifter</a></p>
 
         <!-- Hidden email field so password managers know which account this is. -->
         <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
         <div class="field">
-            <label for="password">Your password</label>
+            <label for="password" th:text="#{deleteAccount.password}">Ditt lösenord</label>
             <div class="password-field">
                 <input id="password" name="password" type="password" required autocomplete="current-password">
                 <button th:replace="~{fragments :: passwordToggle('password')}"></button>
@@ -46,8 +44,8 @@
         </div>
 
         <div class="button-row">
-            <button type="submit" class="danger">Delete account</button>
-            <a class="button secondary" th:href="@{/my/profile}">Cancel</a>
+            <button type="submit" class="danger" th:text="#{deleteAccount.submit}">Radera konto</button>
+            <a class="button secondary" th:href="@{/my/profile}" th:text="#{common.cancel}">Avbryt</a>
         </div>
     </form>
 </main>

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- Shown when someone scans a tag an admin has retired. Never a 404: the code is printed. -->
-<head th:replace="~{fragments :: head('Tag not in use')}"></head>
+<head th:replace="~{fragments :: head(#{tagRetired.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card simple">
-    <h1>This tag is no longer in use</h1>
-    <p>This Petly ID tag has been retired and isn't linked to a pet any more.</p>
-    <p class="muted small">Tag <span th:text="${pet.code}">ABCD2345</span></p>
+    <h1 th:text="#{tagRetired.heading}">Den här brickan används inte längre</h1>
+    <p th:text="#{tagRetired.text}">Den här Petly ID-brickan har tagits ur bruk.</p>
+    <p class="muted small" th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</p>
 </main>
 </body>
 </html>

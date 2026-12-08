@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 class ConfirmTagActionsTest {
 
-    private static final String STALE = "Someone else changed this";
+    private static final String STALE = "Någon annan har ändrat det här";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
@@ -89,14 +89,14 @@ class ConfirmTagActionsTest {
         mvc.perform(get("/admin/tags/BELLA234/release").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Unlink tag BELLA234?"),
+                        containsString("Koppla bort bricka BELLA234?"),
                         containsString("Bella"),
                         containsString("anna@test.se"),
-                        containsString("no longer be linked"),
+                        containsString("kopplas bort från den här ägaren"),
                         containsString("action=\"/admin/tags/BELLA234/release\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Confirm unlink"),
-                        containsString("Cancel"))));
+                        containsString("Bekräfta bortkoppling"),
+                        containsString("Avbryt"))));
         commit();
 
         assertThat(bella().getOwner()).isNotNull();
@@ -109,12 +109,12 @@ class ConfirmTagActionsTest {
         mvc.perform(get("/admin/tags/BELLA234/retire").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Retire tag BELLA234?"),
+                        containsString("Ta bricka BELLA234 ur bruk?"),
                         containsString("Bella"),
-                        containsString("cannot be undone"),
+                        containsString("Det går inte att ångra"),
                         containsString("action=\"/admin/tags/BELLA234/retire\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Confirm retire"))));
+                        containsString("Bekräfta: ta ur bruk"))));
         commit();
 
         assertThat(bella().isRetired()).isFalse();
@@ -125,7 +125,7 @@ class ConfirmTagActionsTest {
     void retireConfirmWorksForTagWithoutOwner() throws Exception {
         mvc.perform(get("/admin/tags/FREE2345/retire").param("version", "0"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Not activated")));
+                .andExpect(content().string(containsString("Inte aktiverad")));
     }
 
     @Test
@@ -135,7 +135,7 @@ class ConfirmTagActionsTest {
                 .andExpect(status().isOk());
         mvc.perform(post("/admin/tags/BELLA234/release").with(csrf()).param("version", "0"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("message", containsString("no longer linked")));
+                .andExpect(flash().attribute("message", containsString("inte längre kopplad")));
         commit();
 
         assertThat(bella().getOwner()).isNull();
@@ -180,7 +180,7 @@ class ConfirmTagActionsTest {
     void unlinkConfirmForTagWithoutOwnerGoesBack() throws Exception {
         mvc.perform(get("/admin/tags/FREE2345/release").param("version", "0"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("error", containsString("isn't linked")));
+                .andExpect(flash().attribute("error", containsString("är inte kopplad till någon ägare")));
     }
 
     @Test
@@ -191,7 +191,7 @@ class ConfirmTagActionsTest {
 
         mvc.perform(get("/admin/tags/BELLA234/retire").param("version", "1"))
                 .andExpect(redirectedUrl("/admin"))
-                .andExpect(flash().attribute("error", containsString("already retired")));
+                .andExpect(flash().attribute("error", containsString("redan tagen ur bruk")));
     }
 
     @Test

@@ -1,55 +1,53 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- The logged-in user's own account: details, a button to Change password (its own page),
      log out, delete account. -->
-<head th:replace="~{fragments :: head('Profile')}"></head>
+<head th:replace="~{fragments :: head(#{profile.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
     <div class="page-head">
-        <h1>Profile</h1>
-        <p class="lead">Your account details.</p>
+        <h1 th:text="#{profile.title}">Profil</h1>
+        <p class="lead" th:text="#{profile.lead}">Dina kontouppgifter.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
 
     <section class="section">
-        <h2>Account</h2>
+        <h2 th:text="#{profile.account}">Konto</h2>
         <dl class="details">
-            <dt>Email</dt>
+            <dt th:text="#{profile.email}">E-post</dt>
             <dd th:text="${me.email}">anna@example.se</dd>
             <th:block th:if="${memberSince}">
-            <dt>Member since</dt>
-            <dd th:text="${memberSince}">7 December 2026</dd>
+            <dt th:text="#{profile.memberSince}">Medlem sedan</dt>
+            <dd th:text="${memberSince}">7 december 2026</dd>
             </th:block>
         </dl>
     </section>
 
     <section class="section">
-        <h2>Password</h2>
-        <p class="notice" th:if="${me.mustChangePassword}">
-            An admin has reset your password. Choose a new one to keep using Petly ID.</p>
+        <h2 th:text="#{profile.password}">Lösenord</h2>
+        <p class="notice" th:if="${me.mustChangePassword}" th:text="#{profile.mustChangeShort}">
+            En admin har återställt ditt lösenord.</p>
         <a class="button secondary" th:href="@{/my/password}">
-            <svg th:replace="~{fragments :: icon-lock}"></svg><span>Change password</span></a>
+            <svg th:replace="~{fragments :: icon-lock}"></svg><span th:text="#{profile.changePassword}">Byt lösenord</span></a>
     </section>
 
     <form class="section" th:action="@{/logout}" method="post">
-        <h2>Log out</h2>
-        <p class="muted small">You'll need your email and password to log in again.</p>
-        <button type="submit" class="secondary">Log out</button>
+        <h2 th:text="#{profile.logoutHeading}">Logga ut</h2>
+        <p class="muted small" th:text="#{profile.logoutText}">Du behöver din e-post och ditt lösenord för att logga in igen.</p>
+        <button type="submit" class="secondary" th:text="#{profile.logout}">Logga ut</button>
     </form>
 
     <section class="section">
-        <h2>Your data</h2>
-        <p class="muted small">See what Petly ID stores about you and for how long:
-            <a th:href="@{/privacy}">Privacy</a>.</p>
+        <h2 th:text="#{profile.yourData}">Dina uppgifter</h2>
+        <p class="muted small"><th:block th:text="#{profile.dataText}">Se vad Petly ID sparar om dig och hur länge:</th:block>
+            <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a>.</p>
         <th:block th:unless="${me.admin}">
-        <p class="muted small">Deleting your account erases it, and the details and photos of your pets.
-            Your tags can then be activated again.</p>
-        <a class="button danger" th:href="@{/my/delete}">Delete account</a>
+        <p class="muted small" th:text="#{profile.deleteText}">Om du raderar ditt konto försvinner det.</p>
+        <a class="button danger" th:href="@{/my/delete}" th:text="#{profile.deleteAccount}">Radera konto</a>
         </th:block>
-        <p class="muted small" th:if="${me.admin}">Admins can't delete their own account. Ask another
-            admin to make you an owner first.</p>
+        <p class="muted small" th:if="${me.admin}" th:text="#{profile.adminCantDelete}">Admins kan inte radera sitt eget konto.</p>
     </section>
 </main>
 </body>

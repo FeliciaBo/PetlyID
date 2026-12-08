@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Welcome')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{index.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
@@ -9,13 +9,13 @@
         <svg viewBox="0 0 24 24"><path d="M12 11.5c-3.2 0-6.5 3.6-6.5 6.4 0 1.9 1.4 3 3.3 3 1.3 0 2.2-.8 3.2-.8s1.9.8 3.2.8c1.9 0 3.3-1.1 3.3-3 0-2.8-3.3-6.4-6.5-6.4z"/><ellipse cx="5.2" cy="9.2" rx="2.3" ry="2.9" transform="rotate(-20 5.2 9.2)"/><ellipse cx="12" cy="5.2" rx="2.4" ry="3"/><ellipse cx="18.8" cy="9.2" rx="2.3" ry="2.9" transform="rotate(20 18.8 9.2)"/></svg>
     </div>
 
-    <h1>Help lost pets get home</h1>
-    <p class="lead">A QR tag for your pet's collar.</p>
-    <p class="notice" th:if="${param.logout}">You are logged out.</p>
-    <p class="notice" th:if="${param.deleted}">Your account is deleted.</p>
-    <a class="button block big" th:href="@{/register}">Create account</a>
-    <a class="button secondary block" th:href="@{/login}">Log in</a>
-    <p class="small switch"><a th:href="@{/privacy}">Privacy</a></p>
+    <h1 th:text="#{index.heading}">Hjälp bortsprungna djur hem</h1>
+    <p class="lead" th:text="#{index.lead}">En QR-bricka till ditt djurs halsband.</p>
+    <p class="notice" th:if="${param.logout}" th:text="#{index.loggedOut}">Du är utloggad.</p>
+    <p class="notice" th:if="${param.deleted}" th:text="#{index.deleted}">Ditt konto är raderat.</p>
+    <a class="button block big" th:href="@{/register}" th:text="#{index.createAccount}">Skapa konto</a>
+    <a class="button secondary block" th:href="@{/login}" th:text="#{index.login}">Logga in</a>
+    <p class="small switch"><a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a></p>
 </main>
 
 </body>

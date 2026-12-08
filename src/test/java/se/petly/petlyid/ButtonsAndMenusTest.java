@@ -52,10 +52,10 @@ class ButtonsAndMenusTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("class=\"tile-open\" href=\"/t/BILLY234\">Billy</a>"),
-                        containsString("href=\"/pets/BILLY234/edit\" aria-label=\"Edit Billy\""),
+                        containsString("href=\"/pets/BILLY234/edit\" aria-label=\"Ändra Billy\""),
                         containsString("class=\"btn-icon\""),
-                        containsString("<span>Edit</span>"),
-                        not(containsString("View")))));
+                        containsString("<span>Ändra</span>"),
+                        not(containsString(">Visa<")))));
     }
 
     @Test
@@ -65,7 +65,7 @@ class ButtonsAndMenusTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("<details class=\"more-menu\">"),
-                        containsString("<span>More</span>"),
+                        containsString("<span>Mer</span>"),
                         containsString("href=\"/admin/tags/export.xlsx\""),
                         containsString("href=\"/admin/print\""),
                         containsString("href=\"/admin/archive.zip\""))));
