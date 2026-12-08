@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Remove user')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{confirmUser.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
@@ -8,35 +8,31 @@
      "version" is the one the admin page showed, so a change made since then is still caught. -->
 <main class="card">
     <form th:action="@{/admin/users/{id}/disable(id=${user.id})}" method="post">
-        <h1 th:text="${'Remove ' + user.email + '?'}">Remove anna@example.se?</h1>
+        <h1 th:text="#{confirmUser.heading(${user.email})}">Ta bort anna@example.se?</h1>
 
         <p>
-            Email: <strong th:text="${user.email}">anna@example.se</strong><br>
-            Role: <strong th:text="${user.role}">OWNER</strong>
+            <th:block th:text="#{confirmUser.email}">E-post:</th:block> <strong th:text="${user.email}">anna@example.se</strong><br>
+            <th:block th:text="#{confirmUser.role}">Roll:</th:block> <strong th:text="#{${'role.' + user.role}}">Ägare</strong>
         </p>
 
-        <p>
-            They will no longer be able to log in. The account is kept, not deleted.
-        </p>
+        <p th:text="#{confirmUser.text}">Personen kan inte logga in längre.</p>
 
         <th:block th:if="${!pets.isEmpty()}">
-            <p th:text="${pets.size() == 1 ? 'This tag will be unlinked from them:'
-                                           : 'These ' + pets.size() + ' tags will be unlinked from them:'}">
-                These tags will be unlinked from them:</p>
+            <p th:text="${pets.size() == 1} ? #{confirmUser.oneTag} : #{confirmUser.manyTags(${pets.size()})}">
+                De här brickorna kopplas bort från personen:</p>
             <ul>
                 <li th:each="p : ${pets}">
                     <span class="code" th:text="${p.code}">ABCD2345</span>
-                    <span th:text="${'· ' + (p.petName ?: 'No name yet') + (p.retired ? ' (retired)' : '')}">· Bella</span>
+                    <span th:text="'· ' + (${p.petName} ?: #{common.noNameYet}) + (${p.retired} ? ' (' + #{common.retired} + ')' : '')">· Bella</span>
                 </li>
             </ul>
-            <p>The pets' details, photos and contact details are erased, and anyone who has
-                a tag can activate it again (retired tags stay out of use).</p>
+            <p th:text="#{confirmUser.erased}">Djurens uppgifter raderas.</p>
         </th:block>
-        <p th:if="${pets.isEmpty()}">They have no tags.</p>
+        <p th:if="${pets.isEmpty()}" th:text="#{confirmUser.noTags}">Personen har inga brickor.</p>
 
         <input type="hidden" name="version" th:value="${version}">
-        <button type="submit" class="danger">Confirm remove</button>
-        <a class="button secondary" th:href="@{/admin}">Cancel</a>
+        <button type="submit" class="danger" th:text="#{confirmUser.confirm}">Bekräfta borttagning</button>
+        <a class="button secondary" th:href="@{/admin}" th:text="#{common.cancel}">Avbryt</a>
     </form>
 </main>
 </body>

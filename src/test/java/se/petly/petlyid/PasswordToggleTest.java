@@ -31,7 +31,7 @@ class PasswordToggleTest {
                 .andExpect(content().string(allOf(
                         containsString("id=\"password\""),
                         containsString("aria-controls=\"password\""),
-                        containsString("aria-label=\"Show password\""),
+                        containsString("aria-label=\"Visa lösenord\""),
                         containsString("aria-pressed=\"false\""))));
     }
 

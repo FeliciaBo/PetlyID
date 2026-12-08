@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Create account')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{register.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <form class="card simple" th:action="@{/register}" th:object="${form}" method="post">
     <div class="page-head">
-        <h1>Create account</h1>
-        <p class="lead">You need an account to activate a tag.</p>
+        <h1 th:text="#{register.title}">Skapa konto</h1>
+        <p class="lead" th:text="#{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
     </div>
 
-    <label>Email
+    <label><th:block th:text="#{register.email}">E-post</th:block>
         <input th:field="*{email}" type="email" required autocomplete="email">
         <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
     </label>
     <div class="field">
-        <label for="password">Password (at least 10 characters)</label>
+        <label for="password" th:text="#{register.password}">Lösenord (minst 10 tecken)</label>
         <div class="password-field">
             <input id="password" name="password" type="password" required minlength="10" autocomplete="new-password">
             <button th:replace="~{fragments :: passwordToggle('password')}"></button>
@@ -23,7 +23,7 @@
         <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
     </div>
     <div class="field">
-        <label for="confirmPassword">Repeat password</label>
+        <label for="confirmPassword" th:text="#{register.confirmPassword}">Upprepa lösenordet</label>
         <div class="password-field">
             <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password">
             <button th:replace="~{fragments :: passwordToggle('confirmPassword')}"></button>
@@ -31,9 +31,9 @@
         <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
     </div>
 
-    <button type="submit" class="block big">Create account</button>
-    <p class="small switch">Already have one? <a th:href="@{/login}">Log in</a></p>
-    <p class="small switch muted">See how we handle your data: <a th:href="@{/privacy}">Privacy</a></p>
+    <button type="submit" class="block big" th:text="#{register.submit}">Skapa konto</button>
+    <p class="small switch"><th:block th:text="#{register.haveOne}">Har du redan ett konto?</th:block> <a th:href="@{/login}" th:text="#{register.login}">Logga in</a></p>
+    <p class="small switch muted"><th:block th:text="#{register.privacy}">Så hanterar vi dina uppgifter:</th:block> <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>

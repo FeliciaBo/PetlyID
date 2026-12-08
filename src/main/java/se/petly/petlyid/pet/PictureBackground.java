@@ -5,19 +5,14 @@ package se.petly.petlyid.pet;
  * Stored by name (EnumType.STRING); the colours live in style.css as .bg-pink, .bg-rose, ...
  */
 public enum PictureBackground {
-    PINK("Soft pink"),
-    ROSE("Rose"),
-    PLUM("Plum"),
-    GREY("Light grey");
+    PINK,
+    ROSE,
+    PLUM,
+    GREY;
 
-    private final String label;
-
-    PictureBackground(String label) {
-        this.label = label;
-    }
-
-    public String getLabel() {
-        return label;
+    /** Key of the name shown under the swatch (messages.properties: background.PINK=Ljusrosa). */
+    public String getMessageKey() {
+        return "background." + name();
     }
 
     /** The CSS class that paints this background. */

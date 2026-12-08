@@ -129,8 +129,8 @@ class StaticArchiveTest {
     void unactivatedTagSaysNotInUse() throws Exception {
         String page = exportZip().get("t/FREE2345/index.html");
 
-        assertThat(page).contains("This tag is not in use", "FREE2345");
-        assertThat(page).doesNotContain("Activate", "/my/claim");
+        assertThat(page).contains("Den här brickan används inte", "FREE2345");
+        assertThat(page).doesNotContain("Aktivera", "/my/claim");
     }
 
     @Test
@@ -138,7 +138,7 @@ class StaticArchiveTest {
     void retiredTagSaysNoLongerInUse() throws Exception {
         String page = exportZip().get("t/OLD23456/index.html");
 
-        assertThat(page).contains("no longer in use");
+        assertThat(page).contains("används inte längre");
         assertThat(page).doesNotContain("0709999999");
     }
 
@@ -150,7 +150,7 @@ class StaticArchiveTest {
         for (String path : new String[]{"t/BELLA234/index.html", "t/FREE2345/index.html",
                 "t/OLD23456/index.html", "index.html", "404.html"}) {
             String page = zip.get(path);
-            assertThat(page).as(path).doesNotContain("<script", "<form", "Log in", "Log out",
+            assertThat(page).as(path).doesNotContain("<script", "<form", "Logga in", "Logga ut", "lang=en",
                     "/login", "/edit", "/admin", "/my/");
         }
         // relative links, so the pages work wherever the files are served from
@@ -173,7 +173,7 @@ class StaticArchiveTest {
     @Test
     void liveUnactivatedTagStillOffersActivation() throws Exception {
         mvc.perform(get("/t/FREE2345"))
-                .andExpect(content().string(containsString("Activate this tag")));
+                .andExpect(content().string(containsString("Aktivera brickan")));
     }
 
     // ---------- helpers ----------

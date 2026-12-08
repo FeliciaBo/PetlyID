@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Something went wrong')}"></head>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{errorPage.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 <main class="card simple">
-    <h1>Something went wrong</h1>
-    <p>Please go back and try again.</p>
-    <a class="button" th:href="@{/}">Home</a>
+    <h1 th:text="#{errorPage.title}">Något gick fel</h1>
+    <p th:text="#{errorPage.text}">Gå tillbaka och försök igen.</p>
+    <a class="button" th:href="@{/}" th:text="#{common.home}">Startsidan</a>
 </main>
 </body>
 </html>

@@ -58,8 +58,11 @@ class PictureBackgroundTest {
     void editPageOffersEveryBackground() throws Exception {
         var page = mvc.perform(get("/pets/BELLA234/edit")).andExpect(status().isOk());
         for (PictureBackground b : PictureBackground.values()) {
-            page.andExpect(content().string(containsString("value=\"" + b.name() + "\"")))
-                .andExpect(content().string(containsString(b.getLabel())));
+            page.andExpect(content().string(containsString("value=\"" + b.name() + "\"")));
+        }
+        // the names, in Swedish (messages.properties)
+        for (String name : new String[] {"Ljusrosa", "Rosa", "Plommon", "Ljusgrå"}) {
+            page.andExpect(content().string(containsString(name)));
         }
     }
 
@@ -83,7 +86,7 @@ class PictureBackgroundTest {
         mvc.perform(post("/pets/BELLA234/edit").with(csrf())
                         .param("petName", "Bella").param("background", "<script>").param("version", "0"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Please choose one of the backgrounds")));
+                .andExpect(content().string(containsString("Välj en av bakgrunderna")));
         em.flush();
         em.clear();
         assertThat(pets.findById("BELLA234").orElseThrow().getBackground()).isEqualTo(PictureBackground.PINK);

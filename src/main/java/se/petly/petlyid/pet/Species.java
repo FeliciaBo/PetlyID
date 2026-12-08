@@ -5,21 +5,15 @@ package se.petly.petlyid.pet;
  * Each one has a cartoon character on the tag page; OTHER shows a paw print.
  */
 public enum Species {
-    DOG("Dog"),
-    CAT("Cat"),
-    RABBIT("Rabbit"),
-    HORSE("Horse"),
-    OTHER("Other");
+    DOG,
+    CAT,
+    RABBIT,
+    HORSE,
+    OTHER;
 
-    private final String label;
-
-    Species(String label) {
-        this.label = label;
-    }
-
-    /** Shown in the dropdown and on the tag page. */
-    public String getLabel() {
-        return label;
+    /** Key of the name shown in the dropdown and on the tag page (messages.properties: species.DOG=Hund). */
+    public String getMessageKey() {
+        return "species." + name();
     }
 
     /** File name (without .svg) of the character picture in static/images/pets. */

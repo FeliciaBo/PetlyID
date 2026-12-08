@@ -17,6 +17,7 @@ import se.petly.petlyid.user.Role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -69,8 +70,18 @@ class ChangePasswordTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void profilePageHasThreeFieldsWithShowPasswordToggles() throws Exception {
+    void profileHasAButtonToTheChangePasswordPage() throws Exception {
         mvc.perform(get("/my/profile"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("href=\"/my/password\""),
+                        not(containsString("aria-controls=\"currentPassword\"")))));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void changePasswordPageHasThreeFieldsWithShowPasswordToggles() throws Exception {
+        mvc.perform(get("/my/password"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("aria-controls=\"currentPassword\""),
@@ -94,7 +105,7 @@ class ChangePasswordTest {
     void wrongCurrentPasswordIsRefused() throws Exception {
         mvc.perform(change("not-my-password", NEW, NEW))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("That&#39;s not your current password")));
+                .andExpect(content().string(containsString("Det är inte ditt nuvarande lösenord")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -104,7 +115,7 @@ class ChangePasswordTest {
     void mismatchedConfirmationIsRefused() throws Exception {
         mvc.perform(change(OLD, NEW, "something-else-789"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("The passwords don&#39;t match")));
+                .andExpect(content().string(containsString("Lösenorden är inte likadana")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -114,7 +125,7 @@ class ChangePasswordTest {
     void tooShortNewPasswordIsRefused() throws Exception {
         mvc.perform(change(OLD, "short", "short"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("at least 10 characters")));
+                .andExpect(content().string(containsString("minst 10 tecken")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }
@@ -124,7 +135,7 @@ class ChangePasswordTest {
     void samePasswordAgainIsRefused() throws Exception {
         mvc.perform(change(OLD, OLD, OLD))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("must be different")));
+                .andExpect(content().string(containsString("måste vara ett annat")));
     }
 
     @Test

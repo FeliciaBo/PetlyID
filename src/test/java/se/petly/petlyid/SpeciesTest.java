@@ -72,7 +72,7 @@ class SpeciesTest {
         assertThat(pets.findById("BELLA234").orElseThrow().getSpecies()).isEqualTo(Species.RABBIT);
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Rabbit")))
+                .andExpect(content().string(containsString("Kanin")))
                 .andExpect(content().string(containsString("/images/pets/rabbit.svg")));
     }
 

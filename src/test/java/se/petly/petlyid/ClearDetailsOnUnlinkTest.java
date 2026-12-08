@@ -148,11 +148,12 @@ class ClearDetailsOnUnlinkTest {
     void confirmPagesSayTheDetailsAreErased() throws Exception {
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "0"))
                 .andExpect(content().string(allOf(
-                        containsString("photos and contact details are erased"),
-                        not(containsString("details are kept")))));
+                        containsString("foton och kontaktuppgifter raderas"),
+                        not(containsString("uppgifter sparas")))));
         mvc.perform(get("/admin/tags/BELLA234/release").param("version", "0"))
                 .andExpect(content().string(allOf(
-                        containsString("details are erased"),
-                        not(containsString("details are kept")))));
+                        containsString("foto och kontaktuppgifter raderas"),
+                        containsString("Det går inte att ångra"),
+                        not(containsString("uppgifter sparas")))));
     }
 }

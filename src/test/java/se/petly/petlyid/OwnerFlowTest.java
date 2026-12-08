@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * The owner pages are split up: My pets lists pets with a "+" to add one (by tag code),
- * and Profile holds the account details, change password and Log out.
+ * and Profile holds the account details, a button to Change password (its own page) and Log out.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -52,7 +52,7 @@ class OwnerFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("href=\"/my/pets/add\""),
-                        containsString("aria-label=\"Add a pet\""),
+                        containsString("aria-label=\"Lägg till ett djur\""),
                         not(containsString("/my/password")))));
     }
 
@@ -62,7 +62,7 @@ class OwnerFlowTest {
         mvc.perform(get("/my/pets/add"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("add-pet"))
-                .andExpect(content().string(containsString("Each pet needs a Petly ID tag")));
+                .andExpect(content().string(containsString("Varje djur behöver en Petly ID-bricka")));
     }
 
     @Test
@@ -77,7 +77,7 @@ class OwnerFlowTest {
     void unknownCodeShowsAMessage() throws Exception {
         mvc.perform(get("/my/pets/add").param("code", "NOPE9999"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("We couldn&#39;t find a tag with that code")));
+                .andExpect(content().string(containsString("Vi hittade ingen bricka med den koden")));
     }
 
     @Test
@@ -93,14 +93,17 @@ class OwnerFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("owner@test.se"),
-                        containsString("Change password"),
+                        containsString("Byt lösenord"),
                         containsString("action=\"/logout\""))));
     }
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void oldPasswordAddressGoesToProfile() throws Exception {
-        mvc.perform(get("/my/password")).andExpect(redirectedUrl("/my/profile"));
+    void changePasswordIsItsOwnPage() throws Exception {
+        mvc.perform(get("/my/password"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("change-password"))
+                .andExpect(content().string(containsString("href=\"/my/profile\" aria-current=\"page\"")));
     }
 
     @Test
@@ -109,7 +112,7 @@ class OwnerFlowTest {
         mvc.perform(get("/my/pets"))
                 .andExpect(content().string(allOf(
                         containsString("href=\"/my/profile\""),
-                        not(containsString("Log out")))));
+                        not(containsString("Logga ut")))));
     }
 
     @Test

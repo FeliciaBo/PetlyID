@@ -113,16 +113,17 @@ public class PublicController {
         return "register";
     }
 
-    private static final String EMAIL_TAKEN = "An account with this email already exists";
+    /** Keys in messages.properties; th:errors on the page shows the text. */
+    private static final String EMAIL_TAKEN = "error.email.taken";
 
     /** Anyone can create an owner account. Admins are only made by other admins. */
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result) {
         if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
-            result.rejectValue("confirmPassword", "mismatch", "The passwords don't match");
+            result.rejectValue("confirmPassword", "error.password.mismatch");
         }
         if (form.getEmail() != null && users.existsByEmailIgnoreCase(form.getEmail().trim())) {
-            result.rejectValue("email", "taken", EMAIL_TAKEN);
+            result.rejectValue("email", EMAIL_TAKEN);
         }
         if (result.hasErrors()) {
             return "register";
@@ -134,7 +135,7 @@ public class PublicController {
         } catch (DataIntegrityViolationException e) {
             // Someone registered the same email between the check above and this insert.
             // The unique constraint on app_user.email stopped it; show the normal message.
-            result.rejectValue("email", "taken", EMAIL_TAKEN);
+            result.rejectValue("email", EMAIL_TAKEN);
             return "register";
         }
         return "redirect:/login?registered";
