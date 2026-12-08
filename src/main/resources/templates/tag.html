@@ -31,7 +31,7 @@
 
     <div>
         <div class="page-head">
-            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Du har hittat mig</p>
+            <p class="eyebrow" th:text="#{tag.eyebrow}">Hej! Du hittade mig</p>
             <h1 th:text="${pet.petName}">Bella</h1>
             <p class="lead" th:if="${pet.species != null or pet.breed != null}">
                 <span th:if="${pet.species}" th:text="#{${pet.species.messageKey}}">Hund</span><span

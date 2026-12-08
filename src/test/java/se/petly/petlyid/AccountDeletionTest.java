@@ -119,7 +119,7 @@ class AccountDeletionTest {
         mvc.perform(get("/my/profile"))
                 .andExpect(content().string(allOf(
                         not(containsString("href=\"/my/delete\"")),
-                        containsString("Admins kan inte radera sitt eget konto"))));
+                        containsString("Administratörer kan inte radera sitt eget konto"))));
     }
 
     @Test
@@ -224,7 +224,7 @@ class AccountDeletionTest {
     void adminsCantDeleteThemselves() throws Exception {
         mvc.perform(get("/my/delete"))
                 .andExpect(redirectedUrl("/my/profile"))
-                .andExpect(flash().attribute("error", containsString("Admins kan inte radera")));
+                .andExpect(flash().attribute("error", containsString("Administratörer kan inte radera")));
         mvc.perform(post("/my/delete").with(csrf()).param("password", PASSWORD))
                 .andExpect(redirectedUrl("/my/profile"));
         commit();

@@ -9,7 +9,7 @@
 <form class="card" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{editPet.heading(${pet.petName} ?: #{editPet.yourPet})}">Ändra Bella</h1>
-        <p class="lead small" th:text="#{editPet.lead(${pet.code})}">Bricka ABCD2345 · Allt nedan visas för alla som skannar brickan.</p>
+        <p class="lead small" th:text="#{editPet.lead(${pet.code})}">Bricka ABCD2345 · Uppgifterna nedan visas för alla som skannar brickan.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">
@@ -27,7 +27,7 @@
             </select>
             <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
         </label>
-        <label><th:block th:text="#{editPet.breed}">Ras eller sort</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
+        <label><th:block th:text="#{editPet.breed}">Ras eller typ</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
             <input th:field="*{breed}">
         </label>
         <label><th:block th:text="#{editPet.description}">Beskrivning</th:block>
@@ -55,16 +55,16 @@
 
     <div class="panel">
         <h2 th:text="#{editPet.contact}">Kontakt</h2>
-        <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på brickans sida” för att hålla en uppgift privat.</p>
+        <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
         <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}"></label>
-        <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel"></label>
-        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <label><th:block th:text="#{editPet.email}">E-post</th:block>
             <input th:field="*{contactEmail}" type="email">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
-        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på brickans sida</th:block></label>
+        <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">
             Både din telefon och din e-post är dolda.</p>
     </div>
@@ -72,7 +72,7 @@
     <div class="form-actions">
         <button type="submit" class="block big" th:text="#{common.save}">Spara</button>
         <div class="button-row">
-            <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}" th:text="#{editPet.tagPage}">Brickans sida</a>
+            <a class="button secondary" th:href="@{/t/{c}(c=${pet.code})}" th:text="#{editPet.tagPage}">Djurets sida</a>
             <a class="button secondary" th:href="@{/my/pets}" th:text="#{editPet.myPets}">Mina djur</a>
         </div>
     </div>
@@ -83,7 +83,7 @@
      (the server may refuse to read the body, and with it the hidden token field). -->
 <div class="card photo-card">
 <section class="section">
-    <h2 th:text="#{editPet.photoHeading}">Foto på brickans sida</h2>
+    <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
     <div class="photo-row">
         <div class="pet-picture" th:classappend="${pet.background.cssClass}">
             <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"

@@ -75,7 +75,7 @@ class LanguageTest {
     void tagPageIsInSwedish() throws Exception {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(allOf(
-                        containsString("Hej! Du har hittat mig"),
+                        containsString("Hej! Du hittade mig"),
                         containsString("Hund"))));
     }
 

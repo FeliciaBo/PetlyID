@@ -114,7 +114,7 @@ class ConfirmTagActionsTest {
                         containsString("Det går inte att ångra"),
                         containsString("action=\"/admin/tags/BELLA234/retire\""),
                         containsString("name=\"version\" value=\"0\""),
-                        containsString("Bekräfta: ta ur bruk"))));
+                        containsString("Ja, ta ur bruk"))));
         commit();
 
         assertThat(bella().isRetired()).isFalse();
