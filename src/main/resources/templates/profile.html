@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<!-- The logged-in user's own account: details, change password, log out, delete account. -->
+<!-- The logged-in user's own account: details, a button to Change password (its own page),
+     log out, delete account. -->
 <head th:replace="~{fragments :: head(#{profile.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -24,41 +25,13 @@
         </dl>
     </section>
 
-    <form class="section" th:action="@{/my/password}" th:object="${form}" method="post">
-        <h2 th:text="#{profile.changePassword}">Byt lösenord</h2>
-        <p class="notice" th:if="${me.mustChangePassword}" th:text="#{profile.mustChange}">
+    <section class="section">
+        <h2 th:text="#{profile.password}">Lösenord</h2>
+        <p class="notice" th:if="${me.mustChangePassword}" th:text="#{profile.mustChangeShort}">
             En admin har återställt ditt lösenord.</p>
-
-        <!-- Hidden email field so password managers know which account to update. -->
-        <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
-
-        <div class="field">
-            <label for="currentPassword" th:text="${me.mustChangePassword} ? #{profile.temporaryPassword} : #{profile.currentPassword}">Nuvarande lösenord</label>
-            <div class="password-field">
-                <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
-                <button th:replace="~{fragments :: passwordToggle('currentPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
-        </div>
-        <div class="field">
-            <label for="newPassword"><th:block th:text="#{profile.newPassword}">Nytt lösenord</th:block> <span class="hint" th:text="#{profile.newPasswordHint}">Minst 10 tecken</span></label>
-            <div class="password-field">
-                <input id="newPassword" name="newPassword" type="password" required minlength="10" autocomplete="new-password">
-                <button th:replace="~{fragments :: passwordToggle('newPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
-        </div>
-        <div class="field">
-            <label for="confirmPassword" th:text="#{profile.confirmPassword}">Upprepa det nya lösenordet</label>
-            <div class="password-field">
-                <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password">
-                <button th:replace="~{fragments :: passwordToggle('confirmPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
-        </div>
-
-        <button type="submit" th:text="#{profile.changePassword}">Byt lösenord</button>
-    </form>
+        <a class="button secondary" th:href="@{/my/password}">
+            <svg th:replace="~{fragments :: icon-lock}"></svg><span th:text="#{profile.changePassword}">Byt lösenord</span></a>
+    </section>
 
     <form class="section" th:action="@{/logout}" method="post">
         <h2 th:text="#{profile.logoutHeading}">Logga ut</h2>
@@ -77,6 +50,5 @@
         <p class="muted small" th:if="${me.admin}" th:text="#{profile.adminCantDelete}">Admins kan inte radera sitt eget konto.</p>
     </section>
 </main>
-<script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>
 </html>

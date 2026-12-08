@@ -15,7 +15,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // Every logged-in page except the one where the new password is chosen
+        // Every logged-in page except Change password and Profile (which has Log out)
         registry.addInterceptor(mustChangePassword)
                 .addPathPatterns("/my/**", "/pets/**", "/admin/**")
                 .excludePathPatterns("/my/profile", "/my/password");

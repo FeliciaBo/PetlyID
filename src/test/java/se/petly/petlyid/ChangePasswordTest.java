@@ -17,6 +17,7 @@ import se.petly.petlyid.user.Role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -69,8 +70,18 @@ class ChangePasswordTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void profilePageHasThreeFieldsWithShowPasswordToggles() throws Exception {
+    void profileHasAButtonToTheChangePasswordPage() throws Exception {
         mvc.perform(get("/my/profile"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("href=\"/my/password\""),
+                        not(containsString("aria-controls=\"currentPassword\"")))));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void changePasswordPageHasThreeFieldsWithShowPasswordToggles() throws Exception {
+        mvc.perform(get("/my/password"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("aria-controls=\"currentPassword\""),

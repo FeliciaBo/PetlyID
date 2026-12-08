@@ -13,9 +13,16 @@
     <form th:action="@{/admin/tags/generate}" method="post" class="row">
         <input type="number" name="count" value="10" min="1" max="500" required>
         <button type="submit" th:text="#{admin.createTags}">Skapa nya brickor</button>
-        <a class="button secondary" th:href="@{/admin/tags/export.xlsx}" th:text="#{admin.exportExcel}">Exportera till etikettskrivaren (Excel)</a>
-        <a class="button secondary" th:href="@{/admin/print}" th:text="#{admin.printSheet}">Utskriftsark</a>
-        <a class="button secondary" th:href="@{/admin/archive.zip}" th:text="#{admin.exportArchive}">Exportera statiskt arkiv (zip)</a>
+        <!--/* Less used tag actions, under "More" */-->
+        <details class="more-menu">
+            <summary class="button secondary">
+                <svg th:replace="~{fragments :: icon-more}"></svg><span th:text="#{admin.more}">Mer</span></summary>
+            <ul class="menu">
+                <li><a th:href="@{/admin/tags/export.xlsx}" th:text="#{admin.exportExcel}">Exportera till etikettskrivaren (Excel)</a></li>
+                <li><a th:href="@{/admin/print}" th:text="#{admin.printSheet}">Utskriftsark</a></li>
+                <li><a th:href="@{/admin/archive.zip}" th:text="#{admin.exportArchive}">Exportera statiskt arkiv (zip)</a></li>
+            </ul>
+        </details>
     </form>
     <p class="small muted"><th:block th:text="#{admin.qrPointsTo}">QR-koderna pekar på</th:block> <code th:text="${baseUrl}">https://tags.example.se</code></p>
     <p class="notice error small"
@@ -79,5 +86,20 @@
     </table>
     </div>
 </main>
+<script>
+    // Close an open "More" menu when you click outside it or press Escape.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.more-menu[open]').forEach(function (menu) {
+            if (!menu.contains(e.target)) menu.open = false;
+        });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('details.more-menu[open]').forEach(function (menu) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+        });
+    });
+</script>
 </body>
 </html>

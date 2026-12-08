@@ -27,7 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * The owner pages are split up: My pets lists pets with a "+" to add one (by tag code),
- * and Profile holds the account details, change password and Log out.
+ * and Profile holds the account details, a button to Change password (its own page) and Log out.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -99,8 +99,11 @@ class OwnerFlowTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void oldPasswordAddressGoesToProfile() throws Exception {
-        mvc.perform(get("/my/password")).andExpect(redirectedUrl("/my/profile"));
+    void changePasswordIsItsOwnPage() throws Exception {
+        mvc.perform(get("/my/password"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("change-password"))
+                .andExpect(content().string(containsString("href=\"/my/profile\" aria-current=\"page\"")));
     }
 
     @Test
