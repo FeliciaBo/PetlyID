@@ -273,4 +273,59 @@ public class AdminController {
         }
         return "redirect:/admin";
     }
+
+    /**
+     * Confirm page shown before Reset password. Nothing changes here. Works like the
+     * Remove confirm page: the version the admin page showed is passed on to the form.
+     */
+    @GetMapping("/users/{id}/reset-password")
+    public String confirmResetPassword(@PathVariable Long id, @RequestParam Long version,
+                                       @AuthenticationPrincipal UserDetails principal,
+                                       Model model, RedirectAttributes redirect) {
+        AppUser user = users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getId().equals(currentUser.require(principal).getId())) {
+            redirect.addFlashAttribute("error", "Change your own password on your Profile page.");
+            return "redirect:/admin";
+        }
+        if (!user.isEnabled()) {
+            redirect.addFlashAttribute("error", user.getEmail() + " has been removed.");
+            return "redirect:/admin";
+        }
+        if (!user.getVersion().equals(version)) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            return "redirect:/admin";
+        }
+        model.addAttribute("user", user);
+        model.addAttribute("version", version);
+        return "confirm-reset-password";
+    }
+
+    /**
+     * Sets a temporary password and shows it once. It goes to the next page as a flash
+     * attribute, so it is gone if that page is reloaded or opened again.
+     */
+    @PostMapping("/users/{id}/reset-password")
+    public String resetPassword(@PathVariable Long id, @RequestParam Long version,
+                                @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
+        try {
+            String temporary = userAdmin.resetPassword(id, version, currentUser.require(principal));
+            redirect.addFlashAttribute("temporaryPassword", temporary);
+            redirect.addFlashAttribute("resetEmail", users.findById(id).map(AppUser::getEmail).orElse(""));
+            return "redirect:/admin/users/" + id + "/reset-password/done";
+        } catch (OptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("error", OwnerController.STALE_MESSAGE);
+            return "redirect:/admin";
+        }
+    }
+
+    @GetMapping("/users/{id}/reset-password/done")
+    public String resetPasswordDone(@PathVariable Long id, Model model, HttpServletResponse response) {
+        if (!model.containsAttribute("temporaryPassword")) {
+            // Reloaded or opened again: the password is only shown once
+            return "redirect:/admin";
+        }
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+        return "reset-password-done";
+    }
 }

@@ -48,7 +48,7 @@
     <!-- ================= USERS ================= -->
     <h2>Users</h2>
     <div class="table-scroll">
-    <table>
+    <table class="users">
         <thead><tr><th>Email</th><th>Role</th><th></th></tr></thead>
         <tbody>
         <tr th:each="u : ${users}">
@@ -65,9 +65,13 @@
                     <button type="submit" class="secondary">Save</button>
                 </form>
             </td>
-            <td>
-                <a th:unless="${u.id == me.id}" class="button danger"
+            <td class="actions" th:classappend="${u.id == me.id} ? 'none'">
+                <th:block th:unless="${u.id == me.id}">
+                <a class="button secondary"
+                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}">Reset password</a>
+                <a class="button danger"
                    th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}">Remove</a>
+                </th:block>
             </td>
         </tr>
         </tbody>
