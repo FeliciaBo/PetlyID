@@ -26,7 +26,7 @@
         <th:block sec:authorize="isAuthenticated()">
         <a th:href="@{/my/pets}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/my/pets'} ? 'page' : null">My pets</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/admin'} ? 'page' : null">Admin</a>
-        <a th:href="@{/my/profile}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/my/profile'} ? 'page' : null">Profile</a>
+        <a th:href="@{/my/profile}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/my/profile' or currentPath == '/my/password'} ? 'page' : null">Profile</a>
         </th:block>
         </th:block>
     </nav>
@@ -41,7 +41,7 @@
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:attr="aria-current=${currentPath == '/admin'} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/></svg>
             <span>Admin</span></a>
-        <a th:href="@{/my/profile}" th:attr="aria-current=${currentPath == '/my/profile'} ? 'page' : null">
+        <a th:href="@{/my/profile}" th:attr="aria-current=${currentPath == '/my/profile' or currentPath == '/my/password'} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-4 3.9-6.5 7.5-6.5s6.7 2.5 7.5 6.5"/></svg>
             <span>Profile</span></a>
     </nav>
@@ -58,6 +58,13 @@
 <svg th:fragment="icon-bone" class="icon" viewBox="0 0 24 24" fill="none" stroke="#db5a87" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.5 14.5 17a2.5 2.5 0 1 0 3.5 2 2.5 2.5 0 1 0 2-3.5L12.5 8A2.5 2.5 0 1 0 9 6a2.5 2.5 0 1 0-2 3.5z"/></svg>
 <svg th:fragment="icon-phone" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
 <svg th:fragment="icon-mail" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+
+<!-- Icons for buttons (Edit, View, More). They take the button's text colour. Decorative:
+     the button's text, or its visually hidden label, says what it does. -->
+<svg th:fragment="icon-edit" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+<svg th:fragment="icon-view" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+<svg th:fragment="icon-more" class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+<svg th:fragment="icon-lock" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
 
 <!-- Show/hide password button. Put it right after a password input inside <div class="password-field">.
      It stays hidden until the script below runs, so without JavaScript the plain field still works. -->

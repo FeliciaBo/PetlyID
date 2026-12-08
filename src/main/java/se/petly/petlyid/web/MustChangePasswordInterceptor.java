@@ -10,9 +10,9 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import se.petly.petlyid.user.AppUserRepository;
 
 /**
- * After an admin reset their password, a user is sent to the Profile page (change password)
+ * After an admin reset their password, a user is sent to the Change password page
  * from every logged-in page until they have chosen a new one. Public pages and Log out
- * still work. Registered for the logged-in pages in WebConfig.
+ * still work, and so does Profile (where Log out is). Registered for the logged-in pages in WebConfig.
  */
 @Component
 public class MustChangePasswordInterceptor implements HandlerInterceptor {
@@ -34,7 +34,7 @@ public class MustChangePasswordInterceptor implements HandlerInterceptor {
                 .map(u -> u.isMustChangePassword())
                 .orElse(false);
         if (mustChange) {
-            response.sendRedirect(request.getContextPath() + "/my/profile");
+            response.sendRedirect(request.getContextPath() + "/my/password");
             return false;
         }
         return true;

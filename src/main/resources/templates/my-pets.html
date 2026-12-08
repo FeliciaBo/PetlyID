@@ -14,11 +14,14 @@
 
     <ul class="pet-grid">
         <li class="pet-tile" th:each="p : ${pets}">
-            <strong th:text="${p.petName ?: 'Unnamed pet'}">Bella</strong>
+            <!--/* The pet's name is a link to its tag page that covers the whole tile, so a tap
+                 anywhere on it opens the pet. Edit sits on top of it. */-->
+            <strong><a class="tile-open" th:href="@{/t/{c}(c=${p.code})}"
+                       th:text="${p.petName ?: 'Unnamed pet'}">Bella</a></strong>
             <span class="code" th:text="${p.code}">ABCD2345</span>
             <span class="tile-links">
-                <a th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
-                <a th:href="@{/t/{c}(c=${p.code})}">View</a>
+                <a th:href="@{/pets/{c}/edit(c=${p.code})}" th:attr="aria-label=|Edit ${p.petName ?: 'pet'}|">
+                    <svg th:replace="~{fragments :: icon-edit}"></svg><span>Edit</span></a>
             </span>
             <img th:if="${photoVersions[p.code] != null}" class="tile-photo" alt=""
                  th:src="@{/t/{c}/photo.jpg(c=${p.code},v=${photoVersions[p.code]})}">
