@@ -26,7 +26,7 @@
                     <span th:text="'· ' + (${p.petName} ?: #{common.noNameYet}) + (${p.retired} ? ' (' + #{common.retired} + ')' : '')">· Bella</span>
                 </li>
             </ul>
-            <p th:text="#{confirmUser.kept}">Djurens uppgifter sparas.</p>
+            <p th:text="#{confirmUser.erased}">Djurens uppgifter raderas.</p>
         </th:block>
         <p th:if="${pets.isEmpty()}" th:text="#{confirmUser.noTags}">Personen har inga brickor.</p>
 

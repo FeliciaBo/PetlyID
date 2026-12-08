@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetPhotoRepository;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.security.LoginAttemptService;
 
@@ -22,13 +23,15 @@ public class UserAdminService {
 
     private final AppUserRepository users;
     private final PetRepository pets;
+    private final PetPhotoRepository photos;
     private final PasswordEncoder encoder;
     private final LoginAttemptService loginAttempts;
 
-    public UserAdminService(AppUserRepository users, PetRepository pets, PasswordEncoder encoder,
-                            LoginAttemptService loginAttempts) {
+    public UserAdminService(AppUserRepository users, PetRepository pets, PetPhotoRepository photos,
+                            PasswordEncoder encoder, LoginAttemptService loginAttempts) {
         this.users = users;
         this.pets = pets;
+        this.photos = photos;
         this.encoder = encoder;
         this.loginAttempts = loginAttempts;
     }
@@ -45,7 +48,8 @@ public class UserAdminService {
 
     /**
      * Disables the account: they can't log in any more and their tags become
-     * "not activated" again. The row is kept, never deleted.
+     * "not activated" again, with the pet and contact details and photos cleared so whoever
+     * activates a tag next sees nothing of this user. The user row is kept, never deleted.
      */
     public void disable(Long userId, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
@@ -54,7 +58,8 @@ public class UserAdminService {
         }
         checkVersion(version, user.getVersion());
         for (Pet pet : pets.findByOwnerOrderByPetNameAsc(user)) {
-            pet.setOwner(null);
+            photos.deleteById(pet.getCode());
+            pet.eraseOwnerData();
         }
         user.disable();
     }

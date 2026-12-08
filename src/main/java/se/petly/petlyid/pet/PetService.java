@@ -148,12 +148,16 @@ public class PetService {
         return created;
     }
 
-    /** Throws OptimisticLockingFailureException if the tag changed since the admin page was shown. */
+    /**
+     * Unlinks the tag and clears the old owner's pet and contact details and photo, so the
+     * next owner never sees them. Throws OptimisticLockingFailureException if the tag changed
+     * since the admin page was shown.
+     */
     public void release(String code, Long version) {
         Pet pet = get(code);
         checkVersion(version, pet.getVersion());
-        pet.setOwner(null);
-        photos.deleteById(pet.getCode()); // the next owner must never see the old pet's photo
+        pet.eraseOwnerData();
+        photos.deleteById(pet.getCode());
     }
 
     /**

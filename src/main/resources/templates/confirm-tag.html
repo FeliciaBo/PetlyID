@@ -16,12 +16,13 @@
             <th:block th:text="#{confirmTag.owner}">Ägare:</th:block> <strong th:text="${pet.owner != null} ? ${pet.owner.email} : #{common.notActivated}">anna@example.se</strong>
         </p>
 
-        <p th:if="${unlink}" th:text="#{confirmTag.unlinkText}">Brickan kopplas bort från den här ägaren.</p>
+        <p th:if="${unlink}"><th:block th:text="#{confirmTag.unlinkText}">Brickan kopplas bort från den här ägaren.</th:block>
+            <strong th:text="#{confirmTag.cannotUndo}">Det går inte att ångra.</strong></p>
         <p th:unless="${unlink}"><th:block th:text="#{confirmTag.retireText}">Brickan tas ur bruk.</th:block>
             <strong th:text="#{confirmTag.cannotUndo}">Det går inte att ångra.</strong></p>
 
         <input type="hidden" name="version" th:value="${version}">
-        <button type="submit" th:class="${unlink} ? '' : 'danger'"
+        <button type="submit" class="danger"
                 th:text="${unlink} ? #{confirmTag.unlinkConfirm} : #{confirmTag.retireConfirm}">Bekräfta</button>
         <a class="button secondary" th:href="@{/admin}" th:text="#{common.cancel}">Avbryt</a>
     </form>
