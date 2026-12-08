@@ -25,7 +25,7 @@
              Log out is on the Profile page. */-->
         <th:block sec:authorize="isAuthenticated()">
         <a th:href="@{/my/pets}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/my/pets'} ? 'page' : null" th:text="#{nav.myPets}">Mina djur</a>
-        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/admin'} ? 'page' : null" th:text="#{nav.admin}">Admin</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link top-only" th:attr="aria-current=${#strings.startsWith(currentPath, '/admin')} ? 'page' : null" th:text="#{nav.admin}">Admin</a>
         <a th:href="@{/my/profile}" class="nav-link top-only" th:attr="aria-current=${currentPath == '/my/profile' or currentPath == '/my/password'} ? 'page' : null" th:text="#{nav.profile}">Profil</a>
         </th:block>
         <!--/* SV | EN. ?lang= is read by the LocaleChangeInterceptor (LanguageConfig); the choice is
@@ -47,7 +47,7 @@
         <a th:href="@{/my/pets/add}" th:attr="aria-current=${currentPath == '/my/pets/add'} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
             <span th:text="#{nav.addPet}">Lägg till</span></a>
-        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:attr="aria-current=${currentPath == '/admin'} ? 'page' : null">
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" th:attr="aria-current=${#strings.startsWith(currentPath, '/admin')} ? 'page' : null">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/></svg>
             <span th:text="#{nav.admin}">Admin</span></a>
         <a th:href="@{/my/profile}" th:attr="aria-current=${currentPath == '/my/profile' or currentPath == '/my/password'} ? 'page' : null">

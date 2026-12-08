@@ -34,6 +34,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Locale;
 
 /** Everything under /admin is admin-only (enforced in SecurityConfig). */
 @Controller
@@ -71,8 +73,7 @@ public class AdminController {
     public String dashboard(@AuthenticationPrincipal UserDetails principal, Model model) {
         model.addAttribute("me", currentUser.require(principal));
         model.addAttribute("pets", pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE));
-        model.addAttribute("users", users.findByEnabledTrueOrderByEmailAsc());
-        model.addAttribute("roles", Role.values());
+        model.addAttribute("userCount", users.findByEnabledTrueOrderByEmailAsc().size());
         model.addAttribute("baseUrl", baseUrl);
         return "admin";
     }
@@ -220,6 +221,31 @@ public class AdminController {
 
     // ---------- users ----------
 
+    /**
+     * The users page, one step in from Admin. Search matches any part of the email,
+     * ignoring case; the role filter shows only admins or only owners.
+     */
+    @GetMapping("/users")
+    public String usersPage(@RequestParam(required = false) String q,
+                            @RequestParam(required = false) Role role,
+                            @AuthenticationPrincipal UserDetails principal, Model model) {
+        String search = q == null ? "" : q.strip();
+        String needle = search.toLowerCase(Locale.ROOT);
+        List<AppUser> all = users.findByEnabledTrueOrderByEmailAsc();
+        List<AppUser> shown = all.stream()
+                .filter(u -> needle.isEmpty() || u.getEmail().toLowerCase(Locale.ROOT).contains(needle))
+                .filter(u -> role == null || u.getRole() == role)
+                .toList();
+        model.addAttribute("me", currentUser.require(principal));
+        model.addAttribute("users", shown);
+        model.addAttribute("total", all.size());
+        model.addAttribute("q", search);
+        model.addAttribute("roleFilter", role);
+        model.addAttribute("filtered", !search.isEmpty() || role != null);
+        model.addAttribute("roles", Role.values());
+        return "admin-users";
+    }
+
     @PostMapping("/users/{id}/role")
     public String changeRole(@PathVariable Long id, @RequestParam Role role, @RequestParam Long version,
                              @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
@@ -230,7 +256,7 @@ public class AdminController {
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
-        return "redirect:/admin";
+        return "redirect:/admin/users";
     }
 
     /**
@@ -246,16 +272,16 @@ public class AdminController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
             redirect.addFlashAttribute("error", messages.get("flash.cantRemoveSelf"));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         if (!user.isEnabled()) {
             redirect.addFlashAttribute("error", messages.get("flash.userAlreadyRemoved", user.getEmail()));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         if (!user.getVersion().equals(version)) {
             // Changed since the admin page was shown: say so now instead of after Confirm
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         model.addAttribute("user", user);
         model.addAttribute("pets", pets.findByOwnerOrderByPetNameAsc(user));
@@ -272,7 +298,7 @@ public class AdminController {
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
         }
-        return "redirect:/admin";
+        return "redirect:/admin/users";
     }
 
     /**
@@ -287,15 +313,15 @@ public class AdminController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
             redirect.addFlashAttribute("error", messages.get("flash.resetOwnPassword"));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         if (!user.isEnabled()) {
             redirect.addFlashAttribute("error", messages.get("flash.userHasBeenRemoved", user.getEmail()));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         if (!user.getVersion().equals(version)) {
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         model.addAttribute("user", user);
         model.addAttribute("version", version);
@@ -316,7 +342,7 @@ public class AdminController {
             return "redirect:/admin/users/" + id + "/reset-password/done";
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
     }
 
@@ -324,7 +350,7 @@ public class AdminController {
     public String resetPasswordDone(@PathVariable Long id, Model model, HttpServletResponse response) {
         if (!model.containsAttribute("temporaryPassword")) {
             // Reloaded or opened again: the password is only shown once
-            return "redirect:/admin";
+            return "redirect:/admin/users";
         }
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         return "reset-password-done";
