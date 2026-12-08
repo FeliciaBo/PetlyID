@@ -102,7 +102,7 @@ class ClearDetailsOnUnlinkTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void removingUserErasesTheirTagsDetailsAndPhotos() throws Exception {
         mvc.perform(post("/admin/users/" + annaId + "/disable").with(csrf()).param("version", "0"))
-                .andExpect(redirectedUrl("/admin"));
+                .andExpect(redirectedUrl("/admin/users"));
         commit();
 
         assertThat(users.findById(annaId).orElseThrow().isEnabled()).isFalse(); // row still kept
@@ -128,7 +128,7 @@ class ClearDetailsOnUnlinkTest {
     void nextOwnerSeesNothingOfTheOldOne() throws Exception {
         mvc.perform(post("/admin/users/" + annaId + "/disable").with(csrf())
                         .with(user("admin@test.se").roles("ADMIN")).param("version", "0"))
-                .andExpect(redirectedUrl("/admin"));
+                .andExpect(redirectedUrl("/admin/users"));
         commit();
 
         mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER")));

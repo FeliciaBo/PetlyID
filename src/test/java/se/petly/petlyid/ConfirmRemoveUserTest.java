@@ -84,8 +84,8 @@ class ConfirmRemoveUserTest {
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void adminPageLinksToConfirmPageWithoutBrowserPopup() throws Exception {
-        mvc.perform(get("/admin"))
+    void usersPageLinksToConfirmPageWithoutBrowserPopup() throws Exception {
+        mvc.perform(get("/admin/users"))
                 .andExpect(content().string(allOf(
                         containsString("/admin/users/" + annaId + "/disable?version=0"),
                         not(containsString("/admin/users/" + adminId + "/disable")),
@@ -136,7 +136,7 @@ class ConfirmRemoveUserTest {
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "0"))
                 .andExpect(status().isOk());
         mvc.perform(post("/admin/users/" + annaId + "/disable").with(csrf()).param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("message", containsString("Användaren är borttagen")));
         commit();
 
@@ -173,7 +173,7 @@ class ConfirmRemoveUserTest {
         commit();
 
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString(STALE)));
     }
 
@@ -183,7 +183,7 @@ class ConfirmRemoveUserTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void confirmForYourselfGoesBack() throws Exception {
         mvc.perform(get("/admin/users/" + adminId + "/disable").param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString("kan inte ta bort dig själv")));
     }
 
@@ -194,7 +194,7 @@ class ConfirmRemoveUserTest {
         commit();
 
         mvc.perform(get("/admin/users/" + annaId + "/disable").param("version", "1"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString("redan borttagen")));
     }
 

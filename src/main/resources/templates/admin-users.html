@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(#{adminUsers.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<!-- Users, one step in from Admin. Search by email and filter by role. -->
+<main class="card wide">
+    <a class="back-link" th:href="@{/admin}" th:text="#{adminUsers.back}">← Admin</a>
+    <h1 th:text="#{admin.users}">Användare</h1>
+    <div th:replace="~{fragments :: messages}"></div>
+
+    <!--/* A plain GET form, so the search sits in the address and survives a reload */-->
+    <form th:action="@{/admin/users}" method="get" class="user-search" role="search">
+        <label class="user-search-q">
+            <span class="visually-hidden" th:text="#{adminUsers.searchLabel}">Sök på e-post</span>
+            <input type="search" name="q" th:value="${q}" th:placeholder="#{adminUsers.searchPlaceholder}"
+                   placeholder="Sök på e-post" autocomplete="off">
+        </label>
+        <label class="user-search-role">
+            <span class="visually-hidden" th:text="#{adminUsers.roleLabel}">Roll</span>
+            <select name="role" onchange="this.form.submit()">
+                <option value="" th:text="#{adminUsers.allRoles}">Alla roller</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'role.' + r}}"
+                        th:selected="${r == roleFilter}">Ägare</option>
+            </select>
+        </label>
+        <button type="submit" th:text="#{adminUsers.search}">Sök</button>
+    </form>
+
+    <p class="small muted">
+        <th:block th:text="${filtered} ? #{adminUsers.showing(${users.size()}, ${total})}
+                : (${total == 1} ? #{admin.userCountOne} : #{admin.userCount(${total})})">3 användare</th:block>
+        <th:block th:if="${filtered}"> · <a th:href="@{/admin/users}" th:text="#{adminUsers.clear}">Rensa</a></th:block>
+    </p>
+
+    <p th:if="${users.isEmpty()}" class="muted" th:text="#{adminUsers.noMatch}">Ingen användare matchar.</p>
+
+    <div class="table-scroll" th:unless="${users.isEmpty()}">
+    <table class="users">
+        <thead><tr><th th:text="#{admin.colEmail}">E-post</th><th th:text="#{admin.colRole}">Roll</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id == me.id} ? #{admin.you(${u.email})} : ${u.email}">anna@example.se</td>
+            <td>
+                <span th:if="${u.id == me.id}" th:text="#{${'role.' + u.role}}">Admin</span>
+                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.id})}"
+                      method="post" class="inline">
+                    <input type="hidden" name="version" th:value="${u.version}">
+                    <select name="role">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="#{${'role.' + r}}"
+                                th:selected="${r == u.role}">Ägare</option>
+                    </select>
+                    <button type="submit" class="secondary" th:text="#{common.save}">Spara</button>
+                </form>
+            </td>
+            <td class="actions" th:classappend="${u.id == me.id} ? 'none'">
+                <th:block th:unless="${u.id == me.id}">
+                <a class="button secondary"
+                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}" th:text="#{admin.resetPassword}">Återställ lösenord</a>
+                <a class="button danger"
+                   th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}" th:text="#{admin.remove}">Ta bort</a>
+                </th:block>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    </div>
+</main>
+</body>
+</html>

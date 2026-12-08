@@ -100,8 +100,8 @@ class AdminResetPasswordTest {
 
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
-    void adminPageLinksToConfirmPageForOthersOnly() throws Exception {
-        mvc.perform(get("/admin"))
+    void usersPageLinksToConfirmPageForOthersOnly() throws Exception {
+        mvc.perform(get("/admin/users"))
                 .andExpect(content().string(allOf(
                         containsString("/admin/users/" + annaId + "/reset-password?version=0"),
                         not(containsString("/admin/users/" + adminId + "/reset-password")))));
@@ -146,7 +146,7 @@ class AdminResetPasswordTest {
         // ...but not when the page is opened again
         mvc.perform(get("/admin/users/" + annaId + "/reset-password/done")
                         .with(user("admin@test.se").roles("ADMIN")))
-                .andExpect(redirectedUrl("/admin"));
+                .andExpect(redirectedUrl("/admin/users"));
     }
 
     @Test
@@ -157,10 +157,10 @@ class AdminResetPasswordTest {
         commit();
 
         mvc.perform(get("/admin/users/" + annaId + "/reset-password").param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString(STALE)));
         mvc.perform(post("/admin/users/" + annaId + "/reset-password").with(csrf()).param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString(STALE)));
         commit();
 
@@ -171,7 +171,7 @@ class AdminResetPasswordTest {
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCantResetOwnPasswordHere() throws Exception {
         mvc.perform(get("/admin/users/" + adminId + "/reset-password").param("version", "0"))
-                .andExpect(redirectedUrl("/admin"))
+                .andExpect(redirectedUrl("/admin/users"))
                 .andExpect(flash().attribute("error", containsString("profilsida")));
         mvc.perform(post("/admin/users/" + adminId + "/reset-password").with(csrf()).param("version", "0"))
                 .andExpect(status().isBadRequest());
