@@ -71,8 +71,11 @@ public class PhotoProcessor {
 
     private static BufferedImage decode(byte[] bytes) {
         try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            if (in == null) {
+                throw new InvalidPhotoException(NOT_A_PICTURE);
+            }
             Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
-            if (in == null || !readers.hasNext()) {
+            if (!readers.hasNext()) {
                 throw new InvalidPhotoException(NOT_A_PICTURE);
             }
             ImageReader reader = readers.next();
