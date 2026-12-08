@@ -16,9 +16,13 @@
         <li class="pet-tile" th:each="p : ${pets}">
             <strong th:text="${p.petName ?: 'Unnamed pet'}">Bella</strong>
             <span class="code" th:text="${p.code}">ABCD2345</span>
+            <!--/* Icon and text. Add the class "icon-only" to show only the icons
+                 (the text then stays for screen readers and shows as a tooltip). */-->
             <span class="tile-links">
-                <a th:href="@{/pets/{c}/edit(c=${p.code})}">Edit</a>
-                <a th:href="@{/t/{c}(c=${p.code})}">View</a>
+                <a th:href="@{/pets/{c}/edit(c=${p.code})}" title="Edit">
+                    <svg th:replace="~{fragments :: icon-edit}"></svg><span class="label">Edit</span></a>
+                <a th:href="@{/t/{c}(c=${p.code})}" title="View">
+                    <svg th:replace="~{fragments :: icon-view}"></svg><span class="label">View</span></a>
             </span>
             <img th:if="${photoVersions[p.code] != null}" class="tile-photo" alt=""
                  th:src="@{/t/{c}/photo.jpg(c=${p.code},v=${photoVersions[p.code]})}">

@@ -30,8 +30,8 @@ import java.util.Objects;
 
 /**
  * A logged-in user's own account: the Profile page shows the email and when they joined,
- * and has the "change password" form (you must know your current password, there is no email reset)
- * the Log out button, and "Delete account" (which first opens a confirm page).
+ * a "Change password" button that opens its own page (you must know your current password,
+ * there is no email reset), the Log out button, and "Delete account" (which first opens a confirm page).
  */
 @Controller
 public class AccountController {
@@ -58,7 +58,6 @@ public class AccountController {
     @GetMapping("/my/profile")
     public String profile(@AuthenticationPrincipal UserDetails principal, Model model) {
         AppUser me = currentUser.require(principal);
-        model.addAttribute("form", new ChangePasswordForm());
         return profilePage(me, model);
     }
 
@@ -69,10 +68,17 @@ public class AccountController {
         return "profile";
     }
 
-    /** The old address of the change password page. */
+    /** Change password: its own page, opened with the button on the Profile page. */
     @GetMapping("/my/password")
-    public String oldPasswordPage() {
-        return "redirect:/my/profile";
+    public String passwordPage(@AuthenticationPrincipal UserDetails principal, Model model) {
+        AppUser me = currentUser.require(principal);
+        model.addAttribute("form", new ChangePasswordForm());
+        return passwordPage(me, model);
+    }
+
+    private String passwordPage(AppUser me, Model model) {
+        model.addAttribute("me", me);
+        return "change-password";
     }
 
     @PostMapping("/my/password")
@@ -91,7 +97,7 @@ public class AccountController {
             result.rejectValue("newPassword", "same", "The new password must be different from the current one");
         }
         if (result.hasErrors()) {
-            return profilePage(me, model);
+            return passwordPage(me, model);
         }
         me.changePasswordHash(encoder.encode(form.getNewPassword()));
         users.save(me);

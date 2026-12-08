@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv" xmlns:th="http://www.thymeleaf.org">
-<!-- The logged-in user's own account: details, change password, log out, delete account. -->
+<!-- The logged-in user's own account: details, a button to Change password (its own page),
+     log out, delete account. -->
 <head th:replace="~{fragments :: head('Profile')}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -24,42 +25,13 @@
         </dl>
     </section>
 
-    <form class="section" th:action="@{/my/password}" th:object="${form}" method="post">
-        <h2>Change password</h2>
+    <section class="section">
+        <h2>Password</h2>
         <p class="notice" th:if="${me.mustChangePassword}">
-            An admin has reset your password. Type the temporary password you were given,
-            then choose a new one to keep using Petly ID.</p>
-
-        <!-- Hidden email field so password managers know which account to update. -->
-        <input type="text" name="username" th:value="${me.email}" autocomplete="username" hidden>
-
-        <div class="field">
-            <label for="currentPassword" th:text="${me.mustChangePassword} ? 'Temporary password' : 'Current password'">Current password</label>
-            <div class="password-field">
-                <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password">
-                <button th:replace="~{fragments :: passwordToggle('currentPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></span>
-        </div>
-        <div class="field">
-            <label for="newPassword">New password <span class="hint">At least 10 characters</span></label>
-            <div class="password-field">
-                <input id="newPassword" name="newPassword" type="password" required minlength="10" autocomplete="new-password">
-                <button th:replace="~{fragments :: passwordToggle('newPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></span>
-        </div>
-        <div class="field">
-            <label for="confirmPassword">Repeat new password</label>
-            <div class="password-field">
-                <input id="confirmPassword" name="confirmPassword" type="password" required autocomplete="new-password">
-                <button th:replace="~{fragments :: passwordToggle('confirmPassword')}"></button>
-            </div>
-            <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
-        </div>
-
-        <button type="submit">Change password</button>
-    </form>
+            An admin has reset your password. Choose a new one to keep using Petly ID.</p>
+        <a class="button secondary" th:href="@{/my/password}">
+            <svg th:replace="~{fragments :: icon-lock}"></svg><span>Change password</span></a>
+    </section>
 
     <form class="section" th:action="@{/logout}" method="post">
         <h2>Log out</h2>
@@ -80,6 +52,5 @@
             admin to make you an owner first.</p>
     </section>
 </main>
-<script th:replace="~{fragments :: passwordToggleScript}"></script>
 </body>
 </html>

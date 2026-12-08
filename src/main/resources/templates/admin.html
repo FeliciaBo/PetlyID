@@ -13,9 +13,16 @@
     <form th:action="@{/admin/tags/generate}" method="post" class="row">
         <input type="number" name="count" value="10" min="1" max="500" required>
         <button type="submit">Create new tags</button>
-        <a class="button secondary" th:href="@{/admin/tags/export.xlsx}">Export for label printer (Excel)</a>
-        <a class="button secondary" th:href="@{/admin/print}">Print sheet</a>
-        <a class="button secondary" th:href="@{/admin/archive.zip}">Export static archive (zip)</a>
+        <!--/* Less used tag actions, under "More" */-->
+        <details class="more-menu">
+            <summary class="button secondary">
+                <svg th:replace="~{fragments :: icon-more}"></svg><span>More</span></summary>
+            <ul class="menu">
+                <li><a th:href="@{/admin/tags/export.xlsx}">Export for label printer (Excel)</a></li>
+                <li><a th:href="@{/admin/print}">Print sheet</a></li>
+                <li><a th:href="@{/admin/archive.zip}">Export static archive (zip)</a></li>
+            </ul>
+        </details>
     </form>
     <p class="small muted">QR codes point to <code th:text="${baseUrl}">https://tags.example.se</code></p>
     <p class="notice error small"
@@ -78,5 +85,20 @@
     </table>
     </div>
 </main>
+<script>
+    // Close an open "More" menu when you click outside it or press Escape.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.more-menu[open]').forEach(function (menu) {
+            if (!menu.contains(e.target)) menu.open = false;
+        });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('details.more-menu[open]').forEach(function (menu) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+        });
+    });
+</script>
 </body>
 </html>

@@ -245,6 +245,25 @@ button:hover, .button:hover { background: var(--pink-hover); color: var(--ink); 
 button.link { min-height: 0; padding: .4rem 0; margin: 0; background: none; border: 0; font-weight: 500; color: var(--ink); }
 button.link:hover { background: none; color: var(--pink-ink); }
 .actions .button, .actions button { min-height: 40px; padding: .3rem 1rem; font-size: .9rem; }
+.btn-icon { width: 20px; height: 20px; flex: none; }
+
+/* "More" menu: a button that opens a short list of less used actions (a <details>, so it
+   works without JavaScript). The list opens below the button, on top of the page. */
+.more-menu { position: relative; display: inline-block; }
+.more-menu > summary { list-style: none; }
+.more-menu > summary::-webkit-details-marker { display: none; }
+.more-menu[open] > summary { background: var(--card); }
+.more-menu .menu {
+  position: absolute; z-index: 20; top: calc(100% + .35rem); left: 0; min-width: 240px;
+  margin: 0; padding: .4rem; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(31, 31, 35, .12);
+}
+.more-menu .menu a {
+  display: block; padding: .65rem .8rem; border-radius: 8px;
+  color: var(--ink); font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.more-menu .menu a:hover, .more-menu .menu a:focus-visible { background: var(--pink-soft); color: var(--pink-ink); }
 
 /* ---------- messages ---------- */
 .notice { padding: .75rem 1rem; border-radius: var(--radius-sm); background: var(--pink-soft); color: var(--pink-ink); font-weight: 500; }
@@ -265,7 +284,14 @@ button.link:hover { background: none; color: var(--pink-ink); }
 .pet-tile strong { font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
 .pet-tile .code { font-size: .8rem; color: var(--ink-soft); }
 .pet-tile .tile-links { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; }
-.pet-tile .tile-links a { padding: .25rem .8rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.pet-tile .tile-links a { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .8rem .25rem .65rem; border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.pet-tile .tile-links a:hover { background: var(--pink-soft); color: var(--pink-ink); }
+.pet-tile .tile-links .btn-icon { width: 16px; height: 16px; }
+/* Icons only: round buttons side by side, the text kept for screen readers */
+.pet-tile .tile-links.icon-only { flex-direction: row; gap: .5rem; }
+.pet-tile .tile-links.icon-only a { width: 40px; height: 40px; padding: 0; justify-content: center; }
+.pet-tile .tile-links.icon-only .btn-icon { width: 19px; height: 19px; }
+.pet-tile .tile-links.icon-only .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pet-tile img { position: absolute; right: -12px; bottom: -10px; width: 96px; height: auto; }
 /* The pet's own photo, when there is one, sits in the corner as a small rounded square */
 .pet-tile img.tile-photo { right: .75rem; bottom: .75rem; width: 72px; height: 72px; object-fit: cover; border: 3px solid var(--surface); border-radius: 14px; }

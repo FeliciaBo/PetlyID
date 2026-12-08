@@ -195,15 +195,19 @@ class AdminResetPasswordTest {
         mvc.perform(formLogin("/login").user("anna@test.se").password(OLD)).andExpect(unauthenticated());
         mvc.perform(formLogin("/login").user("anna@test.se").password(temporary)).andExpect(authenticated());
 
-        // Every logged-in page sends her to Profile until she has chosen a new password
+        // Every logged-in page sends her to Change password until she has chosen a new password
         for (String page : new String[] {"/my/pets", "/my/pets/add", "/pets/BELLA234/edit"}) {
             mvc.perform(get(page).with(user("anna@test.se").roles("OWNER")))
-                    .andExpect(redirectedUrl("/my/profile"));
+                    .andExpect(redirectedUrl("/my/password"));
         }
+        // Profile still opens, so she can log out
+        mvc.perform(get("/my/profile").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("action=\"/logout\"")));
         // Public pages (like a scanned tag) still work
         mvc.perform(get("/t/NOSUCH23").with(user("anna@test.se").roles("OWNER"))).andExpect(status().isNotFound());
 
-        mvc.perform(get("/my/profile").with(user("anna@test.se").roles("OWNER")))
+        mvc.perform(get("/my/password").with(user("anna@test.se").roles("OWNER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
                         containsString("An admin has reset your password"),
