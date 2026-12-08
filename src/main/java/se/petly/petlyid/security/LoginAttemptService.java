@@ -47,6 +47,11 @@ public class LoginAttemptService {
         return attempts.countByEmailAndAttemptedAtAfter(key, windowStart) <= MAX_ATTEMPTS;
     }
 
+    /** Clears the count for this email, e.g. when an admin has reset the password. */
+    public void clear(String email) {
+        attempts.deleteByEmail(normalize(email));
+    }
+
     /** A successful login clears the count for that email. */
     @EventListener
     public void onSuccess(AuthenticationSuccessEvent event) {

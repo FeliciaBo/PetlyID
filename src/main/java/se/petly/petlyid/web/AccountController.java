@@ -81,7 +81,8 @@ public class AccountController {
         AppUser me = currentUser.require(principal);
         if (form.getCurrentPassword() != null && !form.getCurrentPassword().isEmpty()
                 && !encoder.matches(form.getCurrentPassword(), me.getPasswordHash())) {
-            result.rejectValue("currentPassword", "wrong", "That's not your current password");
+            result.rejectValue("currentPassword", "wrong", me.isMustChangePassword()
+                    ? "That's not the temporary password" : "That's not your current password");
         }
         if (!Objects.equals(form.getNewPassword(), form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "mismatch", "The passwords don't match");
