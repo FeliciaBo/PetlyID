@@ -35,7 +35,7 @@
 
     <form id="add-pet-form" th:action="@{/my/pets/add}" method="get">
         <label><th:block th:text="#{addPet.code}">Brickans kod</th:block> <span class="hint" th:text="#{addPet.codeHint}">8 bokstäver och siffror</span>
-            <input name="code" th:value="${code}" required autocomplete="off" autocapitalize="characters"
+            <input name="code" th:value="${code}" required maxlength="32" autocomplete="off" autocapitalize="characters"
                    spellcheck="false" th:attr="aria-invalid=${codeError != null} ? 'true' : null,aria-describedby=${codeError != null} ? 'code-error' : null">
             <span class="field-error" id="code-error" th:if="${codeError}" th:text="${codeError}"></span>
         </label>

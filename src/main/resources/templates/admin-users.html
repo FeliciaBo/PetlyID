@@ -14,7 +14,7 @@
     <form th:action="@{/admin/users}" method="get" class="user-search" role="search">
         <label class="user-search-q">
             <span class="visually-hidden" th:text="#{adminUsers.searchLabel}">Sök på e-post</span>
-            <input type="search" name="q" th:value="${q}" th:placeholder="#{adminUsers.searchPlaceholder}"
+            <input type="search" name="q" th:value="${q}" maxlength="255" th:placeholder="#{adminUsers.searchPlaceholder}"
                    placeholder="Sök på e-post" autocomplete="off">
         </label>
         <label class="user-search-role">

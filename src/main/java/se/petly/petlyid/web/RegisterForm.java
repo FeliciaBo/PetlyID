@@ -8,13 +8,14 @@ public class RegisterForm {
 
     @NotBlank(message = "{error.email.required}")
     @Email(message = "{error.email.invalid}")
-    @Size(max = 255)
+    @Size(max = InputLimits.EMAIL, message = "{error.tooLong}")
     private String email;
 
     @NotBlank(message = "{error.password.required}")
-    @Size(min = 10, max = 100, message = "{error.password.length}")
+    @Size(min = InputLimits.PASSWORD_MIN, max = InputLimits.PASSWORD_MAX, message = "{error.password.length}")
     private String password;
 
+    @Size(max = InputLimits.PASSWORD_MAX, message = "{error.password.mismatch}")
     private String confirmPassword;
 
     public String getEmail() { return email; }

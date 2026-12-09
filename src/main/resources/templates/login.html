@@ -11,13 +11,14 @@
         <p class="lead" th:text="#{login.lead}">Hantera dina djur och deras brickor.</p>
     </div>
     <p class="notice" th:if="${param.registered}" th:text="#{login.registered}">Kontot är skapat.</p>
+    <p class="notice" th:if="${param.signedOut}" th:text="#{login.signedOut}">Du har loggats ut.</p>
     <p class="notice error" th:if="${param.error}" th:text="#{login.error}">Fel e-post eller lösenord.</p>
 
-    <label><th:block th:text="#{login.email}">E-post</th:block> <input name="username" type="text" required autocomplete="username" autofocus></label>
+    <label><th:block th:text="#{login.email}">E-post</th:block> <input name="username" type="text" required maxlength="255" autocomplete="username" autofocus></label>
     <div class="field">
         <label for="password" th:text="#{login.password}">Lösenord</label>
         <div class="password-field">
-            <input id="password" name="password" type="password" required autocomplete="current-password">
+            <input id="password" name="password" type="password" required maxlength="100" autocomplete="current-password">
             <button th:replace="~{fragments :: passwordToggle('password')}"></button>
         </div>
     </div>
