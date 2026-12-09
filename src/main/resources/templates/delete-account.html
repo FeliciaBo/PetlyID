@@ -37,7 +37,7 @@
         <div class="field">
             <label for="password" th:text="#{deleteAccount.password}">Ditt lösenord</label>
             <div class="password-field">
-                <input id="password" name="password" type="password" required autocomplete="current-password">
+                <input id="password" name="password" type="password" required maxlength="100" autocomplete="current-password">
                 <button th:replace="~{fragments :: passwordToggle('password')}"></button>
             </div>
             <span class="field-error" th:if="${passwordError}" th:text="${passwordError}"></span>

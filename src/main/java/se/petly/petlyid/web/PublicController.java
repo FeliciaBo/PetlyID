@@ -122,7 +122,10 @@ public class PublicController {
         if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "error.password.mismatch");
         }
-        if (form.getEmail() != null && users.existsByEmailIgnoreCase(form.getEmail().trim())) {
+        if (!result.hasFieldErrors("password") && InputLimits.passwordTooLong(form.getPassword())) {
+            result.rejectValue("password", "error.password.tooLong");
+        }
+        if (!result.hasFieldErrors("email") && form.getEmail() != null && users.existsByEmailIgnoreCase(form.getEmail().trim())) {
             result.rejectValue("email", EMAIL_TAKEN);
         }
         if (result.hasErrors()) {

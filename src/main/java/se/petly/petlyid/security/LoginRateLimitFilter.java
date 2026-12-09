@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import se.petly.petlyid.web.InputLimits;
+
 import java.io.IOException;
 
 /**
@@ -31,7 +33,13 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        if (!loginAttempts.tryAttempt(request.getParameter("username"))) {
+        String username = request.getParameter("username");
+        String password = request.getParameter("password");
+        // Too long to be a real account: refuse without touching the database
+        // (login_attempt.email is varchar(255), so saving it would fail with an error page).
+        boolean tooLong = (username != null && username.length() > InputLimits.EMAIL)
+                || (password != null && password.length() > InputLimits.CURRENT_PASSWORD_MAX);
+        if (tooLong || !loginAttempts.tryAttempt(username)) {
             response.sendRedirect(request.getContextPath() + "/login?error");
             return;
         }

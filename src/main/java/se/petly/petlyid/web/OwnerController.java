@@ -79,8 +79,8 @@ public class OwnerController {
         if (normalized.isEmpty()) {
             return "add-pet";
         }
-        if (!pets.existsById(normalized)) {
-            model.addAttribute("code", code.trim());
+        if (normalized.length() > InputLimits.TAG_CODE || !pets.existsById(normalized)) {
+            model.addAttribute("code", InputLimits.cut(code.trim(), InputLimits.TAG_CODE));
             model.addAttribute("codeError", messages.get("addPet.notFound"));
             return "add-pet";
         }

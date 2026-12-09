@@ -10,6 +10,7 @@ import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhotoRepository;
 import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.security.LoginAttemptService;
+import se.petly.petlyid.security.UserSessions;
 
 import java.util.Objects;
 
@@ -26,14 +27,17 @@ public class UserAdminService {
     private final PetPhotoRepository photos;
     private final PasswordEncoder encoder;
     private final LoginAttemptService loginAttempts;
+    private final UserSessions sessions;
 
     public UserAdminService(AppUserRepository users, PetRepository pets, PetPhotoRepository photos,
-                            PasswordEncoder encoder, LoginAttemptService loginAttempts) {
+                            PasswordEncoder encoder, LoginAttemptService loginAttempts,
+                            UserSessions sessions) {
         this.users = users;
         this.pets = pets;
         this.photos = photos;
         this.encoder = encoder;
         this.loginAttempts = loginAttempts;
+        this.sessions = sessions;
     }
 
     /** Throws OptimisticLockingFailureException if the user changed since the admin page was shown. */
@@ -44,6 +48,8 @@ public class UserAdminService {
         }
         checkVersion(version, user.getVersion());
         user.setRole(role);
+        // The old role is saved in their login session: sign them out so the new one applies now
+        sessions.signOutEverywhere(user.getEmail());
     }
 
     /**
@@ -62,6 +68,7 @@ public class UserAdminService {
             pet.eraseOwnerData();
         }
         user.disable();
+        sessions.signOutEverywhere(user.getEmail());
     }
 
     /**
@@ -83,6 +90,8 @@ public class UserAdminService {
         user.resetToTemporaryPassword(encoder.encode(temporary));
         // A locked-out owner (too many wrong attempts) can log in with it straight away
         loginAttempts.clear(user.getEmail());
+        // Whoever is logged in as them now (maybe the reason for the reset) is signed out
+        sessions.signOutEverywhere(user.getEmail());
         return temporary;
     }
 

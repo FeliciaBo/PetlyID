@@ -7,12 +7,14 @@ import jakarta.validation.constraints.Size;
 public class ChangePasswordForm {
 
     @NotBlank(message = "{error.currentPassword.required}")
+    @Size(max = InputLimits.CURRENT_PASSWORD_MAX, message = "{error.password.wrong}")
     private String currentPassword;
 
     @NotBlank(message = "{error.newPassword.required}")
-    @Size(min = 10, max = 100, message = "{error.password.length}")
+    @Size(min = InputLimits.PASSWORD_MIN, max = InputLimits.PASSWORD_MAX, message = "{error.password.length}")
     private String newPassword;
 
+    @Size(max = InputLimits.PASSWORD_MAX, message = "{error.password.mismatch}")
     private String confirmPassword;
 
     public String getCurrentPassword() { return currentPassword; }

@@ -125,7 +125,7 @@ class ChangePasswordTest {
     void tooShortNewPasswordIsRefused() throws Exception {
         mvc.perform(change(OLD, "short", "short"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("minst 10 tecken")));
+                .andExpect(content().string(containsString("10–64 tecken")));
 
         assertThat(encoder.matches(OLD, storedHash())).isTrue();
     }

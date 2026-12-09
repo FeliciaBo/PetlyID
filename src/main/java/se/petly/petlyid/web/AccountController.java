@@ -89,12 +89,16 @@ public class AccountController {
                          @AuthenticationPrincipal UserDetails principal, Model model, RedirectAttributes redirect) {
         AppUser me = currentUser.require(principal);
         if (form.getCurrentPassword() != null && !form.getCurrentPassword().isEmpty()
+                && !result.hasFieldErrors("currentPassword")
                 && !encoder.matches(form.getCurrentPassword(), me.getPasswordHash())) {
             result.rejectValue("currentPassword", me.isMustChangePassword()
                     ? "error.password.wrongTemporary" : "error.password.wrong");
         }
         if (!Objects.equals(form.getNewPassword(), form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "error.password.mismatch");
+        }
+        if (!result.hasFieldErrors("newPassword") && InputLimits.passwordTooLong(form.getNewPassword())) {
+            result.rejectValue("newPassword", "error.password.tooLong");
         }
         if (!result.hasFieldErrors("newPassword") && Objects.equals(form.getNewPassword(), form.getCurrentPassword())) {
             result.rejectValue("newPassword", "error.password.same");
@@ -145,7 +149,7 @@ public class AccountController {
             redirect.addFlashAttribute("error", messages.get(ADMIN_CANT_DELETE));
             return "redirect:/my/profile";
         }
-        if (!encoder.matches(password, me.getPasswordHash())) {
+        if (password.length() > InputLimits.CURRENT_PASSWORD_MAX || !encoder.matches(password, me.getPasswordHash())) {
             model.addAttribute("passwordError", messages.get("deleteAccount.wrongPassword"));
             return deletePage(me, model);
         }

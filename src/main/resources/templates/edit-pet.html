@@ -17,7 +17,7 @@
     <div class="panel">
         <h2 th:text="#{editPet.about}">Om djuret</h2>
         <label><th:block th:text="#{editPet.name}">Namn</th:block>
-            <input th:field="*{petName}" required>
+            <input th:field="*{petName}" required maxlength="100">
             <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
         </label>
         <label><th:block th:text="#{editPet.species}">Djurslag</th:block>
@@ -28,11 +28,13 @@
             <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
         </label>
         <label><th:block th:text="#{editPet.breed}">Ras eller typ</th:block> <span class="hint" th:text="#{editPet.breedHint}">Till exempel labrador</span>
-            <input th:field="*{breed}">
+            <input th:field="*{breed}" maxlength="100">
+            <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span>
         </label>
         <label><th:block th:text="#{editPet.description}">Beskrivning</th:block>
-            <textarea th:field="*{description}" rows="4"
+            <textarea th:field="*{description}" rows="4" maxlength="2000"
                       th:placeholder="#{editPet.descriptionPlaceholder}"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
         </label>
     </div>
 
@@ -56,12 +58,16 @@
     <div class="panel">
         <h2 th:text="#{editPet.contact}">Kontakt</h2>
         <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
-        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}"></label>
+        <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100">
+            <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
+        </label>
         <label class="check"><input type="checkbox" th:field="*{showContactName}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
-        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel"></label>
+        <label><th:block th:text="#{editPet.phone}">Telefon</th:block> <input th:field="*{contactPhone}" type="tel" maxlength="50">
+            <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}"></span>
+        </label>
         <label class="check"><input type="checkbox" th:field="*{showContactPhone}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <label><th:block th:text="#{editPet.email}">E-post</th:block>
-            <input th:field="*{contactEmail}" type="email">
+            <input th:field="*{contactEmail}" type="email" maxlength="255">
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>

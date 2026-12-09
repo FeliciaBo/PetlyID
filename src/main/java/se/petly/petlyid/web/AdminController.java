@@ -229,7 +229,7 @@ public class AdminController {
     public String usersPage(@RequestParam(required = false) String q,
                             @RequestParam(required = false) Role role,
                             @AuthenticationPrincipal UserDetails principal, Model model) {
-        String search = q == null ? "" : q.strip();
+        String search = q == null ? "" : InputLimits.cut(q.strip(), InputLimits.EMAIL);
         String needle = search.toLowerCase(Locale.ROOT);
         List<AppUser> all = users.findByEnabledTrueOrderByEmailAsc();
         List<AppUser> shown = all.stream()

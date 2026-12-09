@@ -3,13 +3,14 @@ package se.petly.petlyid.pet;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import se.petly.petlyid.web.InputLimits;
 
 /** What an owner (or admin) can change on a pet. Add a field here, in Pet, in the
  *  database (new Flyway file) and in the templates to show/edit it. */
 public class PetForm {
 
     @NotBlank(message = "{error.petName.required}")
-    @Size(max = 100)
+    @Size(max = InputLimits.PET_NAME, message = "{error.tooLong}")
     private String petName;
 
     /** Null means "not chosen". An unknown value fails binding and shows a form error. */
@@ -18,20 +19,20 @@ public class PetForm {
     /** One of the set backgrounds. Null keeps the default; an unknown value fails binding. */
     private PictureBackground background;
 
-    @Size(max = 100)
+    @Size(max = InputLimits.BREED, message = "{error.tooLong}")
     private String breed;
 
-    @Size(max = 2000)
+    @Size(max = InputLimits.DESCRIPTION, message = "{error.tooLong}")
     private String description;
 
-    @Size(max = 100)
+    @Size(max = InputLimits.CONTACT_NAME, message = "{error.tooLong}")
     private String contactName;
 
-    @Size(max = 50)
+    @Size(max = InputLimits.PHONE, message = "{error.tooLong}")
     private String contactPhone;
 
     @Email(message = "{error.email.invalid}")
-    @Size(max = 255)
+    @Size(max = InputLimits.EMAIL, message = "{error.tooLong}")
     private String contactEmail;
 
     /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
@@ -90,7 +91,11 @@ public class PetForm {
     public String getBreed() { return breed; }
     public void setBreed(String breed) { this.breed = breed; }
     public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    /** Browsers send a line break as two characters (\r\n) but count it as one for maxlength,
+     *  so text that fit in the box could fail the length check. Store plain \n instead. */
+    public void setDescription(String description) {
+        this.description = description == null ? null : description.replace("\r\n", "\n");
+    }
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }
     public String getContactPhone() { return contactPhone; }
