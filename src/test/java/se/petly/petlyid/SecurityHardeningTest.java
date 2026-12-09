@@ -160,7 +160,7 @@ class SecurityHardeningTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void aHugeTagCodeIsJustNotFound() throws Exception {
-        mvc.perform(get("/my/pets/add").param("code", "X".repeat(5000)))
+        mvc.perform(get("/my/pets/add").param("code", "X".repeat(5000)).param("scanned", "1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("value=\"" + "X".repeat(32) + "\"")));
     }

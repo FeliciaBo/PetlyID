@@ -2,6 +2,7 @@ package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.pet.InvalidPhotoException;
 import se.petly.petlyid.pet.Pet;
@@ -70,14 +72,24 @@ public class OwnerController {
     /**
      * "Add a pet" (the + on My pets): explains that each pet needs a tag, and takes the code
      * printed on it. A known code goes on to the normal activate step.
+     *
+     * Only admins get the field for typing a code. Owners scan the tag with the camera, and the
+     * scanner sends {@code scanned=1} along with the code it read; a code sent without it is
+     * refused for owners. (This keeps owners to the scanner on this page. It is not a hard lock:
+     * the QR code itself is just the link /t/CODE, which leads to the same activate step.)
      */
     @GetMapping("/my/pets/add")
     public String addPet(@RequestParam(required = false) String code,
+                         @RequestParam(required = false) String scanned,
                          @AuthenticationPrincipal UserDetails principal, Model model) {
-        currentUser.require(principal);
+        AppUser me = currentUser.require(principal);
+        model.addAttribute("canTypeCode", me.isAdmin());
         String normalized = PetService.normalize(code);
         if (normalized.isEmpty()) {
             return "add-pet";
+        }
+        if (!me.isAdmin() && !"1".equals(scanned)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can type a tag code");
         }
         if (normalized.length() > InputLimits.TAG_CODE || !pets.existsById(normalized)) {
             model.addAttribute("code", InputLimits.cut(code.trim(), InputLimits.TAG_CODE));

@@ -68,14 +68,14 @@ class OwnerFlowTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void knownCodeGoesToActivate() throws Exception {
-        mvc.perform(get("/my/pets/add").param("code", " free2345 "))
+        mvc.perform(get("/my/pets/add").param("code", " free2345 ").param("scanned", "1"))
                 .andExpect(redirectedUrl("/my/claim/FREE2345"));
     }
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void unknownCodeShowsAMessage() throws Exception {
-        mvc.perform(get("/my/pets/add").param("code", "NOPE9999"))
+        mvc.perform(get("/my/pets/add").param("code", "NOPE9999").param("scanned", "1"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Vi hittade ingen bricka med den koden")));
     }

@@ -8,14 +8,18 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import se.petly.petlyid.pet.Pet;
+import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -31,6 +35,7 @@ class ScanTagTest {
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
+    @Autowired PetRepository pets;
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
@@ -47,6 +52,61 @@ class ScanTagTest {
                         containsString("name=\"code\""))));
         mvc.perform(get("/my/pets/add").param("lang", "en"))
                 .andExpect(content().string(containsString("Scan the tag")));
+    }
+
+    // ---------- typing the code is for admins only ----------
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void ownersOnlyGetTheScannerNotTheCodeField() throws Exception {
+        users.save(new AppUser("owner@test.se", "{noop}secret-password", Role.OWNER));
+        mvc.perform(get("/my/pets/add"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("id=\"scan-open\""),
+                        containsString("<input type=\"hidden\" name=\"code\""),
+                        containsString("id=\"scan-unavailable\""),
+                        containsString("Skanna QR-koden på brickan med mobilens kamera."),
+                        not(containsString("Brickans kod")),
+                        not(containsString("eller skriv in koden")),
+                        not(containsString("id=\"add-pet-continue\"")))));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void anOwnerCantSendATypedCode() throws Exception {
+        users.save(new AppUser("owner@test.se", "{noop}secret-password", Role.OWNER));
+        pets.save(new Pet("FREE2345"));
+        mvc.perform(get("/my/pets/add").param("code", "FREE2345"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/my/pets/add").param("code", "FREE2345").param("scanned", ""))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void anOwnerCanStillActivateAScannedTag() throws Exception {
+        users.save(new AppUser("owner@test.se", "{noop}secret-password", Role.OWNER));
+        pets.save(new Pet("FREE2345"));
+        mvc.perform(get("/my/pets/add").param("code", "FREE2345").param("scanned", "1"))
+                .andExpect(redirectedUrl("/my/claim/FREE2345"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void adminsGetTheCodeFieldAndCanTypeACode() throws Exception {
+        users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
+        pets.save(new Pet("FREE2345"));
+        mvc.perform(get("/my/pets/add"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(allOf(
+                        containsString("id=\"scan-open\""),
+                        containsString("Brickans kod"),
+                        containsString("eller skriv in koden"),
+                        containsString("id=\"add-pet-continue\""),
+                        not(containsString("id=\"scan-unavailable\"")))));
+        mvc.perform(get("/my/pets/add").param("code", "free2345"))
+                .andExpect(redirectedUrl("/my/claim/FREE2345"));
     }
 
     @Test
