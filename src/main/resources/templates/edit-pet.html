@@ -80,30 +80,42 @@
 
 <!-- The photo has its own forms: a file upload can't share the form above.
      The CSRF token is also in the URL, so a too-big upload still gets a friendly message
-     (the server may refuse to read the body, and with it the hidden token field). -->
-<div class="card photo-card">
+     (the server may refuse to read the body, and with it the hidden token field).
+     With JavaScript the photo is sent as soon as it is chosen (the script at the bottom);
+     without it the owner chooses a file and presses the upload button. -->
+<div class="card photo-card" id="photo">
 <section class="section">
     <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
+    <p class="notice error" th:if="${param.photoExpired != null}" th:text="#{editPet.photoExpired}">
+        Sidan hade varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
+    <p class="notice" th:if="${photoMessage}" th:text="${photoMessage}"></p>
+    <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
     <div class="photo-row">
         <div class="pet-picture" th:classappend="${pet.background.cssClass}">
             <img th:if="${photoVersion != null}" class="pet-photo" th:alt="#{editPet.photoAlt(${pet.petName} ?: #{editPet.yourPet})}"
                  th:src="@{/t/{c}/photo.jpg(c=${pet.code},v=${photoVersion})}">
             <img th:unless="${photoVersion != null}" class="character" alt=""
                  th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+            <span class="photo-spinner" aria-hidden="true"></span>
         </div>
-        <p class="muted small" th:text="${photoVersion != null} ? #{editPet.photoShown} : #{editPet.noPhoto}">
-            Inget foto än.</p>
+        <p class="muted small photo-status" role="status"
+           th:text="${photoVersion != null} ? #{editPet.photoShown} : #{editPet.noPhoto}">Inget foto än.</p>
     </div>
     <form th:action="@{/pets/{c}/photo(c=${pet.code},_csrf=${_csrf.token})}" method="post"
-          enctype="multipart/form-data" class="photo-upload">
-        <label class="file-box"><th:block th:text="#{editPet.choosePhoto}">Välj ett foto</th:block> <span class="hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF</span>
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required
-                   th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
-            <span class="field-error photo-too-big" hidden
-                  th:text="#{photo.tooBig(${maxUploadMb})}"></span>
-        </label>
+          enctype="multipart/form-data" class="photo-upload"
+          th:attr="data-uploading=#{editPet.photoUploading}">
+        <p class="hint">
+            <th:block th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 10 MB.</th:block>
+            <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
+        </p>
+        <span class="field-error photo-too-big" hidden th:text="#{photo.tooBig(${maxUploadMb})}"></span>
         <div class="photo-buttons">
-            <button type="submit" th:text="${photoVersion != null} ? #{editPet.replacePhoto} : #{editPet.uploadPhoto}">Ladda upp foto</button>
+            <label class="button file-button">
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required class="visually-hidden"
+                       th:attr="data-max-bytes=${maxUploadMb * 1024 * 1024}">
+                <span th:text="${photoVersion != null} ? #{editPet.replacePhoto} : #{editPet.choosePhoto}">Välj foto</span>
+            </label>
+            <button type="submit" class="secondary photo-send" th:text="#{editPet.uploadPhoto}">Ladda upp foto</button>
             <button th:if="${photoVersion != null}" type="submit" class="secondary" form="remove-photo" th:text="#{editPet.removePhoto}">Ta bort foto</button>
         </div>
     </form>
@@ -111,15 +123,43 @@
 </section>
 </div>
 <script>
-    // Say "too big" right away instead of uploading megabytes first. The server checks too.
-    document.querySelectorAll('.photo-upload input[type=file]').forEach(function (input) {
-        var message = input.parentElement.querySelector('.photo-too-big');
+    // Send the photo as soon as it is chosen: show it right away, say it is being saved and
+    // block a second upload while the first is on its way (a big photo on a phone can take a
+    // while). Too-big files are refused here instead of uploading megabytes first; the server
+    // checks too. Without JavaScript the upload button below the file field does the job.
+    document.querySelectorAll('.photo-upload').forEach(function (form) {
+        var input = form.querySelector('input[type=file]');
+        var tooBigMessage = form.querySelector('.photo-too-big');
+        var card = form.closest('.photo-card');
+        var picture = card.querySelector('.pet-picture');
+        var status = card.querySelector('.photo-status');
+        var sending = false;
+
+        form.classList.add('auto');
+        form.querySelector('.photo-send').hidden = true;
+        form.querySelector('.photo-auto-hint').hidden = false;
+
         input.addEventListener('change', function () {
             var file = input.files[0];
-            var tooBig = file && file.size > Number(input.dataset.maxBytes);
-            message.hidden = !tooBig;
-            if (tooBig) input.value = '';
+            if (!file || sending) return;
+            var tooBig = file.size > Number(input.dataset.maxBytes);
+            tooBigMessage.hidden = !tooBig;
+            if (tooBig) { input.value = ''; return; }
+
+            sending = true;
+            var preview = picture.querySelector('img');
+            preview.className = 'pet-photo';
+            preview.src = URL.createObjectURL(file);
+            picture.classList.add('uploading');
+            status.textContent = form.dataset.uploading;
+            form.querySelectorAll('button, .file-button').forEach(function (el) {
+                el.classList.add('busy');
+                if (el.tagName === 'BUTTON') el.disabled = true;
+            });
+            form.submit();
         });
+        // Back from the next page (bfcache): make the form usable again
+        window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
     });
 </script>
 </body>

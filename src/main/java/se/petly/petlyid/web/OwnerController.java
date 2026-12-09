@@ -1,6 +1,7 @@
 package se.petly.petlyid.web;
 
 import jakarta.validation.Valid;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -172,13 +173,22 @@ public class OwnerController {
                               @AuthenticationPrincipal UserDetails principal,
                               RedirectAttributes redirect) throws IOException {
         Pet pet = petService.getEditable(code, currentUser.require(principal)); // permission first
+        AppUser me = currentUser.require(principal);
+        byte[] upload = file.getBytes();
         try {
-            petService.setPhoto(pet.getCode(), currentUser.require(principal), file.getBytes());
-            redirect.addFlashAttribute("message", messages.get("flash.photoSaved"));
+            try {
+                petService.setPhoto(pet.getCode(), me, upload);
+            } catch (OptimisticLockingFailureException | DataIntegrityViolationException e) {
+                // Another upload for this pet finished at the same moment (e.g. the button was
+                // pressed twice while a big photo was on its way). Each call is its own
+                // transaction, so trying once more simply replaces that photo with this one.
+                petService.setPhoto(pet.getCode(), me, upload);
+            }
+            redirect.addFlashAttribute(PHOTO_MESSAGE, messages.get("flash.photoSaved"));
         } catch (InvalidPhotoException e) {
-            redirect.addFlashAttribute("error", messages.get(e.getMessageKey()));
+            redirect.addFlashAttribute(PHOTO_ERROR, messages.get(e.getMessageKey()));
         }
-        return "redirect:/pets/" + pet.getCode() + "/edit";
+        return photoSection(pet.getCode());
     }
 
     @PostMapping("/pets/{code}/photo/remove")
@@ -186,7 +196,18 @@ public class OwnerController {
                               RedirectAttributes redirect) {
         Pet pet = petService.getEditable(code, currentUser.require(principal));
         petService.removePhoto(pet.getCode(), currentUser.require(principal));
-        redirect.addFlashAttribute("message", messages.get("flash.photoRemoved"));
-        return "redirect:/pets/" + pet.getCode() + "/edit";
+        redirect.addFlashAttribute(PHOTO_MESSAGE, messages.get("flash.photoRemoved"));
+        return photoSection(pet.getCode());
+    }
+
+    /**
+     * Photo messages are shown in the photo card, not at the top of the page, and the page
+     * opens scrolled to that card: on a phone the top of the page is far away.
+     */
+    static final String PHOTO_MESSAGE = "photoMessage";
+    static final String PHOTO_ERROR = "photoError";
+
+    static String photoSection(String code) {
+        return "redirect:/pets/" + code + "/edit#photo";
     }
 }

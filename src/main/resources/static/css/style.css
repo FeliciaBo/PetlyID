@@ -349,8 +349,6 @@ th, td { padding: .6rem .5rem; border-bottom: 1px solid var(--line); vertical-al
 .photo-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
 .photo-row p { flex: 1; margin: 0; }
 .photo-row .pet-picture { width: 112px; flex: none; border-radius: var(--radius-sm); }
-.file-box { margin-bottom: 1.25rem; padding: 1rem; background: var(--surface); border-radius: var(--radius-sm); }
-.file-box .hint { margin-bottom: .6rem; }
 .photo-buttons { display: flex; gap: .5rem; }
 .photo-buttons button { flex: 1; margin: 0; }
 
@@ -444,6 +442,26 @@ legend h2 { margin: 0; }
   table.users td.actions { text-align: left; }
   table.users td.actions.none { display: none; }
 }
+
+/* ---------- choosing the pet's photo: a real button that opens the phone's picker ---------- */
+.photo-card .notice { margin-bottom: 1rem; }
+.photo-upload .hint { margin: 0 0 1rem; }
+.photo-buttons { flex-wrap: wrap; }
+.photo-buttons > * { flex: 1; }
+.file-button { margin: 0; font-size: 1rem; }
+.file-button:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+.photo-buttons .busy { opacity: .55; pointer-events: none; }
+/* While the chosen photo is being saved: it is shown faded with a spinner on top */
+.photo-row .pet-picture { position: relative; }
+.photo-spinner { display: none; }
+.pet-picture.uploading .pet-photo { opacity: .55; }
+.pet-picture.uploading .photo-spinner {
+  display: block; position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+  border: 3px solid rgba(255, 255, 255, .7); border-top-color: var(--ink); border-radius: 50%;
+  animation: photo-spin .8s linear infinite;
+}
+@keyframes photo-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pet-picture.uploading .photo-spinner { animation-duration: 2.4s; } }
 
 /* ---------- Add a pet: scan the tag with the camera (js/scan-tag.js) ---------- */
 .scan-icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

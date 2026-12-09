@@ -41,6 +41,8 @@ public class SecurityConfig {
                 // (e.g. "activate this tag"), else My pets
                 .successHandler(languageLoginHandler)
                 .permitAll())
+            // An upload from an edit page whose login or token ran out goes back to that page
+            .exceptionHandling(ex -> ex.accessDeniedHandler(new ExpiredPageHandler()))
             .logout(logout -> logout
                 .logoutSuccessUrl("/?logout")
                 .permitAll());
