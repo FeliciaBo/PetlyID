@@ -111,7 +111,7 @@ public class ArchiveService {
         return templates.process(template, context);
     }
 
-    /** Copies everything under src/main/resources/static (css, and later images and fonts). */
+    /** Copies everything under src/main/resources/static (css, images, fonts), except js/. */
     private void addStaticFiles(ZipOutputStream zip) throws IOException {
         PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
         String base = resolver.getResource("classpath:static/").getURL().toString();
@@ -121,6 +121,9 @@ public class ArchiveService {
                 continue; // a directory
             }
             String path = url.substring(base.length()); // e.g. css/style.css
+            if (path.startsWith("js/")) {
+                continue; // scripts (the tag scanner) are for the live app; the archive has none
+            }
             zip.putNextEntry(new ZipEntry(path));
             try (InputStream in = file.getInputStream()) {
                 in.transferTo(zip);

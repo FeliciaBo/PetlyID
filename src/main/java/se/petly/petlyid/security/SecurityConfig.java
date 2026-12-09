@@ -30,7 +30,7 @@ public class SecurityConfig {
             .addFilterBefore(new LoginRateLimitFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/t/**", "/login", "/register", "/privacy",
-                                 "/css/**", "/images/**", "/error").permitAll()
+                                 "/css/**", "/images/**", "/js/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove").hasAnyRole("OWNER", "ADMIN")
                 // Anything not listed above is blocked, so a new URL is closed until it gets a rule
