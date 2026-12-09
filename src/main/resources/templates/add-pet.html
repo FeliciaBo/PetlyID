@@ -13,15 +13,37 @@
     <p class="tip"><strong th:text="#{addPet.tipStrong}">Varje djur behöver en Petly ID-bricka.</strong>
         <th:block th:text="#{addPet.tip}">Skanna brickan med mobilens kamera.</th:block></p>
 
-    <form th:action="@{/my/pets/add}" method="get">
+    <!--/* Scan with the camera (js/scan-tag.js). Hidden until the script sees that the browser
+         can use the camera, so without it the page is just the code field below. */-->
+    <button type="button" id="scan-open" class="block big" hidden>
+        <svg class="scan-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>
+        <th:block th:text="#{addPet.scan}">Skanna brickan</th:block>
+    </button>
+    <div id="scan-panel" class="scan-panel" hidden>
+        <div class="scan-view">
+            <video playsinline muted></video>
+            <span class="scan-frame" aria-hidden="true"></span>
+        </div>
+        <p id="scan-status" class="scan-status" role="status" aria-live="polite"
+           th:data-starting="#{addPet.scanStarting}" th:data-aim="#{addPet.scanAim}"
+           th:data-not-petly="#{addPet.scanNotPetly}" th:data-found="#{addPet.scanFound}"
+           th:data-denied="#{addPet.scanDenied}" th:data-failed="#{addPet.scanFailed}"></p>
+        <button type="button" id="scan-close" class="secondary block" th:text="#{addPet.scanStop}">Stäng kameran</button>
+    </div>
+    <p id="scan-error" class="field-error scan-error" role="alert" hidden></p>
+    <p id="scan-or" class="or-line" hidden th:text="#{addPet.orType}">eller skriv in koden</p>
+
+    <form id="add-pet-form" th:action="@{/my/pets/add}" method="get">
         <label><th:block th:text="#{addPet.code}">Brickans kod</th:block> <span class="hint" th:text="#{addPet.codeHint}">8 bokstäver och siffror</span>
             <input name="code" th:value="${code}" required autocomplete="off" autocapitalize="characters"
                    spellcheck="false" th:attr="aria-invalid=${codeError != null} ? 'true' : null,aria-describedby=${codeError != null} ? 'code-error' : null">
             <span class="field-error" id="code-error" th:if="${codeError}" th:text="${codeError}"></span>
         </label>
-        <button type="submit" class="block big" th:text="#{addPet.continue}">Fortsätt</button>
+        <button type="submit" id="add-pet-continue" class="block big" th:text="#{addPet.continue}">Fortsätt</button>
     </form>
     <a class="button secondary block" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
 </main>
+<script th:src="@{/js/jsQR.js}" defer></script>
+<script th:src="@{/js/scan-tag.js}" defer></script>
 </body>
 </html>

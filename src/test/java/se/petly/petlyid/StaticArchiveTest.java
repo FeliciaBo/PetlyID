@@ -110,6 +110,8 @@ class StaticArchiveTest {
                 "t/BELLA234/index.html", "t/FREE2345/index.html", "t/OLD23456/index.html",
                 "index.html", "404.html", ".nojekyll", "css/style.css");
         assertThat(zip.get("css/style.css")).contains(".card");
+        // the archive has no scripts: the tag scanner (js/) stays in the live app
+        assertThat(zip.keySet()).noneMatch(path -> path.startsWith("js/"));
         // the design's font and pictures travel with it, so archive pages look the same
         assertThat(zip).containsKeys("css/fonts/poppins-400.woff2", "images/pets/dog.svg",
                 "images/pets/mascot.svg", "images/favicon.svg");
