@@ -11,10 +11,11 @@
     </div>
 
     <p class="tip"><strong th:text="#{addPet.tipStrong}">Varje djur behöver en Petly ID-bricka.</strong>
-        <th:block th:text="#{addPet.tip}">Skanna brickan med mobilens kamera.</th:block></p>
+        <th:block th:text="${canTypeCode} ? #{addPet.tip} : #{addPet.tipScanOnly}">Skanna QR-koden på brickan med mobilens kamera.</th:block></p>
 
     <!--/* Scan with the camera (js/scan-tag.js). Hidden until the script sees that the browser
-         can use the camera, so without it the page is just the code field below. */-->
+         can use the camera. Admins also get the code field below as a fallback; owners only
+         scan, so without a camera they are told to use the phone's camera app instead. */-->
     <button type="button" id="scan-open" class="block big" hidden>
         <svg class="scan-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>
         <th:block th:text="#{addPet.scan}">Skanna brickan</th:block>
@@ -27,19 +28,27 @@
         <p id="scan-status" class="scan-status" role="status" aria-live="polite"
            th:data-starting="#{addPet.scanStarting}" th:data-aim="#{addPet.scanAim}"
            th:data-not-petly="#{addPet.scanNotPetly}" th:data-found="#{addPet.scanFound}"
-           th:data-denied="#{addPet.scanDenied}" th:data-failed="#{addPet.scanFailed}"></p>
+           th:data-denied="${canTypeCode} ? #{addPet.scanDenied} : #{addPet.scanDeniedScanOnly}"
+           th:data-failed="${canTypeCode} ? #{addPet.scanFailed} : #{addPet.scanFailedScanOnly}"></p>
         <button type="button" id="scan-close" class="secondary block" th:text="#{addPet.scanStop}">Stäng kameran</button>
     </div>
     <p id="scan-error" class="field-error scan-error" role="alert" hidden></p>
-    <p id="scan-or" class="or-line" hidden th:text="#{addPet.orType}">eller skriv in koden</p>
+    <p id="scan-unavailable" class="field-error scan-error" th:unless="${canTypeCode}"
+       th:text="#{addPet.noCamera}">Den här webbläsaren kan inte använda kameran.</p>
+    <p id="scan-or" class="or-line" hidden th:if="${canTypeCode}" th:text="#{addPet.orType}">eller skriv in koden</p>
 
     <form id="add-pet-form" th:action="@{/my/pets/add}" method="get">
-        <label><th:block th:text="#{addPet.code}">Brickans kod</th:block> <span class="hint" th:text="#{addPet.codeHint}">8 bokstäver och siffror</span>
+        <!--/* Set to 1 by the scanner, so the server knows the code was read from a tag. */-->
+        <input type="hidden" name="scanned" value="">
+        <!--/* Owners: the scanner fills this in; there is nothing to type. */-->
+        <input type="hidden" name="code" th:unless="${canTypeCode}" th:value="${code}">
+        <p class="field-error scan-error" id="code-error" role="alert" th:if="${codeError != null and !canTypeCode}" th:text="${codeError}"></p>
+        <label th:if="${canTypeCode}"><th:block th:text="#{addPet.code}">Brickans kod</th:block> <span class="hint" th:text="#{addPet.codeHint}">8 bokstäver och siffror</span>
             <input name="code" th:value="${code}" required maxlength="32" autocomplete="off" autocapitalize="characters"
                    spellcheck="false" th:attr="aria-invalid=${codeError != null} ? 'true' : null,aria-describedby=${codeError != null} ? 'code-error' : null">
             <span class="field-error" id="code-error" th:if="${codeError}" th:text="${codeError}"></span>
         </label>
-        <button type="submit" id="add-pet-continue" class="block big" th:text="#{addPet.continue}">Fortsätt</button>
+        <button type="submit" id="add-pet-continue" class="block big" th:if="${canTypeCode}" th:text="#{addPet.continue}">Fortsätt</button>
     </form>
     <a class="button secondary block" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
 </main>

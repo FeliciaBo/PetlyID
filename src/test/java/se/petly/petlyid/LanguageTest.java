@@ -146,9 +146,9 @@ class LanguageTest {
 
     @Test
     void formErrorsFollowTheLanguage() throws Exception {
-        mvc.perform(get("/my/pets/add").with(anna()).param("code", "NOPE2345"))
+        mvc.perform(get("/my/pets/add").with(anna()).param("code", "NOPE2345").param("scanned", "1"))
                 .andExpect(content().string(containsString("Vi hittade ingen bricka med den koden")));
-        mvc.perform(get("/my/pets/add").with(anna()).param("code", "NOPE2345").cookie(new Cookie("lang", "en")))
+        mvc.perform(get("/my/pets/add").with(anna()).param("code", "NOPE2345").param("scanned", "1").cookie(new Cookie("lang", "en")))
                 .andExpect(content().string(containsString("find a tag with that code")));
     }
 

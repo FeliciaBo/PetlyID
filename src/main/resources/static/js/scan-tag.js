@@ -1,6 +1,7 @@
 // "Scan the tag" on the Add a pet page: opens the phone's back camera in the page, reads the QR
 // code on the tag and sends its code to the normal form, so the owner doesn't have to type it.
-// The typed-code field stays as the fallback (no camera, camera blocked, or a worn tag).
+// Admins also get a typed-code field as the fallback (no camera, camera blocked, or a worn tag).
+// Owners only scan: the page tells them to use the phone's camera app if this doesn't work.
 // Uses the browser's built-in BarcodeDetector where there is one (Chrome on Android),
 // otherwise jsQR (js/jsQR.js, served from our own server). Camera access needs HTTPS (or localhost).
 (function () {
@@ -14,6 +15,10 @@
     var closeButton = document.getElementById('scan-close');
     var form = document.getElementById('add-pet-form');
     var input = form.querySelector('input[name=code]');
+    var scannedField = form.querySelector('input[name=scanned]');
+    var orLine = document.getElementById('scan-or');
+    var continueButton = document.getElementById('add-pet-continue');
+    var unavailable = document.getElementById('scan-unavailable');
     var canvas = document.createElement('canvas');
     var context = canvas.getContext('2d', { willReadFrequently: true });
     var detector = null;
@@ -21,9 +26,10 @@
     var running = false;
 
     openButton.hidden = false;
-    document.getElementById('scan-or').hidden = false;
+    if (unavailable) unavailable.hidden = true;
+    if (orLine) orLine.hidden = false;
     // Pink is for the one main action: with the camera on offer, that is scanning.
-    document.getElementById('add-pet-continue').classList.add('secondary');
+    if (continueButton) continueButton.classList.add('secondary');
 
     // A Petly tag's QR holds https://petlyid.github.io/t/CODE (or the app's own /t/CODE).
     // Returns the code, or null for any other QR code.
@@ -44,14 +50,12 @@
         video.srcObject = null;
         panel.hidden = true;
         openButton.hidden = false;
-    document.getElementById('scan-or').hidden = false;
-    // Pink is for the one main action: with the camera on offer, that is scanning.
-    document.getElementById('add-pet-continue').classList.add('secondary');
     }
 
     function found(code) {
         stop();
         input.value = code;
+        scannedField.value = '1';
         say('found');
         form.submit(); // the server checks the code like a typed one
     }
@@ -118,7 +122,7 @@
             document.getElementById('scan-error').hidden = false;
             document.getElementById('scan-error').textContent =
                 (e && e.name === 'NotAllowedError') ? status.dataset.denied : status.dataset.failed;
-            input.focus();
+            if (input.type !== 'hidden') input.focus();
         });
     }
 
