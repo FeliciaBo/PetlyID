@@ -93,8 +93,8 @@ class PetPhotoTest {
                 .andExpect(content().string(not(containsString("photo.jpg"))));
 
         upload(landscapeJpegTurnedByExif(600, 400))
-                .andExpect(redirectedUrl("/pets/BELLA234/edit"))
-                .andExpect(flash().attribute("message", "Fotot är sparat ✓"));
+                .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"))
+                .andExpect(flash().attribute("photoMessage", "Fotot är sparat ✓"));
 
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("/t/BELLA234/photo.jpg?v=")))
@@ -128,7 +128,7 @@ class PetPhotoTest {
         ImageIO.write(png, "png", bytes);
 
         upload(bytes.toByteArray(), "bella.png", "image/png")
-                .andExpect(flash().attribute("message", "Fotot är sparat ✓"));
+                .andExpect(flash().attribute("photoMessage", "Fotot är sparat ✓"));
         assertThat(photos.existsById("BELLA234")).isTrue();
     }
 
@@ -136,8 +136,8 @@ class PetPhotoTest {
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void fileThatIsNotAPictureIsRefusedWithAMessage() throws Exception {
         upload("not a picture".getBytes(StandardCharsets.UTF_8), "notes.jpg", "image/jpeg")
-                .andExpect(redirectedUrl("/pets/BELLA234/edit"))
-                .andExpect(flash().attribute("error", containsString("ingen bild som vi kan läsa")));
+                .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"))
+                .andExpect(flash().attribute("photoError", containsString("ingen bild som vi kan läsa")));
         assertThat(photos.existsById("BELLA234")).isFalse();
     }
 
@@ -160,6 +160,35 @@ class PetPhotoTest {
                 .andExpect(content().string(not(containsString("Ta bort foto"))));
     }
 
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void editPageSaysThePhotoIsSavedAsSoonAsItIsChosen() throws Exception {
+        mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(containsString("id=\"photo\"")))
+                .andExpect(content().string(containsString("Välj foto")))
+                .andExpect(content().string(containsString("Fotot sparas direkt när du har valt det.")))
+                .andExpect(content().string(containsString("data-uploading=\"Sparar fotot …\"")));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void uploadWithoutCsrfTokenIsRefusedAndGoesBackToTheEditPageWithAMessage() throws Exception {
+        // no csrf(): like a page opened before the server restarted or the login ran out
+        mvc.perform(multipart("/pets/BELLA234/photo")
+                        .file(new MockMultipartFile("photo", "bella.jpg", "image/jpeg", landscapeJpegTurnedByExif(60, 40))))
+                .andExpect(redirectedUrl("/pets/BELLA234/edit?photoExpired#photo"));
+        assertThat(photos.existsById("BELLA234")).isFalse();
+
+        mvc.perform(get("/pets/BELLA234/edit").param("photoExpired", ""))
+                .andExpect(content().string(containsString("så fotot sparades inte. Välj det igen.")));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void otherFormsWithoutATokenAreStillRefused() throws Exception {
+        mvc.perform(post("/pets/BELLA234/photo/remove")).andExpect(status().isForbidden());
+    }
+
     // ---------- removing ----------
 
     @Test
@@ -170,7 +199,7 @@ class PetPhotoTest {
                 .andExpect(content().string(containsString("Ta bort foto")));
 
         mvc.perform(post("/pets/BELLA234/photo/remove").with(csrf()))
-                .andExpect(redirectedUrl("/pets/BELLA234/edit"));
+                .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"));
 
         mvc.perform(get("/t/BELLA234/photo.jpg")).andExpect(status().isNotFound());
         mvc.perform(get("/t/BELLA234"))
@@ -223,16 +252,8 @@ class PetPhotoTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCanUploadForAnyPet() throws Exception {
-        upload(landscapeJpegTurnedByExif(60, 40)).andExpect(redirectedUrl("/pets/BELLA234/edit"));
+        upload(landscapeJpegTurnedByExif(60, 40)).andExpect(redirectedUrl("/pets/BELLA234/edit#photo"));
         assertThat(photos.existsById("BELLA234")).isTrue();
-    }
-
-    @Test
-    @WithMockUser(username = "owner@test.se", roles = "OWNER")
-    void uploadWithoutCsrfTokenIsRefused() throws Exception {
-        mvc.perform(multipart("/pets/BELLA234/photo")
-                        .file(new MockMultipartFile("photo", "b.jpg", "image/jpeg", landscapeJpegTurnedByExif(60, 40))))
-                .andExpect(status().isForbidden());
     }
 
     @Test

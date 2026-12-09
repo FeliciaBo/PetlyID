@@ -27,8 +27,8 @@ public class PhotoUploadAdvice {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public String tooBig(HttpServletRequest request, RedirectAttributes redirect) {
-        redirect.addFlashAttribute("error", messages.get("photo.tooBig", OwnerController.MAX_UPLOAD_MB));
+        redirect.addFlashAttribute(OwnerController.PHOTO_ERROR, messages.get("photo.tooBig", OwnerController.MAX_UPLOAD_MB));
         Matcher m = PHOTO_URL.matcher(request.getRequestURI().substring(request.getContextPath().length()));
-        return m.matches() ? "redirect:/pets/" + m.group(1) + "/edit" : "redirect:/my/pets";
+        return m.matches() ? OwnerController.photoSection(m.group(1)) : "redirect:/my/pets";
     }
 }
