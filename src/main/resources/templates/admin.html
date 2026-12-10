@@ -31,7 +31,23 @@
         Testadress.
     </p>
 
-    <div class="table-scroll">
+    <!--/* Show all tags, only linked ones (claimed by an owner) or only unlinked ones.
+         Plain links, so the choice sits in the address and survives a reload */-->
+    <nav class="segmented" th:aria-label="#{admin.tagFilterLabel}" aria-label="Visa brickor">
+        <a th:href="@{/admin}" th:classappend="${tagFilter == 'all'} ? 'selected'"
+           th:attr="aria-current=${tagFilter == 'all'} ? 'true' : null">
+            <th:block th:text="#{admin.tagFilterAll}">Alla</th:block> <span class="count" th:text="${tagCountAll}">12</span></a>
+        <a th:href="@{/admin(show=linked)}" th:classappend="${tagFilter == 'linked'} ? 'selected'"
+           th:attr="aria-current=${tagFilter == 'linked'} ? 'true' : null">
+            <th:block th:text="#{admin.tagFilterLinked}">Kopplade</th:block> <span class="count" th:text="${tagCountLinked}">4</span></a>
+        <a th:href="@{/admin(show=unlinked)}" th:classappend="${tagFilter == 'unlinked'} ? 'selected'"
+           th:attr="aria-current=${tagFilter == 'unlinked'} ? 'true' : null">
+            <th:block th:text="#{admin.tagFilterUnlinked}">Ej kopplade</th:block> <span class="count" th:text="${tagCountUnlinked}">8</span></a>
+    </nav>
+
+    <p th:if="${pets.isEmpty()}" class="muted" th:text="#{admin.noTagsMatch}">Inga brickor att visa här.</p>
+
+    <div class="table-scroll" th:unless="${pets.isEmpty()}">
     <table>
         <thead><tr><th>QR</th><th th:text="#{admin.colCode}">Kod</th><th th:text="#{admin.colPet}">Djur</th><th th:text="#{admin.colOwner}">Ägare</th><th></th></tr></thead>
         <tbody>

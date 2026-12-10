@@ -69,10 +69,27 @@ public class AdminController {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
+    /**
+     * The admin page. The tag list can be narrowed to linked tags (claimed by an owner) or
+     * unlinked ones with ?show=linked or ?show=unlinked; anything else shows every tag.
+     */
     @GetMapping
-    public String dashboard(@AuthenticationPrincipal UserDetails principal, Model model) {
+    public String dashboard(@RequestParam(required = false) String show,
+                            @AuthenticationPrincipal UserDetails principal, Model model) {
+        List<Pet> all = pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE);
+        long linked = all.stream().filter(p -> p.getOwner() != null).count();
+        String filter = "linked".equals(show) || "unlinked".equals(show) ? show : "all";
+        List<Pet> shown = switch (filter) {
+            case "linked" -> all.stream().filter(p -> p.getOwner() != null).toList();
+            case "unlinked" -> all.stream().filter(p -> p.getOwner() == null).toList();
+            default -> all;
+        };
         model.addAttribute("me", currentUser.require(principal));
-        model.addAttribute("pets", pets.findByStatusOrderByCodeAsc(PetStatus.ACTIVE));
+        model.addAttribute("pets", shown);
+        model.addAttribute("tagFilter", filter);
+        model.addAttribute("tagCountAll", all.size());
+        model.addAttribute("tagCountLinked", linked);
+        model.addAttribute("tagCountUnlinked", all.size() - linked);
         model.addAttribute("userCount", users.findByEnabledTrueOrderByEmailAsc().size());
         model.addAttribute("baseUrl", baseUrl);
         return "admin";
