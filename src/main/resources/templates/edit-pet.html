@@ -111,7 +111,7 @@
           enctype="multipart/form-data" class="photo-upload"
           th:attr="data-uploading=#{editPet.photoUploading}">
         <p class="hint">
-            <th:block th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 10 MB.</th:block>
+            <th:block th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</th:block>
             <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
         </p>
         <span class="field-error photo-too-big" hidden th:text="#{photo.tooBig(${maxUploadMb})}"></span>
