@@ -179,6 +179,10 @@ p { margin: 0 0 1rem; }
   background: var(--pink-soft); border-radius: 50%;
 }
 .hero-qr svg { display: block; width: 52px; height: 52px; fill: var(--pink-ink); }
+/* round dots, a little smaller than a module so they don't touch; the paw in the middle in the
+   light button pink with a thin dark edge, like the old paw */
+.hero-qr .qr-dots { fill: none; stroke: var(--pink-ink); stroke-width: .86; stroke-linecap: round; }
+.hero-qr .qr-paw { fill: var(--pink); stroke: var(--pink-ink); stroke-width: .3; stroke-linejoin: round; }
 
 /* ---------- forms ---------- */
 label { display: block; margin-bottom: 1.5rem; font-weight: 500; font-size: .9rem; }

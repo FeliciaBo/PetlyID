@@ -6,10 +6,23 @@ import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import com.google.zxing.qrcode.encoder.ByteMatrix;
+import com.google.zxing.qrcode.encoder.Encoder;
+import com.google.zxing.qrcode.encoder.QRCode;
 import org.springframework.stereotype.Service;
 
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
+import java.awt.geom.RoundRectangle2D;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 
 @Service
@@ -29,33 +42,107 @@ public class QrCodeService {
     }
 
     /**
-     * A QR code as SVG path data, one unit per module and no quiet zone (the page's
-     * padding gives it one). Drawn inline on the page, so it needs no extra request.
+     * The start page's QR code, drawn cute: round dots, rounded "eyes" in the corners and a
+     * paw in the middle. One unit per module and no quiet zone (the page's circle gives it one).
+     * The paw covers a few modules, so the code uses the highest error correction (H, 30%).
      */
     public Svg svg(String text) {
-        BitMatrix matrix;
+        QRCode code;
         try {
-            matrix = new QRCodeWriter().encode(
-                    text, BarcodeFormat.QR_CODE, 0, 0, Map.of(EncodeHintType.MARGIN, 0));
+            code = Encoder.encode(text, ErrorCorrectionLevel.H, Map.of());
         } catch (WriterException e) {
             throw new IllegalStateException("Could not create QR code", e);
         }
+        ByteMatrix matrix = code.getMatrix();
         int size = matrix.getWidth();
-        StringBuilder path = new StringBuilder();
+        // a square in the middle for the paw: about a quarter of the width, an odd number of
+        // modules. From version 7 the middle holds an alignment pattern, so no paw there.
+        int pawSize = size < 45 ? (size / 4) | 1 : 0;
+        int pawStart = (size - pawSize) / 2;
+
+        StringBuilder dots = new StringBuilder();
         for (int y = 0; y < size; y++) {
-            int x = 0;
-            while (x < size) {
-                if (!matrix.get(x, y)) { x++; continue; }
-                int start = x;
-                while (x < size && matrix.get(x, y)) x++;
-                // one rectangle for each run of dark modules in the row
-                path.append('M').append(start).append(' ').append(y)
-                    .append('h').append(x - start).append("v1h-").append(x - start).append('z');
+            for (int x = 0; x < size; x++) {
+                boolean inEye = (x < 7 || x >= size - 7) && y < 7 || x < 7 && y >= size - 7;
+                boolean inPaw = x >= pawStart && x < pawStart + pawSize && y >= pawStart && y < pawStart + pawSize;
+                if (matrix.get(x, y) == 1 && !inEye && !inPaw) {
+                    // a zero-length line with a round cap is a dot (stroke-linecap: round)
+                    dots.append('M').append(x).append(".5 ").append(y).append(".5h0");
+                }
             }
         }
-        return new Svg(size, path.toString());
+
+        Area eyes = new Area();
+        for (int[] at : new int[][] {{0, 0}, {size - 7, 0}, {0, size - 7}}) {
+            Area ring = new Area(new RoundRectangle2D.Double(at[0], at[1], 7, 7, 4.4, 4.4));
+            ring.subtract(new Area(new RoundRectangle2D.Double(at[0] + 1, at[1] + 1, 5, 5, 2.6, 2.6)));
+            eyes.add(ring);
+            eyes.add(new Area(new Ellipse2D.Double(at[0] + 2, at[1] + 2, 3, 3)));
+        }
+
+        String paw = "";
+        if (pawSize > 0) {
+            // the same paw that used to be on the start page (a 24 x 24 drawing), scaled to fit
+            AffineTransform fit = new AffineTransform();
+            fit.translate(pawStart + .3, pawStart + .3);
+            fit.scale((pawSize - .6) / 24, (pawSize - .6) / 24);
+            paw = path(pawShape().createTransformedArea(fit));
+        }
+        return new Svg(size, dots.toString(), path(eyes), paw);
     }
 
-    /** {@code size} modules wide and high; {@code path} is the d attribute of one path. */
-    public record Svg(int size, String path) {}
+    private static Area pawShape() {
+        Path2D pad = new Path2D.Double();
+        pad.moveTo(12, 11.5);
+        pad.curveTo(8.8, 11.5, 5.5, 15.1, 5.5, 17.9);
+        pad.curveTo(5.5, 19.8, 6.9, 20.9, 8.8, 20.9);
+        pad.curveTo(10.1, 20.9, 11, 20.1, 12, 20.1);
+        pad.curveTo(13, 20.1, 13.9, 20.9, 15.2, 20.9);
+        pad.curveTo(17.1, 20.9, 18.5, 19.8, 18.5, 17.9);
+        pad.curveTo(18.5, 15.1, 15.2, 11.5, 12, 11.5);
+        pad.closePath();
+        Area paw = new Area(pad);
+        paw.add(toe(5.2, 9.2, 2.3, 2.9, -20));
+        paw.add(toe(12, 5.2, 2.4, 3, 0));
+        paw.add(toe(18.8, 9.2, 2.3, 2.9, 20));
+        return paw;
+    }
+
+    private static Area toe(double cx, double cy, double rx, double ry, double degrees) {
+        Area toe = new Area(new Ellipse2D.Double(cx - rx, cy - ry, 2 * rx, 2 * ry));
+        return toe.createTransformedArea(AffineTransform.getRotateInstance(Math.toRadians(degrees), cx, cy));
+    }
+
+    /** A Java2D shape as SVG path data, using only the absolute commands M, L, Q, C and Z. */
+    private static String path(Shape shape) {
+        StringBuilder d = new StringBuilder();
+        double[] c = new double[6];
+        for (PathIterator it = shape.getPathIterator(null); !it.isDone(); it.next()) {
+            int type = it.currentSegment(c);
+            switch (type) {
+                case PathIterator.SEG_MOVETO -> d.append('M');
+                case PathIterator.SEG_LINETO -> d.append('L');
+                case PathIterator.SEG_QUADTO -> d.append('Q');
+                case PathIterator.SEG_CUBICTO -> d.append('C');
+                default -> d.append('Z');
+            }
+            int points = switch (type) {
+                case PathIterator.SEG_MOVETO, PathIterator.SEG_LINETO -> 1;
+                case PathIterator.SEG_QUADTO -> 2;
+                case PathIterator.SEG_CUBICTO -> 3;
+                default -> 0;
+            };
+            for (int i = 0; i < points * 2; i++) {
+                if (i > 0) d.append(' ');
+                d.append(BigDecimal.valueOf(c[i]).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
+            }
+        }
+        return d.toString();
+    }
+
+    /**
+     * {@code size} modules wide and high. {@code dots} is drawn as a stroke with round caps,
+     * {@code eyes} and {@code paw} are filled.
+     */
+    public record Svg(int size, String dots, String eyes, String paw) {}
 }

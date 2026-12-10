@@ -6,7 +6,7 @@
 
 <main class="intro centered">
     <div class="hero-qr">
-        <svg role="img" shape-rendering="crispEdges" th:attr="viewBox=|0 0 ${qr.size} ${qr.size}|,aria-label=#{index.qr}"><path th:attr="d=${qr.path}"/></svg>
+        <svg role="img" th:attr="viewBox=|0 0 ${qr.size} ${qr.size}|,aria-label=#{index.qr}"><path class="qr-dots" th:attr="d=${qr.dots}"/><path th:attr="d=${qr.eyes}"/><path class="qr-paw" th:if="${!qr.paw.isEmpty()}" th:attr="d=${qr.paw}"/></svg>
     </div>
 
     <h1 th:text="#{index.heading}">Hjälp bortsprungna djur hem</h1>
