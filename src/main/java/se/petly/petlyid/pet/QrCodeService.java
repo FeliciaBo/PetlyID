@@ -27,4 +27,35 @@ public class QrCodeService {
             throw new IllegalStateException("Could not create QR code", e);
         }
     }
+
+    /**
+     * A QR code as SVG path data, one unit per module and no quiet zone (the page's
+     * padding gives it one). Drawn inline on the page, so it needs no extra request.
+     */
+    public Svg svg(String text) {
+        BitMatrix matrix;
+        try {
+            matrix = new QRCodeWriter().encode(
+                    text, BarcodeFormat.QR_CODE, 0, 0, Map.of(EncodeHintType.MARGIN, 0));
+        } catch (WriterException e) {
+            throw new IllegalStateException("Could not create QR code", e);
+        }
+        int size = matrix.getWidth();
+        StringBuilder path = new StringBuilder();
+        for (int y = 0; y < size; y++) {
+            int x = 0;
+            while (x < size) {
+                if (!matrix.get(x, y)) { x++; continue; }
+                int start = x;
+                while (x < size && matrix.get(x, y)) x++;
+                // one rectangle for each run of dark modules in the row
+                path.append('M').append(start).append(' ').append(y)
+                    .append('h').append(x - start).append("v1h-").append(x - start).append('z');
+            }
+        }
+        return new Svg(size, path.toString());
+    }
+
+    /** {@code size} modules wide and high; {@code path} is the d attribute of one path. */
+    public record Svg(int size, String path) {}
 }

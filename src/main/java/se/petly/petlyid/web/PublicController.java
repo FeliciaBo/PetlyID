@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhoto;
 import se.petly.petlyid.pet.PetService;
+import se.petly.petlyid.pet.QrCodeService;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
@@ -37,8 +38,12 @@ public class PublicController {
     private final PasswordEncoder encoder;
     private final String privacyName;
     private final String privacyEmail;
+    /** The start page's QR code. It never changes while the app runs, so it is made once. */
+    private final QrCodeService.Svg homeQr;
 
     public PublicController(PetService petService, AppUserRepository users, PasswordEncoder encoder,
+                            QrCodeService qr,
+                            @Value("${app.base-url}") String baseUrl,
                             @Value("${app.privacy.name:}") String privacyName,
                             @Value("${app.privacy.email:}") String privacyEmail) {
         this.petService = petService;
@@ -46,12 +51,18 @@ public class PublicController {
         this.encoder = encoder;
         this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
         this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
+        // the site's public address (BASE_URL), so scanning it opens this same start page
+        this.homeQr = qr.svg(baseUrl.replaceAll("/+$", "") + "/");
     }
 
     /** The start page. Someone who is already logged in goes straight to their pets. */
     @GetMapping("/")
-    public String home(Authentication auth) {
-        return isLoggedIn(auth) ? "redirect:/my/pets" : "index";
+    public String home(Authentication auth, Model model) {
+        if (isLoggedIn(auth)) {
+            return "redirect:/my/pets";
+        }
+        model.addAttribute("qr", homeQr);
+        return "index";
     }
 
     /**

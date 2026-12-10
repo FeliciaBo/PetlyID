@@ -27,7 +27,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Small UX rules: a logged-in user lands on My pets, the "photo too big" message starts hidden
- * (and the CSS really hides it), and the start page has a paw instead of the cartoon animals.
+ * (and the CSS really hides it), and the start page has a QR code (of itself) instead of the
+ * cartoon animals.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -78,9 +79,10 @@ class DesignFixesTest {
     }
 
     @Test
-    void startPageShowsAPawAndNoMascotAnywhere() throws Exception {
+    void startPageShowsAQrCodeAndNoMascotAnywhere() throws Exception {
         mvc.perform(get("/")).andExpect(content().string(allOf(
-                containsString("class=\"hero-paw\""), not(containsString("mascot")))));
+                containsString("class=\"hero-qr\""), containsString("aria-label=\"QR-kod till den här sidan\""),
+                not(containsString("hero-paw")), not(containsString("mascot")))));
         mvc.perform(get("/login")).andExpect(content().string(not(containsString("mascot"))));
         mvc.perform(get("/register")).andExpect(content().string(not(containsString("mascot"))));
         mvc.perform(get("/t/BELLA234")).andExpect(content().string(not(containsString("mascot"))));
