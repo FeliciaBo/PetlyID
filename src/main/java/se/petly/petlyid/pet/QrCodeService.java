@@ -44,14 +44,14 @@ public class QrCodeService {
 
     /**
      * The start page's QR code, drawn cute: round dots, rounded "eyes" in the corners and a
-     * paw cut out of the middle. One unit per module and no quiet zone (the page's circle gives it one).
-     * The paw removes a few modules, so the code uses the highest error correction (H, 30%).
+     * paw in the middle, with the dots cut away around it. One unit per module and no quiet zone (the page's circle gives it one).
+     * The paw and its gap cover a few modules, so the code uses the highest error correction (H, 30%).
      */
     public Svg svg(String text) {
         QRCode code;
         try {
-            // at least version 5 (37 x 37): more, smaller dots, so the paw cut out of them has
-            // enough detail to read as a paw
+            // at least version 5 (37 x 37): more, smaller dots, so the edge of the gap around the
+            // paw follows its shape closely
             code = Encoder.encode(text, ErrorCorrectionLevel.H, Map.of(EncodeHintType.QR_VERSION, 5));
         } catch (WriterException tooLongForVersion5) {
             try {
@@ -62,7 +62,7 @@ public class QrCodeService {
         }
         ByteMatrix matrix = code.getMatrix();
         int size = matrix.getWidth();
-        // a paw cut out of the middle, as negative space: about a third of the width. From
+        // a paw in the middle, over a third of the width. From
         // version 7 the middle holds an alignment pattern, so no paw there.
         int pawSize = size < 45 ? (int) (size * .36) | 1 : 0;
         Area paw = new Area();
@@ -82,12 +82,10 @@ public class QrCodeService {
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
                 boolean inEye = (x < 7 || x >= size - 7) && y < 7 || x < 7 && y >= size - 7;
-                // leave out the dots the paw would mostly cover, and draw every dot right around
-                // it (error correction covers both). The paw is drawn on top in the background
-                // colour, which cuts the dots on its edge, so its outline is crisp.
-                boolean inPaw = paw.contains(x + .5, y + .5);
-                boolean aroundPaw = !inPaw && paw.intersects(x - .3, y - .3, 1.6, 1.6);
-                if ((matrix.get(x, y) == 1 || aroundPaw) && !inEye && !inPaw) {
+                // leave out every dot that would touch the paw, with a small gap around it,
+                // so the dark pink paw stands on its own (error correction covers the gap)
+                boolean nearPaw = paw.intersects(x - .2, y - .2, 1.4, 1.4);
+                if (matrix.get(x, y) == 1 && !inEye && !nearPaw) {
                     // a zero-length line with a round cap is a dot (stroke-linecap: round)
                     dots.append('M').append(x).append(".5 ").append(y).append(".5h0");
                 }
@@ -156,8 +154,8 @@ public class QrCodeService {
 
     /**
      * {@code size} modules wide and high. {@code dots} is drawn as a stroke with round caps,
-     * {@code eyes} is filled. {@code paw} is filled in the background colour on top, so it
-     * reads as a paw-shaped hole (empty when the code is too big for a paw).
+     * {@code eyes} and {@code paw} are filled in the dark pink; the dots keep a small gap
+     * around the paw ({@code paw} is empty when the code is too big for a paw).
      */
     public record Svg(int size, String dots, String eyes, String paw) {}
 }
