@@ -175,8 +175,15 @@ p { margin: 0 0 1rem; }
 /* Start page: a QR code of the site's own address, in the same pink circle as the paw it replaced.
    Dark modules on a light circle with room around them (the quiet zone), so phones scan it. */
 .hero-qr {
-  display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 2.5rem;
+  position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 2.5rem;
+  padding-top: 12px; /* the code sits a little low, to leave room for the curved name above it */
   background: var(--pink-soft); border-radius: 50%;
+}
+/* "Petly ID" curved along the top of the circle, in the menu's logo font */
+.hero-qr .hero-title { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero-qr .hero-title text {
+  font-family: "Poppins", var(--font); font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  fill: var(--pink-ink);
 }
 .hero-qr svg { display: block; width: 52px; height: 52px; fill: var(--pink-ink); }
 /* round dots, a little smaller than a module so they don't touch */

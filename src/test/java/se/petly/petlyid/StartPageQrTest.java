@@ -40,7 +40,7 @@ class StartPageQrTest {
     @Test
     void startPageQrCodeOpensTheStartPage() throws Exception {
         String page = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
-        Matcher svg = Pattern.compile("<div class=\"hero-qr\">\\s*<svg[^>]*viewBox=\"0 0 (\\d+) \\1\"[^>]*>"
+        Matcher svg = Pattern.compile("<svg role=\"img\"[^>]*viewBox=\"0 0 (\\d+) \\1\"[^>]*>"
                 + "<path class=\"qr-dots\" d=\"([^\"]+)\"/><path d=\"([^\"]+)\"/></svg>")
                 .matcher(page);
         assertThat(svg.find()).isTrue();
