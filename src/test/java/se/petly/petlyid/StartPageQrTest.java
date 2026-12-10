@@ -12,7 +12,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import se.petly.petlyid.pet.QrCodeService;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -29,7 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * The start page shows a QR code instead of the paw. Scanning it must open the start page
  * itself, at the site's public address (app.base-url), so the test reads the code back,
- * drawn the cute way (round dots, rounded eyes, a dark pink paw in the middle).
+ * drawn the cute way (round dots, rounded eyes).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,44 +41,24 @@ class StartPageQrTest {
     void startPageQrCodeOpensTheStartPage() throws Exception {
         String page = mvc.perform(get("/")).andReturn().getResponse().getContentAsString();
         Matcher svg = Pattern.compile("<div class=\"hero-qr\">\\s*<svg[^>]*viewBox=\"0 0 (\\d+) \\1\"[^>]*>"
-                + "<path class=\"qr-dots\" d=\"([^\"]+)\"/><path d=\"([^\"]+)\"/><path class=\"qr-paw\" d=\"([^\"]+)\"/></svg>")
+                + "<path class=\"qr-dots\" d=\"([^\"]+)\"/><path d=\"([^\"]+)\"/></svg>")
                 .matcher(page);
         assertThat(svg.find()).isTrue();
 
-        QrCodeService.Svg qr = new QrCodeService.Svg(Integer.parseInt(svg.group(1)), svg.group(2), svg.group(3), svg.group(4));
+        QrCodeService.Svg qr = new QrCodeService.Svg(Integer.parseInt(svg.group(1)), svg.group(2), svg.group(3));
         assertThat(decode(qr)).isEqualTo("http://localhost:5080/");
     }
 
     @Test
     void svgReadsBackAsTheSameText() throws Exception {
-        for (String url : new String[] {"https://petlyid.se/", "https://petly-id.onrender.com/",
-                "https://tags.a-longer-domain-for-pet-tags.example.se/"}) {
-            QrCodeService.Svg svg = new QrCodeService().svg(url);
-            assertThat(svg.paw()).isNotEmpty();
-            assertThat(decode(svg)).isEqualTo(url);
-        }
-    }
-
-    @Test
-    void everyAddressLengthWithAPawStillScans() throws Exception {
-        // the paw covers about a third of the width; check it at every QR size that gets one
-        for (int length = 1; length <= 60; length++) {
+        for (int length = 1; length <= 150; length += 7) {
             String url = "https://" + "p".repeat(length) + ".se/";
-            QrCodeService.Svg svg = new QrCodeService().svg(url);
-            assertThat(decode(svg)).as(url).isEqualTo(url);
+            assertThat(decode(new QrCodeService().svg(url))).as(url).isEqualTo(url);
         }
-    }
-
-    @Test
-    void veryLongAddressGetsNoPawButStillScans() throws Exception {
-        String url = "https://" + "x".repeat(150) + ".se/";
-        QrCodeService.Svg svg = new QrCodeService().svg(url);
-        assertThat(svg.paw()).isEmpty();
-        assertThat(decode(svg)).isEqualTo(url);
     }
 
     /**
-     * Draws the code the way the page does (same pinks, round dots, the dark paw) with a
+     * Draws the code the way the page does (same pinks, round dots) with a
      * quiet zone around it, and scans it.
      */
     private static String decode(QrCodeService.Svg svg) throws Exception {
@@ -104,9 +83,6 @@ class StartPageQrTest {
         }
         assertThat(matched).isEqualTo(svg.dots().length());
         g.fill(parse(svg.eyes()));
-        if (!svg.paw().isEmpty()) {
-            g.fill(parse(svg.paw())); // the paw is dark pink too
-        }
         g.dispose();
         BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image)));
         return new QRCodeReader().decode(bitmap).getText();
