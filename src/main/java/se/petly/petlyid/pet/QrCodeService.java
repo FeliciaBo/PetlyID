@@ -44,29 +44,50 @@ public class QrCodeService {
 
     /**
      * The start page's QR code, drawn cute: round dots, rounded "eyes" in the corners and a
-     * paw in the middle. One unit per module and no quiet zone (the page's circle gives it one).
-     * The paw covers a few modules, so the code uses the highest error correction (H, 30%).
+     * paw cut out of the middle. One unit per module and no quiet zone (the page's circle gives it one).
+     * The paw removes a few modules, so the code uses the highest error correction (H, 30%).
      */
     public Svg svg(String text) {
         QRCode code;
         try {
-            code = Encoder.encode(text, ErrorCorrectionLevel.H, Map.of());
-        } catch (WriterException e) {
-            throw new IllegalStateException("Could not create QR code", e);
+            // at least version 5 (37 x 37): more, smaller dots, so the paw cut out of them has
+            // enough detail to read as a paw
+            code = Encoder.encode(text, ErrorCorrectionLevel.H, Map.of(EncodeHintType.QR_VERSION, 5));
+        } catch (WriterException tooLongForVersion5) {
+            try {
+                code = Encoder.encode(text, ErrorCorrectionLevel.H, Map.of());
+            } catch (WriterException e) {
+                throw new IllegalStateException("Could not create QR code", e);
+            }
         }
         ByteMatrix matrix = code.getMatrix();
         int size = matrix.getWidth();
-        // a square in the middle for the paw: about a third of the width, an odd number of
-        // modules. From version 7 the middle holds an alignment pattern, so no paw there.
-        int pawSize = size < 45 ? (int) (size * .3) | 1 : 0;
-        int pawStart = (size - pawSize) / 2;
+        // a paw cut out of the middle, as negative space: about a third of the width. From
+        // version 7 the middle holds an alignment pattern, so no paw there.
+        int pawSize = size < 45 ? (int) (size * .36) | 1 : 0;
+        Area paw = new Area();
+        if (pawSize > 0) {
+            // the same paw that used to be on the start page, scaled to fill a square in the middle
+            Area shape = pawShape();
+            Rectangle2D bounds = shape.getBounds2D();
+            double scale = pawSize / Math.max(bounds.getWidth(), bounds.getHeight());
+            AffineTransform fit = new AffineTransform();
+            fit.translate(size / 2.0, size / 2.0);
+            fit.scale(scale, scale);
+            fit.translate(-bounds.getCenterX(), -bounds.getCenterY());
+            paw = shape.createTransformedArea(fit);
+        }
 
         StringBuilder dots = new StringBuilder();
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
                 boolean inEye = (x < 7 || x >= size - 7) && y < 7 || x < 7 && y >= size - 7;
-                boolean inPaw = x >= pawStart && x < pawStart + pawSize && y >= pawStart && y < pawStart + pawSize;
-                if (matrix.get(x, y) == 1 && !inEye && !inPaw) {
+                // leave out the dots the paw would mostly cover, and draw every dot right around
+                // it (error correction covers both). The paw is drawn on top in the background
+                // colour, which cuts the dots on its edge, so its outline is crisp.
+                boolean inPaw = paw.contains(x + .5, y + .5);
+                boolean aroundPaw = !inPaw && paw.intersects(x - .3, y - .3, 1.6, 1.6);
+                if ((matrix.get(x, y) == 1 || aroundPaw) && !inEye && !inPaw) {
                     // a zero-length line with a round cap is a dot (stroke-linecap: round)
                     dots.append('M').append(x).append(".5 ").append(y).append(".5h0");
                 }
@@ -81,19 +102,7 @@ public class QrCodeService {
             eyes.add(new Area(new Ellipse2D.Double(at[0] + 2, at[1] + 2, 3, 3)));
         }
 
-        String paw = "";
-        if (pawSize > 0) {
-            // the same paw that used to be on the start page, scaled so it fills the square
-            Area shape = pawShape();
-            Rectangle2D bounds = shape.getBounds2D();
-            double scale = (pawSize - .4) / Math.max(bounds.getWidth(), bounds.getHeight());
-            AffineTransform fit = new AffineTransform();
-            fit.translate(pawStart + pawSize / 2.0, pawStart + pawSize / 2.0);
-            fit.scale(scale, scale);
-            fit.translate(-bounds.getCenterX(), -bounds.getCenterY());
-            paw = path(shape.createTransformedArea(fit));
-        }
-        return new Svg(size, dots.toString(), path(eyes), paw);
+        return new Svg(size, dots.toString(), path(eyes), path(paw));
     }
 
     private static Area pawShape() {
@@ -147,7 +156,8 @@ public class QrCodeService {
 
     /**
      * {@code size} modules wide and high. {@code dots} is drawn as a stroke with round caps,
-     * {@code eyes} and {@code paw} are filled.
+     * {@code eyes} is filled. {@code paw} is filled in the background colour on top, so it
+     * reads as a paw-shaped hole (empty when the code is too big for a paw).
      */
     public record Svg(int size, String dots, String eyes, String paw) {}
 }
