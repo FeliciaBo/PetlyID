@@ -168,15 +168,19 @@ p { margin: 0 0 1rem; }
   .profile .pet-picture { margin-bottom: 0; }
 }
 
-/* ---------- start page: a big pink paw ---------- */
+/* ---------- start page: a QR code in a pink circle ---------- */
 .intro { max-width: var(--max-narrow); margin: 0 auto; padding: clamp(3rem, 12vh, 7rem) 2.5rem 3rem; text-align: center; }
 .intro h1 { margin-bottom: .75rem; }
 .intro .lead { margin-bottom: 2.25rem; }
-.hero-paw {
+/* Start page: a QR code of the site's own address, in the same pink circle as the paw it replaced.
+   Dark modules on a light circle with room around them (the quiet zone), so phones scan it. */
+.hero-qr {
   display: grid; place-items: center; width: 132px; height: 132px; margin: 0 auto 2.5rem;
   background: var(--pink-soft); border-radius: 50%;
 }
-.hero-paw svg { width: 72px; height: 72px; fill: var(--pink); stroke: var(--pink-ink); stroke-width: 1.2; stroke-linejoin: round; }
+.hero-qr svg { display: block; width: 52px; height: 52px; fill: var(--pink-ink); }
+/* round dots, a little smaller than a module so they don't touch */
+.hero-qr .qr-dots { fill: none; stroke: var(--pink-ink); stroke-width: .86; stroke-linecap: round; }
 
 /* ---------- forms ---------- */
 label { display: block; margin-bottom: 1.5rem; font-weight: 500; font-size: .9rem; }
