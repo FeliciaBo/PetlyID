@@ -18,6 +18,7 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -55,9 +56,9 @@ public class QrCodeService {
         }
         ByteMatrix matrix = code.getMatrix();
         int size = matrix.getWidth();
-        // a square in the middle for the paw: about a quarter of the width, an odd number of
+        // a square in the middle for the paw: about a third of the width, an odd number of
         // modules. From version 7 the middle holds an alignment pattern, so no paw there.
-        int pawSize = size < 45 ? (size / 4) | 1 : 0;
+        int pawSize = size < 45 ? (int) (size * .3) | 1 : 0;
         int pawStart = (size - pawSize) / 2;
 
         StringBuilder dots = new StringBuilder();
@@ -82,11 +83,15 @@ public class QrCodeService {
 
         String paw = "";
         if (pawSize > 0) {
-            // the same paw that used to be on the start page (a 24 x 24 drawing), scaled to fit
+            // the same paw that used to be on the start page, scaled so it fills the square
+            Area shape = pawShape();
+            Rectangle2D bounds = shape.getBounds2D();
+            double scale = (pawSize - .4) / Math.max(bounds.getWidth(), bounds.getHeight());
             AffineTransform fit = new AffineTransform();
-            fit.translate(pawStart + .3, pawStart + .3);
-            fit.scale((pawSize - .6) / 24, (pawSize - .6) / 24);
-            paw = path(pawShape().createTransformedArea(fit));
+            fit.translate(pawStart + pawSize / 2.0, pawStart + pawSize / 2.0);
+            fit.scale(scale, scale);
+            fit.translate(-bounds.getCenterX(), -bounds.getCenterY());
+            paw = path(shape.createTransformedArea(fit));
         }
         return new Svg(size, dots.toString(), path(eyes), paw);
     }

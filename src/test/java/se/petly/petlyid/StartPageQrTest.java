@@ -61,6 +61,16 @@ class StartPageQrTest {
     }
 
     @Test
+    void everyAddressLengthWithAPawStillScans() throws Exception {
+        // the paw covers about a third of the width; check it at every QR size that gets one
+        for (int length = 1; length <= 60; length++) {
+            String url = "https://" + "p".repeat(length) + ".se/";
+            QrCodeService.Svg svg = new QrCodeService().svg(url);
+            assertThat(decode(svg)).as(url).isEqualTo(url);
+        }
+    }
+
+    @Test
     void veryLongAddressGetsNoPawButStillScans() throws Exception {
         String url = "https://" + "x".repeat(150) + ".se/";
         QrCodeService.Svg svg = new QrCodeService().svg(url);
