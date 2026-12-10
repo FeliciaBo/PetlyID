@@ -180,9 +180,9 @@ p { margin: 0 0 1rem; }
 }
 .hero-qr svg { display: block; width: 52px; height: 52px; fill: var(--pink-ink); }
 /* round dots, a little smaller than a module so they don't touch; the paw in the middle is
-   the same dark pink, with a small gap in the dots around it */
+   a dark pink outline, with a small gap in the dots around it */
 .hero-qr .qr-dots { fill: none; stroke: var(--pink-ink); stroke-width: .86; stroke-linecap: round; }
-.hero-qr .qr-paw { fill: var(--pink-ink); }
+.hero-qr .qr-paw { fill: none; stroke: var(--pink-ink); stroke-width: .5; stroke-linejoin: round; }
 
 /* ---------- forms ---------- */
 label { display: block; margin-bottom: 1.5rem; font-weight: 500; font-size: .9rem; }

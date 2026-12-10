@@ -83,7 +83,7 @@ public class QrCodeService {
             for (int x = 0; x < size; x++) {
                 boolean inEye = (x < 7 || x >= size - 7) && y < 7 || x < 7 && y >= size - 7;
                 // leave out every dot that would touch the paw, with a small gap around it,
-                // so the dark pink paw stands on its own (error correction covers the gap)
+                // so the dark pink paw outline stands on its own (error correction covers the gap)
                 boolean nearPaw = paw.intersects(x - .2, y - .2, 1.4, 1.4);
                 if (matrix.get(x, y) == 1 && !inEye && !nearPaw) {
                     // a zero-length line with a round cap is a dot (stroke-linecap: round)
@@ -154,7 +154,7 @@ public class QrCodeService {
 
     /**
      * {@code size} modules wide and high. {@code dots} is drawn as a stroke with round caps,
-     * {@code eyes} and {@code paw} are filled in the dark pink; the dots keep a small gap
+     * {@code eyes} is filled and {@code paw} outlined in the dark pink; the dots keep a small gap
      * around the paw ({@code paw} is empty when the code is too big for a paw).
      */
     public record Svg(int size, String dots, String eyes, String paw) {}

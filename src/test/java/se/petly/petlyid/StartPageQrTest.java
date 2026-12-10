@@ -29,7 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 /**
  * The start page shows a QR code instead of the paw. Scanning it must open the start page
  * itself, at the site's public address (app.base-url), so the test reads the code back,
- * drawn the cute way (round dots, rounded eyes, a dark pink paw in the middle).
+ * drawn the cute way (round dots, rounded eyes, a dark pink paw outline in the middle).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -79,7 +79,7 @@ class StartPageQrTest {
     }
 
     /**
-     * Draws the code the way the page does (same pinks, round dots, the dark paw) with a
+     * Draws the code the way the page does (same pinks, round dots, the paw outline) with a
      * quiet zone around it, and scans it.
      */
     private static String decode(QrCodeService.Svg svg) throws Exception {
@@ -105,7 +105,8 @@ class StartPageQrTest {
         assertThat(matched).isEqualTo(svg.dots().length());
         g.fill(parse(svg.eyes()));
         if (!svg.paw().isEmpty()) {
-            g.fill(parse(svg.paw())); // the paw is dark pink too
+            g.setStroke(new BasicStroke(.5f)); // the paw is a dark pink outline
+            g.draw(parse(svg.paw()));
         }
         g.dispose();
         BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image)));
