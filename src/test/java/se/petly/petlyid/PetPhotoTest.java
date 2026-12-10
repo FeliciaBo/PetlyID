@@ -105,7 +105,7 @@ class PetPhotoTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void storedPhotoIsSmallUprightAndHasNoExifData() throws Exception {
-        upload(landscapeJpegTurnedByExif(3000, 2000)); // noisy, so several MB as uploaded
+        upload(landscapeJpegTurnedByExif(1200, 800)); // noisy, so about 600 KB as uploaded (under the 1 MB limit)
 
         byte[] served = mvc.perform(get("/t/BELLA234/photo.jpg"))
                 .andExpect(status().isOk())
@@ -118,6 +118,24 @@ class PetPhotoTest {
         BufferedImage image = ImageIO.read(new ByteArrayInputStream(served));
         // the camera said "turn a quarter", so the 3:2 landscape becomes portrait
         assertThat(image.getHeight()).isGreaterThan(image.getWidth());
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void photoOverOneMegabyteIsRefusedWithAMessageThatSaysTheLimit() throws Exception {
+        upload(landscapeJpegTurnedByExif(3000, 2000)) // noisy, so several MB as uploaded
+                .andExpect(redirectedUrl("/pets/BELLA234/edit#photo"))
+                .andExpect(flash().attribute("photoError", "Fotot är för stort. Välj ett som är mindre än 1 MB."));
+        assertThat(photos.existsById("BELLA234")).isFalse();
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void editPageSaysPhotosCanBeUpToOneMegabyte() throws Exception {
+        mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(containsString("JPEG, PNG eller GIF, upp till 1 MB.")))
+                .andExpect(content().string(containsString("data-max-bytes=\"1048576\"")))
+                .andExpect(content().string(containsString("Välj ett som är mindre än 1 MB.")));
     }
 
     @Test

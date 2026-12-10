@@ -178,7 +178,7 @@ public class OwnerController {
     // ---------- the pet's photo (its own form, so a photo never needs the other fields) ----------
 
     /** Must match spring.servlet.multipart.max-file-size in application.properties. */
-    public static final int MAX_UPLOAD_MB = 10;
+    public static final int MAX_UPLOAD_MB = 1;
 
     @PostMapping("/pets/{code}/photo")
     public String uploadPhoto(@PathVariable String code, @RequestParam("photo") MultipartFile file,
@@ -186,6 +186,12 @@ public class OwnerController {
                               RedirectAttributes redirect) throws IOException {
         Pet pet = petService.getEditable(code, currentUser.require(principal)); // permission first
         AppUser me = currentUser.require(principal);
+        if (file.getSize() > MAX_UPLOAD_MB * 1024L * 1024L) {
+            // Normally refused earlier by the multipart limit (PhotoUploadAdvice); this keeps the
+            // rule in the app too, in case that setting is ever changed without this one.
+            redirect.addFlashAttribute(PHOTO_ERROR, messages.get("photo.tooBig", MAX_UPLOAD_MB));
+            return photoSection(pet.getCode());
+        }
         byte[] upload = file.getBytes();
         try {
             try {
