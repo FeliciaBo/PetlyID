@@ -75,6 +75,23 @@ public class PetService {
         form.applyTo(pet); // saved automatically when the transaction ends
     }
 
+    // ---------- lost and found ----------
+
+    /**
+     * Reports the pet as lost (lost = true) or found again (false). Owners may do this for their
+     * own pets, admins for every pet. Setting the state it already has changes nothing, so
+     * pressing the button twice, or in two tabs, is harmless.
+     */
+    public Pet setLost(String code, AppUser user, boolean lost) {
+        Pet pet = getEditable(code, user);
+        if (lost) {
+            pet.markLost();
+        } else {
+            pet.markFound();
+        }
+        return pet;
+    }
+
     // ---------- the pet's photo ----------
 
     /**

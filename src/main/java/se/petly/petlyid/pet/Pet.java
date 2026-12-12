@@ -71,6 +71,12 @@ public class Pet implements Persistable<String> {
     @Column(nullable = false)
     private boolean showContactEmail = false; // email is private unless the owner ticks it
 
+    /**
+     * When the owner reported the pet as lost; null when it isn't lost. While it is set, the
+     * public tag page shows a clear "reported lost" banner to whoever scans the tag.
+     */
+    private Instant lostSince;
+
     @Column(nullable = false)
     private Instant createdAt;
 
@@ -120,6 +126,7 @@ public class Pet implements Persistable<String> {
     public void retire() {
         status = PetStatus.RETIRED;
         owner = null;
+        lostSince = null;
     }
 
     /**
@@ -142,12 +149,42 @@ public class Pet implements Persistable<String> {
         showContactName = true;
         showContactPhone = true;
         showContactEmail = false;
+        lostSince = null;
         touch();
     }
 
     /** Marks the pet as changed now (e.g. a new photo), which also raises its version. */
     public void touch() {
         updatedAt = Instant.now();
+    }
+
+    // ---------- lost ----------
+
+    public boolean isLost() {
+        return lostSince != null;
+    }
+
+    /** Reports the pet as lost. Already lost: keeps the original date. */
+    public void markLost() {
+        if (lostSince == null) {
+            lostSince = Instant.now();
+            touch();
+        }
+    }
+
+    /** The pet is home again: the tag page goes back to normal. */
+    public void markFound() {
+        if (lostSince != null) {
+            lostSince = null;
+            touch();
+        }
+    }
+
+    public Instant getLostSince() { return lostSince; }
+
+    /** The day it was reported lost, in Swedish time, for showing on pages. Null when not lost. */
+    public LocalDate getLostDate() {
+        return lostSince == null ? null : lostSince.atZone(ZoneId.of("Europe/Stockholm")).toLocalDate();
     }
 
     /** Which character picture the pages show: the species' own, or a paw print. */

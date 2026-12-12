@@ -36,7 +36,8 @@ public class SecurityConfig {
                 .requestMatchers("/", "/t/**", "/login", "/register", "/privacy",
                                  "/css/**", "/images/**", "/js/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove").hasAnyRole("OWNER", "ADMIN")
+                .requestMatchers("/my/**", "/pets/*/edit", "/pets/*/photo", "/pets/*/photo/remove",
+                                 "/pets/*/lost", "/pets/*/found").hasAnyRole("OWNER", "ADMIN")
                 // Anything not listed above is blocked, so a new URL is closed until it gets a rule
                 .anyRequest().denyAll())
             .formLogin(form -> form

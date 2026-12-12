@@ -168,6 +168,30 @@ p { margin: 0 0 1rem; }
   .profile .pet-picture { margin-bottom: 0; }
 }
 
+/* Tag page of a pet reported lost: a red box first on the page, across both columns */
+.lost-banner {
+  grid-column: 1 / -1; margin-bottom: 1.5rem; padding: 1rem 1.25rem;
+  background: var(--danger-soft); color: var(--danger);
+  border: 2px solid var(--danger); border-radius: var(--radius);
+}
+.lost-banner h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; font-size: 1.3rem; color: var(--danger); }
+.lost-banner h2 .icon { width: 24px; height: 24px; flex: none; }
+.lost-banner p { margin: 0; color: var(--ink); }
+/* leave room for the owner's pen button in the top right corner */
+.profile:has(.edit-pen) .lost-banner { padding-right: 4rem; }
+@media (min-width: 820px) { .profile .lost-banner { margin-bottom: 0; } }
+
+/* Edit page: the lost/found group */
+.lost-panel.is-lost { background: var(--danger-soft); }
+.lost-panel.is-lost h2 { display: flex; align-items: center; gap: .5rem; color: var(--danger); }
+.lost-panel.is-lost h2 .icon { width: 22px; height: 22px; flex: none; }
+.lost-panel { scroll-margin-top: 5.5rem; } /* opened at #lost: clear of the sticky top bar */
+.lost-panel .notice { margin-bottom: 1rem; }
+.lost-panel button { margin-top: .5rem; }
+
+/* My pets: "Lost" on the tile (white on --danger is 6.6:1) */
+.chip.lost { align-self: flex-start; background: var(--danger); color: #ffffff; }
+
 /* ---------- start page: a QR code in a pink circle ---------- */
 .intro { max-width: var(--max-narrow); margin: 0 auto; padding: clamp(3rem, 12vh, 7rem) 2.5rem 3rem; text-align: center; }
 .intro h1 { margin-bottom: .75rem; }

@@ -14,6 +14,23 @@
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">
 
+    <!--/* Lost or found. The buttons belong to the small forms below this one (form="..."),
+         because a form can't sit inside another form. */-->
+    <div class="panel lost-panel" id="lost" th:classappend="${pet.lost} ? 'is-lost'">
+        <!--/* After "found": a short note. After "lost" the red box below says it already. */-->
+        <p class="notice" th:if="${lostMessage != null and !pet.lost}" th:text="${lostMessage}"></p>
+        <th:block th:unless="${pet.lost}">
+            <h2 th:text="#{editPet.lostHeading}">Har djuret kommit bort?</h2>
+            <p class="hint" th:text="#{editPet.lostHint}">Anmäl det som försvunnet …</p>
+            <button type="submit" class="danger" form="mark-lost" th:text="#{editPet.markLost}">Anmäl som försvunnet</button>
+        </th:block>
+        <th:block th:if="${pet.lost}">
+            <h2><svg th:replace="~{fragments :: icon-alert}"></svg><span th:text="#{tag.lostTitle}">Anmäld som försvunnen</span></h2>
+            <p th:text="#{editPet.lostNow(${pet.lostDate})}">Anmält som försvunnet sedan 2026-12-12.</p>
+            <button type="submit" form="mark-found" th:text="#{editPet.markFound}">Hittat! Ta bort anmälan</button>
+        </th:block>
+    </div>
+
     <div class="panel">
         <h2 th:text="#{editPet.about}">Om djuret</h2>
         <label><th:block th:text="#{editPet.name}">Namn</th:block>
@@ -83,6 +100,9 @@
         </div>
     </div>
 </form>
+
+<form id="mark-lost" th:action="@{/pets/{c}/lost(c=${pet.code})}" method="post" hidden></form>
+<form id="mark-found" th:action="@{/pets/{c}/found(c=${pet.code})}" method="post" hidden></form>
 
 <!-- The photo has its own forms: a file upload can't share the form above.
      The CSRF token is also in the URL, so a too-big upload still gets a friendly message

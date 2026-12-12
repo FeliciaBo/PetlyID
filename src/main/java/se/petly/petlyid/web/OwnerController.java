@@ -175,6 +175,31 @@ public class OwnerController {
         return "redirect:/pets/" + pet.getCode() + "/edit";
     }
 
+    // ---------- lost and found (their own small forms on the edit page) ----------
+
+    @PostMapping("/pets/{code}/lost")
+    public String markLost(@PathVariable String code, @AuthenticationPrincipal UserDetails principal,
+                           RedirectAttributes redirect) {
+        Pet pet = petService.setLost(code, currentUser.require(principal), true);
+        redirect.addFlashAttribute(LOST_MESSAGE, messages.get("flash.markedLost"));
+        return lostSection(pet.getCode());
+    }
+
+    @PostMapping("/pets/{code}/found")
+    public String markFound(@PathVariable String code, @AuthenticationPrincipal UserDetails principal,
+                            RedirectAttributes redirect) {
+        Pet pet = petService.setLost(code, currentUser.require(principal), false);
+        redirect.addFlashAttribute(LOST_MESSAGE, messages.get("flash.markedFound"));
+        return lostSection(pet.getCode());
+    }
+
+    /** Shown in the lost card, which the page opens scrolled to (like the photo messages). */
+    static final String LOST_MESSAGE = "lostMessage";
+
+    static String lostSection(String code) {
+        return "redirect:/pets/" + code + "/edit#lost";
+    }
+
     // ---------- the pet's photo (its own form, so a photo never needs the other fields) ----------
 
     /** Must match spring.servlet.multipart.max-file-size in application.properties. */

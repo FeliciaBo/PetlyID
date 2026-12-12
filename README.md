@@ -31,6 +31,12 @@ Unlinking or retiring a tag deletes its photo. Unlinking a tag, removing a user 
 an account also clear the pet and contact details, so the next owner never sees the old ones. In the static archive the photo is saved as
 `t/CODE/photo.jpg`, next to its page.
 
+**Lost pets:** on the edit page an owner (or an admin) can press *Anmäl som försvunnet*. The
+public tag page then starts with a red "Anmäld som försvunnen" box with the date, and My pets
+shows a "Försvunnen" chip on the tile. *Hittat! Ta bort anmälan* takes it away again. The date
+is stored in `pet.lost_since` (null = not lost). Unlinking, retiring and deleting an account
+clear it, so a new owner never inherits an old report.
+
 **Privacy and deleting an account:** `/privacy` explains what is stored, why and for how long
 (GDPR). An owner can delete their own account on the Profile page, after a confirm page that
 asks for their password. Unlike admin *Remove user* (which only disables the account), this
