@@ -63,7 +63,7 @@ class SpeciesTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void chosenSpeciesIsSavedAndShownWithItsCharacter() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Bella").param("species", "RABBIT").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
@@ -82,7 +82,7 @@ class SpeciesTest {
         mvc.perform(get("/t/BELLA234"))
                 .andExpect(content().string(containsString("/images/pets/paw.svg")));
 
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Bella").param("species", "OTHER").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
@@ -95,7 +95,7 @@ class SpeciesTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void unknownSpeciesIsRefusedAndNothingIsSaved() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Changed").param("species", "LION").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("form", "species"));

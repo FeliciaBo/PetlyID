@@ -67,12 +67,12 @@ class OptimisticLockingTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void secondPetEditWithOldVersionLoses() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "First").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         commit();
 
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Second").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(STALE)))
@@ -115,7 +115,7 @@ class OptimisticLockingTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void retiringTagWithOldVersionIsRefused() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                 .param("petName", "Changed").param("version", "0"));
         commit();
 
@@ -139,7 +139,7 @@ class OptimisticLockingTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void unlinkingTagWithOldVersionIsRefused() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                 .param("petName", "Changed").param("version", "0"));
         commit();
 

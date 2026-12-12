@@ -1,5 +1,6 @@
 package se.petly.petlyid.pet;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -35,10 +36,15 @@ public class PetForm {
     @Size(max = InputLimits.EMAIL, message = "{error.tooLong}")
     private String contactEmail;
 
+    /** Optional: the owner's home address. */
+    @Size(max = InputLimits.ADDRESS, message = "{error.tooLong}")
+    private String contactAddress;
+
     /** "Show on the tag page" checkboxes. An unticked box sends nothing, which binds as false. */
     private boolean showContactName;
     private boolean showContactPhone;
     private boolean showContactEmail;
+    private boolean showContactAddress;
 
     /** The pet's version when the form was shown; sent back in a hidden field. */
     private Long version;
@@ -57,6 +63,8 @@ public class PetForm {
         f.showContactName = pet.isShowContactName();
         f.showContactPhone = pet.isShowContactPhone();
         f.showContactEmail = pet.isShowContactEmail();
+        f.contactAddress = pet.getContactAddress();
+        f.showContactAddress = pet.isShowContactAddress();
         return f;
     }
 
@@ -72,6 +80,8 @@ public class PetForm {
         pet.setShowContactName(showContactName);
         pet.setShowContactPhone(showContactPhone);
         pet.setShowContactEmail(showContactEmail);
+        pet.setContactAddress(clean(contactAddress));
+        pet.setShowContactAddress(showContactAddress);
     }
 
     private static String clean(String s) {
@@ -108,6 +118,17 @@ public class PetForm {
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
     public boolean isShowContactEmail() { return showContactEmail; }
     public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
+
+    public String getContactAddress() { return contactAddress; }
+    public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
+    public boolean isShowContactAddress() { return showContactAddress; }
+    public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
+
+    /** A phone number or an email is required, so the owner can be reached. The rest is optional. */
+    @AssertTrue(message = "{error.contact.required}")
+    public boolean isPhoneOrEmailGiven() {
+        return clean(contactPhone) != null || clean(contactEmail) != null;
+    }
 
     /** Contact details were entered, but none that lets a finder reach the owner is shown. */
     public boolean isNoContactShown() {

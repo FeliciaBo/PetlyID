@@ -47,6 +47,9 @@
                 <svg th:replace="~{fragments :: icon-phone}"></svg><span th:text="#{tag.call(${pet.publicContactPhone})}">Ring 070-123 45 67</span></a>
             <a class="button secondary block" th:if="${pet.publicContactEmail}" th:href="'mailto:' + ${pet.publicContactEmail}">
                 <svg th:replace="~{fragments :: icon-mail}"></svg><span th:text="#{tag.email(${pet.publicContactEmail})}">Mejla anna@example.se</span></a>
+            <p class="contact-address" th:if="${pet.publicContactAddress}">
+                <span class="hint" th:text="#{tag.address}">Adress</span><br>
+                <span th:text="${pet.publicContactAddress}">Storgatan 1, 123 45 Staden</span></p>
             <p class="muted" th:unless="${pet.hasPublicContact()}" th:text="#{tag.noContact}">Min ägare har inte delat något telefonnummer eller någon e-post här.</p>
         </section>
 

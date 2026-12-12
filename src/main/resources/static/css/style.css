@@ -527,3 +527,4 @@ legend h2 { margin: 0; }
 .success-screen .button + .button { margin-top: .75rem; }
 @keyframes success-pop { from { transform: scale(0); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .success-check { animation: none; } }
+.contact-address { margin: 1rem 0 0; white-space: pre-line; }

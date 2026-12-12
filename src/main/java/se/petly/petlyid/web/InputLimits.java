@@ -38,6 +38,8 @@ public final class InputLimits {
     public static final int CONTACT_NAME = 100;
     /** pet.contact_phone is varchar(50). */
     public static final int PHONE = 50;
+    /** pet.contact_address is varchar(300). */
+    public static final int ADDRESS = 300;
     /** pet.description is varchar(2000). */
     public static final int DESCRIPTION = 2000;
     /** pet.code is varchar(32) (generated codes are 8 characters). */

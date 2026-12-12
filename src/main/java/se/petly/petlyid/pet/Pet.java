@@ -62,6 +62,7 @@ public class Pet implements Persistable<String> {
     private String contactName;
     private String contactPhone;
     private String contactEmail;
+    private String contactAddress;
 
     /** Whether each contact detail is shown on the public tag page and in the static archive. */
     @Column(nullable = false)
@@ -70,6 +71,8 @@ public class Pet implements Persistable<String> {
     private boolean showContactPhone = true;
     @Column(nullable = false)
     private boolean showContactEmail = false; // email is private unless the owner ticks it
+    @Column(nullable = false)
+    private boolean showContactAddress = false; // so is the home address
 
     @Column(nullable = false)
     private Instant createdAt;
@@ -139,9 +142,11 @@ public class Pet implements Persistable<String> {
         contactName = null;
         contactPhone = null;
         contactEmail = null;
+        contactAddress = null;
         showContactName = true;
         showContactPhone = true;
         showContactEmail = false;
+        showContactAddress = false;
         touch();
     }
 
@@ -167,6 +172,7 @@ public class Pet implements Persistable<String> {
     public String getPublicContactName() { return showContactName ? contactName : null; }
     public String getPublicContactPhone() { return showContactPhone ? contactPhone : null; }
     public String getPublicContactEmail() { return showContactEmail ? contactEmail : null; }
+    public String getPublicContactAddress() { return showContactAddress ? contactAddress : null; }
 
     /** True if a finder can see at least one way to reach the owner. */
     public boolean hasPublicContact() {
@@ -198,6 +204,10 @@ public class Pet implements Persistable<String> {
     public void setShowContactName(boolean showContactName) { this.showContactName = showContactName; }
     public boolean isShowContactPhone() { return showContactPhone; }
     public void setShowContactPhone(boolean showContactPhone) { this.showContactPhone = showContactPhone; }
+    public String getContactAddress() { return contactAddress; }
+    public void setContactAddress(String contactAddress) { this.contactAddress = contactAddress; }
+    public boolean isShowContactAddress() { return showContactAddress; }
+    public void setShowContactAddress(boolean showContactAddress) { this.showContactAddress = showContactAddress; }
     public boolean isShowContactEmail() { return showContactEmail; }
     public void setShowContactEmail(boolean showContactEmail) { this.showContactEmail = showContactEmail; }
     public Instant getCreatedAt() { return createdAt; }
