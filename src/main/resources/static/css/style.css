@@ -427,6 +427,16 @@ body:has(.tabbar) { padding-bottom: 4.5rem; }
   .top-only { display: inline; }
 }
 
+/* ---------- footer: contact address, at the bottom of every page ---------- */
+.site-footer {
+  max-width: var(--max-narrow); margin: 0 auto; padding: 1.5rem 2rem 2rem;
+  text-align: center; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere;
+}
+.site-footer span::after { content: " ·"; }
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--pink-ink); }
+@media print { .site-footer { display: none; } }
+
 /* ---------- background picker on the edit page ---------- */
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; margin-bottom: .75rem; }

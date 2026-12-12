@@ -38,6 +38,8 @@ erases their data: the account and its login attempts are deleted, and on each o
 photo and all pet and contact details are cleared. The tags stay in use and can be activated
 again. Admins can't delete themselves, so there is always an admin left. Set `PRIVACY_NAME` and
 `PRIVACY_EMAIL` on Render to show who runs the service and where to send privacy questions.
+Every page (and the static archive) has a footer with the contact address `petly.id.uf@outlook.com`;
+set `CONTACT_EMAIL` to change it.
 
 ## Project layout
 
@@ -116,7 +118,8 @@ Never edit `V1__create_tables.sql` after it has run. Always add a new `V2__`, `V
    | `ADMIN_EMAIL` | your email |
    | `ADMIN_PASSWORD` | a long password |
    | `PRIVACY_NAME` | who runs Petly ID, shown on the privacy page (optional) |
-   | `PRIVACY_EMAIL` | address for privacy questions, shown on the privacy page (optional) |
+   | `PRIVACY_EMAIL` | address for privacy questions, shown on the privacy page (optional, defaults to `CONTACT_EMAIL`) |
+   | `CONTACT_EMAIL` | contact address in the footer of every page (optional, defaults to `petly.id.uf@outlook.com`) |
 
 3. **Settings → Auto-Deploy:** *After CI Checks Pass*. Now every push to `main` runs the
    tests in GitHub Actions, and Render only deploys if they pass.

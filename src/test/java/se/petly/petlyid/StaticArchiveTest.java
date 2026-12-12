@@ -22,6 +22,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -115,6 +116,15 @@ class StaticArchiveTest {
         // the design's font and pictures travel with it, so archive pages look the same
         assertThat(zip).containsKeys("css/fonts/poppins-400.woff2", "images/pets/dog.svg",
                 "images/pets/mascot.svg", "images/favicon.svg");
+    }
+
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void archivePagesShowTheContactAddress() throws Exception {
+        Map<String, String> files = exportZip();
+        for (String path : List.of("index.html", "404.html", "t/BELLA234/index.html", "t/FREE2345/index.html")) {
+            assertThat(files.get(path)).as(path).contains("href=\"mailto:petly.id.uf@outlook.com\"");
+        }
     }
 
     @Test

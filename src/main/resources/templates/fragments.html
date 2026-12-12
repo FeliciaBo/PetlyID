@@ -57,6 +57,13 @@
     </th:block>
 </div>
 
+<!-- Petly ID's contact address (${contactEmail}, from CONTACT_EMAIL), at the bottom of every page.
+     The static archive gets it from ArchiveService. Shows nothing when no address is set. -->
+<footer th:fragment="footer" class="site-footer" th:if="${contactEmail}">
+    <span th:text="#{footer.contact}">Kontakt</span>
+    <a th:href="'mailto:' + ${contactEmail}" th:text="${contactEmail}">petly.id.uf@outlook.com</a>
+</footer>
+
 <div th:fragment="messages">
     <p class="notice" th:if="${message}" th:text="${message}"></p>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>

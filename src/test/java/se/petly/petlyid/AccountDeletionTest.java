@@ -257,8 +257,8 @@ class AccountDeletionTest {
                         containsString("petlyid.github.io"),
                         containsString("7 dagar"),
                         containsString("imy.se"),
-                        // no PRIVACY_EMAIL in tests: falls back to the admin
-                        containsString("kontakta Petly ID:s admin"))));
+                        // no PRIVACY_EMAIL in tests: falls back to the contact address
+                        containsString("mailto:petly.id.uf@outlook.com"))));
     }
 
     @Test
