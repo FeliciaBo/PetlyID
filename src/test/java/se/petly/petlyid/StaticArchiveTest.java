@@ -132,7 +132,8 @@ class StaticArchiveTest {
     void activatedTagShowsPublicInfoOnly() throws Exception {
         String page = exportZip().get("t/BELLA234/index.html");
 
-        assertThat(page).contains("Bella", "Anna", "0701234567", "bella-contact@test.se", "BELLA234");
+        assertThat(page).contains("Bella", "Anna", "0701234567", "bella-contact@test.se");
+        assertThat(page).doesNotContain("BELLA234"); // the tag code is never shown
         assertThat(page).doesNotContain("anna-account@test.se"); // the owner's account email is never public
     }
 
@@ -141,7 +142,7 @@ class StaticArchiveTest {
     void unactivatedTagSaysNotInUse() throws Exception {
         String page = exportZip().get("t/FREE2345/index.html");
 
-        assertThat(page).contains("Den här brickan används inte", "FREE2345");
+        assertThat(page).contains("Den här brickan används inte").doesNotContain("FREE2345");
         assertThat(page).doesNotContain("Aktivera", "/my/claim");
     }
 

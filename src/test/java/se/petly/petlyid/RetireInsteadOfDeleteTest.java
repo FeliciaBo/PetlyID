@@ -18,6 +18,7 @@ import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -46,13 +47,13 @@ class RetireInsteadOfDeleteTest {
     @Autowired PetRepository pets;
     @Autowired EntityManager em;
 
-    Long annaId;
+    UUID annaId;
 
     @BeforeEach
     void setUp() {
         AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        annaId = anna.getId();
+        annaId = anna.getPublicId();
 
         Pet bella = new Pet("BELLA234");
         bella.setPetName("Bella");
@@ -114,7 +115,7 @@ class RetireInsteadOfDeleteTest {
     void conditionalClaimSkipsRetiredTags() {
         retire("FREE2345");
 
-        int claimed = pets.claimIfUnowned("FREE2345", users.findById(annaId).orElseThrow(), Instant.now());
+        int claimed = pets.claimIfUnowned("FREE2345", users.findByPublicId(annaId).orElseThrow(), Instant.now());
 
         assertThat(claimed).isZero();
     }
@@ -149,14 +150,14 @@ class RetireInsteadOfDeleteTest {
                 .andExpect(status().is3xxRedirection());
         commit();
 
-        AppUser anna = users.findById(annaId).orElseThrow(); // row is kept
+        AppUser anna = users.findByPublicId(annaId).orElseThrow(); // row is kept
         assertThat(anna.isEnabled()).isFalse();
         assertThat(pets.findById("BELLA234").orElseThrow().getOwner()).isNull();
     }
 
     @Test
     void disabledUserCannotLogIn() throws Exception {
-        users.findById(annaId).orElseThrow().disable();
+        users.findByPublicId(annaId).orElseThrow().disable();
         commit();
 
         mvc.perform(formLogin("/login").user("anna@test.se").password("secret-password"))
@@ -172,7 +173,7 @@ class RetireInsteadOfDeleteTest {
     @Test
     @WithMockUser(username = "anna@test.se", roles = "OWNER")
     void disabledUserIsRefusedEvenWithAnOpenSession() throws Exception {
-        users.findById(annaId).orElseThrow().disable();
+        users.findByPublicId(annaId).orElseThrow().disable();
         commit();
 
         mvc.perform(get("/my/pets")).andExpect(status().isForbidden());

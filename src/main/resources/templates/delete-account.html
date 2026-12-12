@@ -21,8 +21,7 @@
                 De här brickorna nollställs:</p>
             <ul>
                 <li th:each="p : ${pets}">
-                    <span class="code" th:text="${p.code}">ABCD2345</span>
-                    <span th:text="'· ' + (${p.petName} ?: #{common.noNameYet})">· Bella</span>
+                    <span th:text="${p.petName} ?: #{common.noNameYet}">Bella</span>
                 </li>
             </ul>
             <p th:text="#{deleteAccount.erased}">Varje djurs namn, uppgifter och foto raderas.</p>

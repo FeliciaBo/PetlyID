@@ -9,7 +9,7 @@
 <form class="card" th:action="@{/pets/{c}/edit(c=${pet.code})}" th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{editPet.heading(${pet.petName} ?: #{editPet.yourPet})}">Ändra Bella</h1>
-        <p class="lead small" th:text="#{editPet.lead(${pet.code})}">Bricka ABCD2345 · Uppgifterna nedan visas för alla som skannar brickan.</p>
+        <p class="lead small" th:text="#{editPet.lead}">Uppgifterna nedan visas för alla som skannar brickan.</p>
     </div>
     <div th:replace="~{fragments :: messages}"></div>
     <input type="hidden" th:field="*{version}">

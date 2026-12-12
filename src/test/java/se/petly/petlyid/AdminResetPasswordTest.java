@@ -17,6 +17,7 @@ import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 import se.petly.petlyid.user.TemporaryPasswords;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -56,13 +57,13 @@ class AdminResetPasswordTest {
     @Autowired LoginAttemptService loginAttempts;
     @Autowired EntityManager em;
 
-    Long annaId;
-    Long adminId;
+    UUID annaId;
+    UUID adminId;
 
     @BeforeEach
     void setUp() {
-        annaId = users.save(new AppUser("anna@test.se", encoder.encode(OLD), Role.OWNER)).getId();
-        adminId = users.save(new AppUser("admin@test.se", encoder.encode(OLD), Role.ADMIN)).getId();
+        annaId = users.save(new AppUser("anna@test.se", encoder.encode(OLD), Role.OWNER)).getPublicId();
+        adminId = users.save(new AppUser("admin@test.se", encoder.encode(OLD), Role.ADMIN)).getPublicId();
         commit();
     }
 
@@ -72,7 +73,7 @@ class AdminResetPasswordTest {
     }
 
     private AppUser anna() {
-        return users.findById(annaId).orElseThrow();
+        return users.findByPublicId(annaId).orElseThrow();
     }
 
     /** Runs the reset as the admin and returns the temporary password shown on the done page. */
@@ -80,7 +81,7 @@ class AdminResetPasswordTest {
         MvcResult result = mvc.perform(post("/admin/users/" + annaId + "/reset-password").with(csrf())
                         .with(user("admin@test.se").roles("ADMIN"))
                         .param("version", anna().getVersion().toString()))
-                .andExpect(redirectedUrl("/admin/users/" + annaId + "/reset-password/done"))
+                .andExpect(redirectedUrl("/admin/users/reset-password/done"))
                 .andReturn();
         commit();
         return (String) result.getFlashMap().get("temporaryPassword");
@@ -136,7 +137,7 @@ class AdminResetPasswordTest {
         assertThat(anna().isMustChangePassword()).isTrue();
 
         // Shown on the done page...
-        mvc.perform(get("/admin/users/" + annaId + "/reset-password/done")
+        mvc.perform(get("/admin/users/reset-password/done")
                         .with(user("admin@test.se").roles("ADMIN"))
                         .flashAttr("temporaryPassword", temporary)
                         .flashAttr("resetEmail", "anna@test.se"))
@@ -144,7 +145,7 @@ class AdminResetPasswordTest {
                 .andExpect(header().string("Cache-Control", containsString("no-store")))
                 .andExpect(content().string(allOf(containsString(temporary), containsString("anna@test.se"))));
         // ...but not when the page is opened again
-        mvc.perform(get("/admin/users/" + annaId + "/reset-password/done")
+        mvc.perform(get("/admin/users/reset-password/done")
                         .with(user("admin@test.se").roles("ADMIN")))
                 .andExpect(redirectedUrl("/admin/users"));
     }

@@ -17,6 +17,7 @@ import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -43,13 +44,13 @@ class OptimisticLockingTest {
     @Autowired PetRepository pets;
     @Autowired EntityManager em;
 
-    Long annaId;
+    UUID annaId;
 
     @BeforeEach
     void setUp() {
         AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        annaId = anna.getId();
+        annaId = anna.getPublicId();
 
         Pet bella = new Pet("BELLA234");
         bella.setPetName("Bella");
@@ -95,7 +96,7 @@ class OptimisticLockingTest {
                 .andExpect(flash().attribute("error", containsString(STALE)));
         commit();
 
-        assertThat(users.findById(annaId).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
+        assertThat(users.findByPublicId(annaId).orElseThrow().getRole()).isEqualTo(Role.ADMIN);
     }
 
     @Test
@@ -109,7 +110,7 @@ class OptimisticLockingTest {
                 .andExpect(flash().attribute("error", containsString(STALE)));
         commit();
 
-        assertThat(users.findById(annaId).orElseThrow().isEnabled()).isTrue();
+        assertThat(users.findByPublicId(annaId).orElseThrow().isEnabled()).isTrue();
     }
 
     @Test
@@ -167,7 +168,7 @@ class OptimisticLockingTest {
         pets.save(new Pet("FREE2345"));
         commit();
 
-        pets.claimIfUnowned("FREE2345", users.findById(annaId).orElseThrow(), Instant.now());
+        pets.claimIfUnowned("FREE2345", users.findByPublicId(annaId).orElseThrow(), Instant.now());
 
         assertThat(pets.findById("FREE2345").orElseThrow().getVersion()).isEqualTo(1L);
     }

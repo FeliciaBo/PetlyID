@@ -14,6 +14,7 @@ import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -189,7 +190,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCannotDemoteThemselves() throws Exception {
-        Long myId = users.findByEmailIgnoreCase("admin@test.se").orElseThrow().getId();
+        UUID myId = users.findByEmailIgnoreCase("admin@test.se").orElseThrow().getPublicId();
         mvc.perform(post("/admin/users/" + myId + "/role").with(csrf()).param("role", "OWNER").param("version", "0"))
                 .andExpect(status().isBadRequest());
     }

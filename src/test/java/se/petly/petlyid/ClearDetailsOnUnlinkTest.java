@@ -20,6 +20,7 @@ import se.petly.petlyid.pet.Species;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -49,14 +50,14 @@ class ClearDetailsOnUnlinkTest {
     @Autowired PetPhotoRepository photos;
     @Autowired EntityManager em;
 
-    Long annaId;
+    UUID annaId;
 
     @BeforeEach
     void setUp() {
         AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("bertil@test.se", "{noop}secret-password", Role.OWNER));
         users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        annaId = anna.getId();
+        annaId = anna.getPublicId();
         for (String code : new String[] {"BELLA234", "REXX2345"}) {
             Pet pet = new Pet(code);
             pet.setOwner(anna);
@@ -105,7 +106,7 @@ class ClearDetailsOnUnlinkTest {
                 .andExpect(redirectedUrl("/admin/users"));
         commit();
 
-        assertThat(users.findById(annaId).orElseThrow().isEnabled()).isFalse(); // row still kept
+        assertThat(users.findByPublicId(annaId).orElseThrow().isEnabled()).isFalse(); // row still kept
         assertErased("BELLA234");
         assertErased("REXX2345");
     }
