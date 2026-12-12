@@ -1,5 +1,7 @@
 package se.petly.petlyid.web;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,6 +18,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.savedrequest.RequestCache;
+import org.springframework.security.web.savedrequest.SavedRequest;
+import se.petly.petlyid.language.LanguageLoginHandler;
+import se.petly.petlyid.security.SignIn;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetPhoto;
 import se.petly.petlyid.pet.PetService;
@@ -28,6 +36,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Pages anyone can open without logging in. */
 @Controller
@@ -36,19 +46,25 @@ public class PublicController {
     private final PetService petService;
     private final AppUserRepository users;
     private final PasswordEncoder encoder;
+    private final SignIn signIn;
+    private final LanguageLoginHandler language;
+    /** Where Spring Security keeps the page someone wanted before it sent them to log in. */
+    private final RequestCache requestCache = new HttpSessionRequestCache();
     private final String privacyName;
     private final String privacyEmail;
     /** The start page's QR code. It never changes while the app runs, so it is made once. */
     private final QrCodeService.Svg homeQr;
 
     public PublicController(PetService petService, AppUserRepository users, PasswordEncoder encoder,
-                            QrCodeService qr,
+                            SignIn signIn, LanguageLoginHandler language, QrCodeService qr,
                             @Value("${app.base-url}") String baseUrl,
                             @Value("${app.privacy.name:}") String privacyName,
                             @Value("${app.privacy.email:}") String privacyEmail) {
         this.petService = petService;
         this.users = users;
         this.encoder = encoder;
+        this.signIn = signIn;
+        this.language = language;
         this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
         this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
         // the site's public address (BASE_URL), so scanning it opens this same start page
@@ -109,27 +125,66 @@ public class PublicController {
         return pet.isClaimed() ? "tag" : "tag-unclaimed";
     }
 
+    /**
+     * When the visitor was on their way to activate a tag ("I already have an account" on a
+     * scanned tag's page), the page says so, and its "Create an account" link carries the
+     * tag on, so a new owner doesn't lose it.
+     */
     @GetMapping("/login")
-    public String login(Authentication auth) {
-        return isLoggedIn(auth) ? "redirect:/my/pets" : "login";
+    public String login(Authentication auth, HttpServletRequest request, HttpServletResponse response,
+                        Model model) {
+        if (isLoggedIn(auth)) {
+            return "redirect:/my/pets";
+        }
+        model.addAttribute("tag", tagBeingActivated(request, response));
+        return "login";
     }
+
+    /** The code in /my/claim/CODE, if that is the page that sent them to log in. */
+    private String tagBeingActivated(HttpServletRequest request, HttpServletResponse response) {
+        SavedRequest saved = requestCache.getRequest(request, response);
+        if (saved == null) {
+            return null;
+        }
+        Matcher m = CLAIM_URL.matcher(saved.getRedirectUrl());
+        return m.find() ? tagCode(m.group(1)) : null;
+    }
+
+    private static final Pattern CLAIM_URL = Pattern.compile("/my/claim/([A-Za-z0-9]+)(?:[?#].*)?$");
 
     private static boolean isLoggedIn(Authentication auth) {
         return auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
     }
 
     @GetMapping("/register")
-    public String registerForm(Model model) {
-        model.addAttribute("form", new RegisterForm());
+    public String registerForm(@RequestParam(required = false) String tag, Model model) {
+        RegisterForm form = new RegisterForm();
+        form.setTag(tagCode(tag));
+        model.addAttribute("form", form);
         return "register";
+    }
+
+    /**
+     * A tag code from a link, or null. Only the shape of a code is let through (8 letters and
+     * digits), so it can't be used to send anyone to another site after registering.
+     */
+    static String tagCode(String tag) {
+        String code = PetService.normalize(tag);
+        return code.matches("[A-Z0-9]{8}") ? code : null;
     }
 
     /** Keys in messages.properties; th:errors on the page shows the text. */
     private static final String EMAIL_TAKEN = "error.email.taken";
 
-    /** Anyone can create an owner account. Admins are only made by other admins. */
+    /**
+     * Anyone can create an owner account. Admins are only made by other admins.
+     * The new owner is logged in at once and goes on with what they came for: activating the
+     * tag they scanned, else My pets.
+     */
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result) {
+    public String register(@Valid @ModelAttribute("form") RegisterForm form, BindingResult result,
+                           HttpServletRequest request, HttpServletResponse response) {
+        form.setTag(tagCode(form.getTag()));
         if (!Objects.equals(form.getPassword(), form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "error.password.mismatch");
         }
@@ -152,6 +207,22 @@ public class PublicController {
             result.rejectValue("email", EMAIL_TAKEN);
             return "register";
         }
-        return "redirect:/login?registered";
+        signIn.newAccount(email, request, response);
+        language.applyLanguage(request, response, email);
+        return "redirect:" + afterRegister(form.getTag(), request, response);
+    }
+
+    /** The tag they came to activate, else the page the login form would have gone back to. */
+    private String afterRegister(String tag, HttpServletRequest request, HttpServletResponse response) {
+        if (tag != null) {
+            requestCache.removeRequest(request, response);
+            return "/my/claim/" + tag;
+        }
+        SavedRequest saved = requestCache.getRequest(request, response);
+        if (saved != null) {
+            requestCache.removeRequest(request, response);
+            return saved.getRedirectUrl(); // a page on this site that sent them to log in
+        }
+        return "/my/pets";
     }
 }

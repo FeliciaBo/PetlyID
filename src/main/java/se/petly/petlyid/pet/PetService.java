@@ -133,6 +133,20 @@ public class PetService {
         return pet;
     }
 
+    /**
+     * Activates the tag for this user and gives the pet its name and species, in one
+     * transaction: if the tag turns out to be taken, nothing is saved.
+     */
+    public Pet claimAsNewPet(String code, AppUser user, NewPetForm form) {
+        boolean wasFree = !get(code).isClaimed();
+        Pet pet = claim(code, user); // throws if someone else got it first
+        if (wasFree) { // a second press of the button must not rename a pet already set up
+            pet.setPetName(form.getPetName().trim());
+            pet.setSpecies(form.getSpecies());
+        }
+        return pet; // saved automatically when the transaction ends
+    }
+
     // ---------- admin only (checked by SecurityConfig for /admin/**) ----------
 
     /**

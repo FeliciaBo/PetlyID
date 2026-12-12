@@ -134,7 +134,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCanActivateNewTag() throws Exception {
-        mvc.perform(post("/my/claim/FREE2345").with(csrf()))
+        mvc.perform(post("/my/claim/FREE2345").with(csrf()).param("petName", "Rex"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("FREE2345").orElseThrow().getOwner().getEmail()).isEqualTo("owner@test.se");
     }
@@ -142,7 +142,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCannotTakeSomeoneElsesTag() throws Exception {
-        mvc.perform(post("/my/claim/REX23456").with(csrf()))
+        mvc.perform(post("/my/claim/REX23456").with(csrf()).param("petName", "Mine"))
                 .andExpect(status().isConflict());
     }
 
