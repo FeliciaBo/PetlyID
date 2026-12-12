@@ -17,6 +17,7 @@ import se.petly.petlyid.security.LoginAttemptRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -202,7 +203,7 @@ class SecurityHardeningTest {
         mvc.perform(get("/admin").session(secondAdmin)).andExpect(status().isOk());
 
         MockHttpSession boss = logIn("boss@test.se");
-        mvc.perform(post("/admin/users/" + second.getId() + "/role").session(boss).with(csrf())
+        mvc.perform(post("/admin/users/" + second.getPublicId() + "/role").session(boss).with(csrf())
                         .param("role", "OWNER").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
 
@@ -215,7 +216,7 @@ class SecurityHardeningTest {
     void resettingAPasswordSignsTheUserOut() throws Exception {
         MockHttpSession anna = logIn("anna@test.se");
         MockHttpSession boss = logIn("boss@test.se");
-        Long annaId = users.findByEmailIgnoreCase("anna@test.se").orElseThrow().getId();
+        UUID annaId = users.findByEmailIgnoreCase("anna@test.se").orElseThrow().getPublicId();
 
         mvc.perform(post("/admin/users/" + annaId + "/reset-password").session(boss).with(csrf())
                         .param("version", "0"))

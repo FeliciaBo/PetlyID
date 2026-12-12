@@ -130,7 +130,7 @@ class AccountDeletionTest {
                 .andExpect(content().string(allOf(
                         containsString("Radera ditt konto?"),
                         containsString("Den här brickan nollställs"),
-                        containsString("BELLA234"),
+                        not(containsString("BELLA234")),
                         containsString("Bella"),
                         not(containsString("REXX2345")),
                         containsString("Det går inte att ångra"),

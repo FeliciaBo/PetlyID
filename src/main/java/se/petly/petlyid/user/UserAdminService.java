@@ -13,6 +13,7 @@ import se.petly.petlyid.security.LoginAttemptService;
 import se.petly.petlyid.security.UserSessions;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Admin actions on users. An admin can never change or remove their own account,
@@ -41,7 +42,7 @@ public class UserAdminService {
     }
 
     /** Throws OptimisticLockingFailureException if the user changed since the admin page was shown. */
-    public void changeRole(Long userId, Role role, Long version, AppUser actingAdmin) {
+    public void changeRole(UUID userId, Role role, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't change your own role");
@@ -57,7 +58,7 @@ public class UserAdminService {
      * "not activated" again, with the pet and contact details and photos cleared so whoever
      * activates a tag next sees nothing of this user. The user row is kept, never deleted.
      */
-    public void disable(Long userId, Long version, AppUser actingAdmin) {
+    public void disable(UUID userId, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't remove yourself");
@@ -76,7 +77,7 @@ public class UserAdminService {
      * admin can pass it on. Only the hash is stored. The user must change it at their next
      * login. An admin can't reset their own password this way (they use Profile).
      */
-    public String resetPassword(Long userId, Long version, AppUser actingAdmin) {
+    public String resetPassword(UUID userId, Long version, AppUser actingAdmin) {
         AppUser user = find(userId);
         if (user.getId().equals(actingAdmin.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
@@ -102,8 +103,9 @@ public class UserAdminService {
         }
     }
 
-    private AppUser find(Long id) {
-        return users.findById(id)
+    /** Users are looked up by their public id, the one in admin links. */
+    private AppUser find(UUID publicId) {
+        return users.findByPublicId(publicId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 }
