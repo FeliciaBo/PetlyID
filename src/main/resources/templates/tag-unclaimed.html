@@ -9,7 +9,6 @@
     <!-- Static archive: the app is gone, so the tag can't be activated any more -->
     <h1 th:text="#{tagUnclaimed.archiveHeading}">Den här brickan används inte</h1>
     <p th:text="#{tagUnclaimed.archiveText}">Den här Petly ID-brickan kopplades aldrig till något djur.</p>
-    <p class="muted small" th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</p>
 </main>
 
 <main class="card simple" th:unless="${archive}">
@@ -23,7 +22,6 @@
         <h2 th:text="#{tagUnclaimed.foundHeading}">Har du hittat ett djur?</h2>
         <p th:text="#{tagUnclaimed.foundText}">Ägaren har inte aktiverat den här brickan än.</p>
     </section>
-    <p class="muted small" th:text="#{common.tagCode(${pet.code})}">Bricka ABCD2345</p>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>

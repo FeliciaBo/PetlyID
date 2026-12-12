@@ -11,7 +11,7 @@
     </div>
 
     <form th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}" method="post">
-        <h1 th:text="#{claim.heading(${pet.code})}">Aktivera bricka ABCD2345?</h1>
+        <h1 th:text="#{claim.heading}">Aktivera brickan?</h1>
         <p th:text="#{claim.text}">Brickan kopplas till ditt konto.</p>
         <button type="submit" th:text="#{claim.confirm}">Ja, aktivera den</button>
         <a class="button secondary" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
