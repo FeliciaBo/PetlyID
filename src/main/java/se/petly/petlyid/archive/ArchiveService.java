@@ -1,6 +1,7 @@
 package se.petly.petlyid.archive;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.data.domain.PageRequest;
@@ -52,13 +53,17 @@ public class ArchiveService {
     private final PetPhotoRepository photos;
     private final ITemplateEngine templates;
     private final EntityManager entityManager;
+    /** Shown in the footer of every archive page, so finders can still reach Petly ID. */
+    private final String contactEmail;
 
     public ArchiveService(PetRepository pets, PetPhotoRepository photos,
-                          ITemplateEngine templates, EntityManager entityManager) {
+                          ITemplateEngine templates, EntityManager entityManager,
+                          @Value("${app.contact.email:}") String contactEmail) {
         this.pets = pets;
         this.photos = photos;
         this.templates = templates;
         this.entityManager = entityManager;
+        this.contactEmail = contactEmail.isBlank() ? null : contactEmail.trim();
     }
 
     /**
@@ -107,6 +112,7 @@ public class ArchiveService {
         Context context = new Context(SWEDISH);
         context.setVariable("archive", true);
         context.setVariable("root", root);
+        context.setVariable("contactEmail", contactEmail);
         context.setVariables(variables);
         return templates.process(template, context);
     }
