@@ -190,7 +190,11 @@ p { margin: 0 0 1rem; }
 .lost-panel button { margin-top: .5rem; }
 
 /* My pets: "Lost" on the tile (white on --danger is 6.6:1) */
-.chip.lost { align-self: flex-start; background: var(--danger); color: #ffffff; }
+.chip.lost {
+  align-self: flex-start; display: inline-flex; align-items: center; margin: .3rem 0 .2rem;
+  /* more room on top than below: the font sits high in its line, so this centres the letters */
+  padding: .47rem .75rem .19rem; line-height: 1; background: var(--danger); color: #ffffff;
+}
 
 /* ---------- start page: a QR code in a pink circle ---------- */
 .intro { max-width: var(--max-narrow); margin: 0 auto; padding: clamp(3rem, 12vh, 7rem) 2.5rem 3rem; text-align: center; }
