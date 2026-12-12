@@ -132,7 +132,8 @@ class ClearDetailsOnUnlinkTest {
                 .andExpect(redirectedUrl("/admin/users"));
         commit();
 
-        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER")));
+        mvc.perform(post("/my/claim/BELLA234").with(csrf()).with(user("bertil@test.se").roles("OWNER"))
+                .param("petName", "Pixel"));
         commit();
 
         mvc.perform(get("/pets/BELLA234/edit").with(user("bertil@test.se").roles("OWNER")))

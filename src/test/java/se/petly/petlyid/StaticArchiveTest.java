@@ -186,7 +186,8 @@ class StaticArchiveTest {
     @Test
     void liveUnactivatedTagStillOffersActivation() throws Exception {
         mvc.perform(get("/t/FREE2345"))
-                .andExpect(content().string(containsString("Aktivera brickan")));
+                .andExpect(content().string(containsString("Aktivera brickan")))
+                .andExpect(content().string(containsString("/t/FREE2345/setup")));
     }
 
     // ---------- helpers ----------

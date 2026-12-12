@@ -7,8 +7,10 @@
 <form class="card simple" th:action="@{/register}" th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{register.title}">Skapa konto</h1>
-        <p class="lead" th:text="#{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
+        <p class="lead" th:text="*{tag} ? #{register.leadTag} : #{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
     </div>
+    <!--/* The scanned tag (from its page): after the account is made, its activation comes next. */-->
+    <input type="hidden" th:field="*{tag}">
 
     <label><th:block th:text="#{register.email}">E-post</th:block>
         <input th:field="*{email}" type="email" required maxlength="255" autocomplete="email">
@@ -32,7 +34,7 @@
     </div>
 
     <button type="submit" class="block big" th:text="#{register.submit}">Skapa konto</button>
-    <p class="small switch"><th:block th:text="#{register.haveOne}">Har du redan ett konto?</th:block> <a th:href="@{/login}" th:text="#{register.login}">Logga in</a></p>
+    <p class="small switch"><th:block th:text="#{register.haveOne}">Har du redan ett konto?</th:block> <a th:href="*{tag} ? @{/my/claim/{c}(c=*{tag})} : @{/login}" th:text="#{register.login}">Logga in</a></p>
     <p class="small switch muted"><th:block th:text="#{register.privacy}">Så hanterar vi dina uppgifter:</th:block> <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>

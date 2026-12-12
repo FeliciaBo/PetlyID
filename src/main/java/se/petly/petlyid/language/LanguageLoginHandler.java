@@ -31,14 +31,18 @@ public class LanguageLoginHandler extends SavedRequestAwareAuthenticationSuccess
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws ServletException, IOException {
-        String saved = users.findByEmailIgnoreCase(authentication.getName())
+        applyLanguage(request, response, authentication.getName());
+        super.onAuthenticationSuccess(request, response, authentication);
+    }
+
+    /** The language part of logging in. Also used when a new account is logged in straight away. */
+    public void applyLanguage(HttpServletRequest request, HttpServletResponse response, String email) {
+        String saved = users.findByEmailIgnoreCase(email)
                 .map(AppUser::getLanguage).orElse(null);
         if (saved != null) {
             localeResolver.remember(request, response, UserLocaleResolver.fromCode(saved));
         } else if (UserLocaleResolver.hasCookie(request)) {
-            users.updateLanguage(authentication.getName(),
-                    localeResolver.resolveLocale(request).getLanguage());
+            users.updateLanguage(email, localeResolver.resolveLocale(request).getLanguage());
         }
-        super.onAuthenticationSuccess(request, response, authentication);
     }
 }

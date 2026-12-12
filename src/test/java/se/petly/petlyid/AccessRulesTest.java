@@ -85,7 +85,7 @@ class AccessRulesTest {
 
     @Test
     void visitorCannotEditAnything() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("petName", "Hacked"))
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("petName", "Hacked"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella");
     }
@@ -100,7 +100,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCanEditOwnPet() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("petName", "Bella Updated").param("version", "0"))
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("petName", "Bella Updated").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella Updated");
     }
@@ -108,7 +108,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCannotEditSomeoneElsesPet() throws Exception {
-        mvc.perform(post("/pets/REX23456/edit").with(csrf()).param("petName", "Hacked"))
+        mvc.perform(post("/pets/REX23456/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("petName", "Hacked"))
                 .andExpect(status().isForbidden());
     }
 
@@ -121,7 +121,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void postWithoutCsrfTokenIsRejected() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").param("petName", "Hacked"))
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").param("petName", "Hacked"))
                 .andExpect(status().isForbidden());
         assertThat(pets.findById("BELLA234").orElseThrow().getPetName()).isEqualTo("Bella");
     }
@@ -135,7 +135,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCanActivateNewTag() throws Exception {
-        mvc.perform(post("/my/claim/FREE2345").with(csrf()))
+        mvc.perform(post("/my/claim/FREE2345").with(csrf()).param("petName", "Rex"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("FREE2345").orElseThrow().getOwner().getEmail()).isEqualTo("owner@test.se");
     }
@@ -143,7 +143,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void ownerCannotTakeSomeoneElsesTag() throws Exception {
-        mvc.perform(post("/my/claim/REX23456").with(csrf()))
+        mvc.perform(post("/my/claim/REX23456").with(csrf()).param("petName", "Mine"))
                 .andExpect(status().isConflict());
     }
 
@@ -152,7 +152,7 @@ class AccessRulesTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void adminCanEditAnyPet() throws Exception {
-        mvc.perform(post("/pets/REX23456/edit").with(csrf()).param("petName", "Rex Updated").param("version", "0"))
+        mvc.perform(post("/pets/REX23456/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("petName", "Rex Updated").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         assertThat(pets.findById("REX23456").orElseThrow().getPetName()).isEqualTo("Rex Updated");
     }

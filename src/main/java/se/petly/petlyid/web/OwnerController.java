@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import se.petly.petlyid.pet.InvalidPhotoException;
+import se.petly.petlyid.pet.NewPetForm;
 import se.petly.petlyid.pet.Pet;
 import se.petly.petlyid.pet.PetForm;
 import se.petly.petlyid.pet.PetRepository;
@@ -99,9 +100,14 @@ public class OwnerController {
         return "redirect:/my/claim/" + normalized;
     }
 
+    /**
+     * The one step for a new tag: "What is your pet called?" with name and species, and the
+     * button that activates the tag. Reached by scanning on the Add a pet page, or from a
+     * scanned tag's page (via login or registration).
+     */
     @GetMapping("/my/claim/{code}")
-    public String claimConfirm(@PathVariable String code,
-                               @AuthenticationPrincipal UserDetails principal, Model model) {
+    public String claimForm(@PathVariable String code,
+                            @AuthenticationPrincipal UserDetails principal, Model model) {
         AppUser me = currentUser.require(principal);
         Pet pet = petService.get(code);
         if (pet.isRetired()) {
@@ -110,17 +116,47 @@ public class OwnerController {
         if (pet.isClaimed() && pet.getOwner().getId().equals(me.getId())) {
             return "redirect:/pets/" + pet.getCode() + "/edit";
         }
+        model.addAttribute("form", new NewPetForm());
+        return claimPage(pet, model);
+    }
+
+    private String claimPage(Pet pet, Model model) {
         model.addAttribute("pet", pet);
         model.addAttribute("takenByOther", pet.isClaimed());
         return "claim";
     }
 
     @PostMapping("/my/claim/{code}")
-    public String claim(@PathVariable String code, @AuthenticationPrincipal UserDetails principal,
-                        RedirectAttributes redirect) {
-        Pet pet = petService.claim(code, currentUser.require(principal));
-        redirect.addFlashAttribute("message", messages.get("flash.tagActivated"));
-        return "redirect:/pets/" + pet.getCode() + "/edit";
+    public String claim(@PathVariable String code,
+                        @Valid @ModelAttribute("form") NewPetForm form, BindingResult result,
+                        @AuthenticationPrincipal UserDetails principal,
+                        Model model, RedirectAttributes redirect) {
+        AppUser me = currentUser.require(principal);
+        if (result.hasErrors()) {
+            Pet pet = petService.get(code);
+            if (!pet.isClaimed() && !pet.isRetired()) {
+                return claimPage(pet, model); // e.g. no name: ask again
+            }
+            // Taken or retired meanwhile: claim() says so (or it was already theirs)
+            return "redirect:/pets/" + petService.claim(code, me).getCode() + "/edit";
+        }
+        Pet pet = petService.claimAsNewPet(code, me, form);
+        return "redirect:/my/added/" + pet.getCode();
+    }
+
+    /** The big "done" screen after a new tag: add the rest of the details, or back to My pets. */
+    @GetMapping("/my/added/{code}")
+    public String added(@PathVariable String code, @AuthenticationPrincipal UserDetails principal, Model model) {
+        Pet pet = petService.getEditable(code, currentUser.require(principal));
+        String name = pet.getPetName() == null ? messages.get("editPet.yourPet") : pet.getPetName();
+        model.addAttribute("pet", pet);
+        model.addAttribute("heading", messages.get("added.heading", name));
+        model.addAttribute("text", messages.get("added.text", name));
+        model.addAttribute("primaryLabel", messages.get("added.addDetails"));
+        model.addAttribute("primaryHref", "/pets/" + pet.getCode() + "/edit");
+        model.addAttribute("secondaryLabel", messages.get("added.home"));
+        model.addAttribute("secondaryHref", "/my/pets");
+        return "success";
     }
 
     /** The species dropdown on the edit page. */

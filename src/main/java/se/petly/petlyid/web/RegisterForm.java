@@ -18,6 +18,11 @@ public class RegisterForm {
     @Size(max = InputLimits.PASSWORD_MAX, message = "{error.password.mismatch}")
     private String confirmPassword;
 
+    /** The tag being activated, when the visitor came from a scanned tag (hidden field). */
+    private String tag;
+
+    public String getTag() { return tag; }
+    public void setTag(String tag) { this.tag = tag; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getPassword() { return password; }

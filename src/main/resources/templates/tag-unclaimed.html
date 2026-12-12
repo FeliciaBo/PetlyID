@@ -16,8 +16,8 @@
         <h1 th:text="#{tagUnclaimed.heading}">Den här brickan är inte aktiverad än</h1>
         <p class="lead" th:text="#{tagUnclaimed.lead}">Är det här ditt djurs nya bricka?</p>
     </div>
-    <a class="button block big" th:href="@{/my/claim/{c}(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
-    <p class="muted small" th:text="#{tagUnclaimed.loginFirst}">Du får logga in eller skapa ett konto först.</p>
+    <!--/* Visitors go on to "create an account or log in"; logged-in owners straight to naming the pet. */-->
+    <a class="button block big" th:href="@{/t/{c}/setup(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
     <section class="section">
         <h2 th:text="#{tagUnclaimed.foundHeading}">Har du hittat ett djur?</h2>
         <p th:text="#{tagUnclaimed.foundText}">Ägaren har inte aktiverat den här brickan än.</p>

@@ -1,5 +1,6 @@
-// "Scan the tag" on the Add a pet page: opens the phone's back camera in the page, reads the QR
-// code on the tag and sends its code to the normal form, so the owner doesn't have to type it.
+// "Scan the tag" on the Add a pet page: opens the phone's back camera in the page (at once for
+// owners), reads the QR code on the tag and sends its code to the normal form, so the owner
+// doesn't have to type it.
 // Admins also get a typed-code field as the fallback (no camera, camera blocked, or a worn tag).
 // Owners only scan: the page tells them to use the phone's camera app if this doesn't work.
 // Uses the browser's built-in BarcodeDetector where there is one (Chrome on Android),
@@ -127,6 +128,10 @@
     }
 
     openButton.addEventListener('click', start);
+    // Owners came here to scan, so the camera opens without an extra tap. (Admins can also
+    // type the code, so for them it waits for the button.) If the camera can't start, the
+    // page says why, just as after a tap.
+    if (openButton.dataset.autostart === 'true') start();
     closeButton.addEventListener('click', stop);
     // Leaving the page (or switching app) turns the camera off.
     document.addEventListener('visibilitychange', function () { if (document.hidden && running) stop(); });

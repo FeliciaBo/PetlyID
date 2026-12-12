@@ -70,6 +70,6 @@ class RegisterDuplicateEmailTest {
                         .param("password", "a-good-password")
                         .param("confirmPassword", "a-good-password"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?registered"));
+                .andExpect(redirectedUrl("/my/pets")); // logged in straight away
     }
 }

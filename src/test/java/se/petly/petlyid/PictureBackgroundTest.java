@@ -69,7 +69,7 @@ class PictureBackgroundTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void chosenBackgroundIsSavedAndShown() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Bella").param("background", "PLUM").param("version", "0"))
                 .andExpect(status().is3xxRedirection());
         em.flush();
@@ -83,7 +83,7 @@ class PictureBackgroundTest {
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void unknownBackgroundIsRefused() throws Exception {
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf())
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf())
                         .param("petName", "Bella").param("background", "<script>").param("version", "0"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Välj en av bakgrunderna")));

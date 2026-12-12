@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- A big "it's done" screen, e.g. after a new tag is activated. The controller gives the
+     heading, the text and the two buttons (main action first, then the way back). -->
+<head th:replace="~{fragments :: head(${heading})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="intro success-screen">
+    <div class="success-picture">
+        <div class="pet-picture" th:classappend="${pet.background.cssClass}">
+            <img class="character" alt="" th:src="@{/images/pets/{c}.svg(c=${pet.character})}">
+        </div>
+        <span class="success-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </span>
+    </div>
+    <h1 th:text="${heading}">Hurra, Bella är tillagd!</h1>
+    <p class="lead" th:text="${text}">Brickan är aktiverad.</p>
+    <a class="button block big" th:href="${primaryHref}" th:text="${primaryLabel}">Lägg till uppgifter</a>
+    <a class="button secondary block" th:href="${secondaryHref}" th:text="${secondaryLabel}">Till startsidan</a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

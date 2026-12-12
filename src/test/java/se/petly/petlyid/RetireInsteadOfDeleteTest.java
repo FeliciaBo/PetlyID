@@ -105,7 +105,7 @@ class RetireInsteadOfDeleteTest {
     void retiredTagCannotBeActivated() throws Exception {
         retire("FREE2345");
 
-        mvc.perform(post("/my/claim/FREE2345").with(csrf()))
+        mvc.perform(post("/my/claim/FREE2345").with(csrf()).param("petName", "Rex"))
                 .andExpect(status().isGone());
         commit();
         assertThat(pets.findById("FREE2345").orElseThrow().getOwner()).isNull();

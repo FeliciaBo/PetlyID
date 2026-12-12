@@ -57,6 +57,7 @@
 
     <div class="panel">
         <h2 th:text="#{editPet.contact}">Kontakt</h2>
+        <p class="hint" th:text="#{editPet.contactRequired}">Fyll i minst telefonnummer eller e-post.</p>
         <p class="hint" th:text="#{editPet.contactHint}">Bocka ur ”Visa på djurets sida” för att hålla en uppgift privat.</p>
         <label><th:block th:text="#{editPet.contactName}">Namn</th:block> <input th:field="*{contactName}" maxlength="100">
             <span class="field-error" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}"></span>
@@ -71,6 +72,12 @@
             <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
         </label>
         <label class="check"><input type="checkbox" th:field="*{showContactEmail}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
+        <p class="field-error" id="contact-required" role="alert" th:if="${#fields.hasErrors('phoneOrEmailGiven')}" th:errors="*{phoneOrEmailGiven}">Fyll i telefonnummer eller e-post</p>
+        <label><th:block th:text="#{editPet.address}">Adress</th:block> <span class="hint" th:text="#{editPet.optional}">Frivilligt</span>
+            <textarea th:field="*{contactAddress}" rows="2" maxlength="300" autocomplete="street-address"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('contactAddress')}" th:errors="*{contactAddress}"></span>
+        </label>
+        <label class="check"><input type="checkbox" th:field="*{showContactAddress}"> <th:block th:text="#{editPet.showOnTag}">Visa på djurets sida</th:block></label>
         <p class="notice error" th:if="*{noContactShown}" th:text="#{editPet.noContact}">
             Både din telefon och din e-post är dolda.</p>
     </div>
@@ -94,7 +101,7 @@
     <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
     <p class="notice error" th:if="${param.photoExpired != null}" th:text="#{editPet.photoExpired}">
         Sidan hade varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
-    <p class="notice" th:if="${photoMessage}" th:text="${photoMessage}"></p>
+    <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
     <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
     <div class="photo-row">
         <div class="pet-picture" th:classappend="${pet.background.cssClass}">

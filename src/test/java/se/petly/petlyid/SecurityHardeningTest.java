@@ -112,7 +112,7 @@ class SecurityHardeningTest {
     void lineBreaksCountAsOneCharacterLikeInTheBrowser() throws Exception {
         // 1000 lines of one letter: 1999 characters in the browser, 2998 if \r\n counted as 2
         String text = String.join("\r\n", java.util.Collections.nCopies(1000, "a"));
-        mvc.perform(post("/pets/BELLA234/edit").with(csrf()).param("version", "0")
+        mvc.perform(post("/pets/BELLA234/edit").param("contactPhone", "070-123 45 67").with(csrf()).param("version", "0")
                         .param("petName", "Bella").param("description", text))
                 .andExpect(status().is3xxRedirection());
     }

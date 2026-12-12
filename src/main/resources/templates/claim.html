@@ -1,22 +1,39 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- A new tag's only step: name the pet and activate. Contact, photo and the rest come on
+     the edit page right after. -->
 <head th:replace="~{fragments :: head(#{claim.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
-<main class="card simple">
-    <div th:if="${takenByOther}">
-        <h1 th:text="#{claim.takenHeading}">Redan aktiverad</h1>
-        <p th:text="#{claim.takenText}">Den här brickan tillhör ett annat konto.</p>
-    </div>
-
-    <form th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}" method="post">
-        <h1 th:text="#{claim.heading}">Aktivera brickan?</h1>
-        <p th:text="#{claim.text}">Brickan kopplas till ditt konto.</p>
-        <button type="submit" th:text="#{claim.confirm}">Ja, aktivera den</button>
-        <a class="button secondary" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
-    </form>
+<main class="card simple" th:if="${takenByOther}">
+    <h1 th:text="#{claim.takenHeading}">Redan aktiverad</h1>
+    <p th:text="#{claim.takenText}">Den här brickan tillhör ett annat konto.</p>
+    <a class="button secondary block" th:href="@{/my/pets}" th:text="#{editPet.myPets}">Mina djur</a>
 </main>
+
+<form class="card simple" th:unless="${takenByOther}" th:action="@{/my/claim/{c}(c=${pet.code})}"
+      th:object="${form}" method="post">
+    <div class="page-head">
+        <h1 th:text="#{claim.heading}">Vad heter ditt djur?</h1>
+        <p class="lead small" th:text="#{claim.text}">Din nya bricka är redo att aktiveras.</p>
+    </div>
+    <label><th:block th:text="#{editPet.name}">Namn</th:block>
+        <input th:field="*{petName}" required maxlength="100" autocomplete="off" autofocus
+               th:attr="aria-invalid=${#fields.hasErrors('petName')} ? 'true' : null">
+        <span class="field-error" th:if="${#fields.hasErrors('petName')}" th:errors="*{petName}"></span>
+    </label>
+    <label><th:block th:text="#{editPet.species}">Djurslag</th:block>
+        <select th:field="*{species}">
+            <option value="" th:text="#{editPet.choose}">Välj…</option>
+            <option th:each="s : ${speciesOptions}" th:value="${s}" th:text="#{${s.messageKey}}">Hund</option>
+        </select>
+        <span class="field-error" th:if="${#fields.hasErrors('species')}" th:text="#{editPet.speciesError}">Välj ett av alternativen</span>
+    </label>
+    <button type="submit" class="block big" th:text="#{claim.confirm}">Aktivera brickan</button>
+    <p class="muted small" th:text="#{claim.next}">Sedan lägger du till kontaktuppgifter och ett foto.</p>
+    <a class="button secondary block" th:href="@{/my/pets}" th:text="#{common.cancel}">Avbryt</a>
+</form>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

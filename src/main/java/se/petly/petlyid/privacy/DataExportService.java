@@ -75,6 +75,8 @@ public class DataExportService {
             tag.put("showContactPhone", pet.isShowContactPhone());
             tag.put("contactEmail", pet.getContactEmail());
             tag.put("showContactEmail", pet.isShowContactEmail());
+            tag.put("contactAddress", pet.getContactAddress());
+            tag.put("showContactAddress", pet.isShowContactAddress());
             tag.put("photo", photoFile);
             tag.put("photoUploadedAt", photo.map(p -> text(p.getUploadedAt())).orElse(null));
             tag.put("createdAt", text(pet.getCreatedAt()));
