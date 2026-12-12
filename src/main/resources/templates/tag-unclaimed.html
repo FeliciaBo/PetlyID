@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- Shown when someone scans a tag nobody has activated yet. -->
 <head th:replace="~{fragments :: head(${archive} ? #{tagUnclaimed.archiveTitle} : #{tagUnclaimed.title})}"></head>
 <body>
@@ -17,13 +17,8 @@
         <h1 th:text="#{tagUnclaimed.heading}">Den här brickan är inte aktiverad än</h1>
         <p class="lead" th:text="#{tagUnclaimed.lead}">Är det här ditt djurs nya bricka?</p>
     </div>
-    <!--/* Logged in: straight to naming the pet. Visitors are most likely new owners, so
-         creating an account comes first; both ways lead on to activating this tag. */-->
-    <a sec:authorize="isAuthenticated()" class="button block big" th:href="@{/my/claim/{c}(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
-    <th:block sec:authorize="!isAuthenticated()">
-        <a class="button block big" th:href="@{/register(tag=${pet.code})}" th:text="#{tagUnclaimed.createAndActivate}">Skapa konto och aktivera</a>
-        <a class="button secondary block" th:href="@{/my/claim/{c}(c=${pet.code})}" th:text="#{tagUnclaimed.haveAccount}">Jag har redan ett konto</a>
-    </th:block>
+    <!--/* Visitors go on to "create an account or log in"; logged-in owners straight to naming the pet. */-->
+    <a class="button block big" th:href="@{/t/{c}/setup(c=${pet.code})}" th:text="#{tagUnclaimed.activate}">Aktivera brickan</a>
     <section class="section">
         <h2 th:text="#{tagUnclaimed.foundHeading}">Har du hittat ett djur?</h2>
         <p th:text="#{tagUnclaimed.foundText}">Ägaren har inte aktiverat den här brickan än.</p>

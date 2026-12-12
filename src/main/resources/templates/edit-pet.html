@@ -94,7 +94,7 @@
     <h2 th:text="#{editPet.photoHeading}">Foto på djurets sida</h2>
     <p class="notice error" th:if="${param.photoExpired != null}" th:text="#{editPet.photoExpired}">
         Sidan hade varit öppen för länge, så fotot sparades inte. Välj det igen.</p>
-    <p class="notice" th:if="${photoMessage}" th:text="${photoMessage}"></p>
+    <p class="notice success" th:if="${photoMessage}" th:text="${photoMessage}"></p>
     <p class="notice error" th:if="${photoError}" th:text="${photoError}"></p>
     <div class="photo-row">
         <div class="pet-picture" th:classappend="${pet.background.cssClass}">

@@ -65,7 +65,7 @@
 </footer>
 
 <div th:fragment="messages">
-    <p class="notice" th:if="${message}" th:text="${message}"></p>
+    <p class="notice success" th:if="${message}" th:text="${message}"></p>
     <p class="notice error" th:if="${error}" th:text="${error}"></p>
 </div>
 

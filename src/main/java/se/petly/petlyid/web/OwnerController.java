@@ -141,8 +141,22 @@ public class OwnerController {
             return "redirect:/pets/" + petService.claim(code, me).getCode() + "/edit";
         }
         Pet pet = petService.claimAsNewPet(code, me, form);
-        redirect.addFlashAttribute("message", messages.get("flash.tagActivated", pet.getPetName()));
-        return "redirect:/pets/" + pet.getCode() + "/edit";
+        return "redirect:/my/added/" + pet.getCode();
+    }
+
+    /** The big "done" screen after a new tag: add the rest of the details, or back to My pets. */
+    @GetMapping("/my/added/{code}")
+    public String added(@PathVariable String code, @AuthenticationPrincipal UserDetails principal, Model model) {
+        Pet pet = petService.getEditable(code, currentUser.require(principal));
+        String name = pet.getPetName() == null ? messages.get("editPet.yourPet") : pet.getPetName();
+        model.addAttribute("pet", pet);
+        model.addAttribute("heading", messages.get("added.heading", name));
+        model.addAttribute("text", messages.get("added.text", name));
+        model.addAttribute("primaryLabel", messages.get("added.addDetails"));
+        model.addAttribute("primaryHref", "/pets/" + pet.getCode() + "/edit");
+        model.addAttribute("secondaryLabel", messages.get("added.home"));
+        model.addAttribute("secondaryHref", "/my/pets");
+        return "success";
     }
 
     /** The species dropdown on the edit page. */

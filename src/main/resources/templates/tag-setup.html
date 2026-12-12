@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<!-- "Activate the tag" on a scanned new tag, for visitors: an account is needed first.
+     Both buttons lead on to naming the pet and activating this tag. -->
+<head th:replace="~{fragments :: head(#{tagSetup.title})}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
+<main class="card simple">
+    <div class="page-head">
+        <h1 th:text="#{tagSetup.heading}">Aktivera brickan</h1>
+        <p class="lead" th:text="#{tagSetup.lead}">Du behöver ett konto för att aktivera brickan. Har du inget än tar det en minut att skapa ett.</p>
+    </div>
+    <a class="button block big" th:href="@{/register(tag=${tag})}" th:text="#{tagSetup.create}">Skapa ett konto</a>
+    <a class="button secondary block" th:href="@{/my/claim/{c}(c=${tag})}" th:text="#{tagSetup.login}">Logga in</a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

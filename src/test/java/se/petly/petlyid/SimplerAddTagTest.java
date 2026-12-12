@@ -28,7 +28,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -90,8 +89,7 @@ class SimplerAddTagTest {
     void nameAndActivateInOneStep() throws Exception {
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
                         .param("petName", "  Bella ").param("species", "DOG"))
-                .andExpect(redirectedUrl("/pets/FREE2345/edit"))
-                .andExpect(flash().attribute("message", containsString("den som hittar Bella")));
+                .andExpect(redirectedUrl("/my/added/FREE2345"));
         Pet pet = pets.findById("FREE2345").orElseThrow();
         assertThat(pet.getOwner().getEmail()).isEqualTo("anna@test.se");
         assertThat(pet.getPetName()).isEqualTo("Bella");
@@ -113,7 +111,7 @@ class SimplerAddTagTest {
                 .param("petName", "Bella"));
         mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
                         .param("petName", "Other"))
-                .andExpect(redirectedUrl("/pets/FREE2345/edit"));
+                .andExpect(redirectedUrl("/my/added/FREE2345"));
         assertThat(pets.findById("FREE2345").orElseThrow().getPetName()).isEqualTo("Bella");
     }
 
@@ -130,20 +128,35 @@ class SimplerAddTagTest {
     // ---------- from a scanned tag ----------
 
     @Test
-    void visitorsOnANewTagAreOfferedToCreateAnAccount() throws Exception {
+    void newTagPageHasOneButtonToSetItUp() throws Exception {
         mvc.perform(get("/t/FREE2345"))
                 .andExpect(content().string(allOf(
-                        containsString("href=\"/register?tag=FREE2345\""),
-                        containsString("Skapa konto och aktivera"),
-                        containsString("Jag har redan ett konto"))));
+                        containsString("href=\"/t/FREE2345/setup\""),
+                        containsString("Aktivera brickan"),
+                        not(containsString("/register")))));
     }
 
     @Test
-    void loggedInOwnersGoStraightToActivate() throws Exception {
-        mvc.perform(get("/t/FREE2345").with(user("anna@test.se").roles("OWNER")))
+    void setupPageOffersCreateAccountFirstAndLogInSecond() throws Exception {
+        String page = mvc.perform(get("/t/FREE2345/setup"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("tag-setup"))
                 .andExpect(content().string(allOf(
-                        containsString("href=\"/my/claim/FREE2345\""),
-                        not(containsString("/register?tag=")))));
+                        containsString("<a class=\"button block big\" href=\"/register?tag=FREE2345\">Skapa ett konto</a>"),
+                        containsString("<a class=\"button secondary block\" href=\"/my/claim/FREE2345\">Logga in</a>"))))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(page.indexOf("href=\"/register?tag=FREE2345\"")).isLessThan(page.indexOf("href=\"/my/claim/FREE2345\""));
+    }
+
+    @Test
+    void loggedInOwnersSkipTheSetupPage() throws Exception {
+        mvc.perform(get("/t/FREE2345/setup").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(redirectedUrl("/my/claim/FREE2345"));
+    }
+
+    @Test
+    void setupOfATakenTagGoesBackToItsPage() throws Exception {
+        mvc.perform(get("/t/REX23456/setup")).andExpect(redirectedUrl("/t/REX23456"));
     }
 
     @Test
@@ -219,5 +232,31 @@ class SimplerAddTagTest {
         for (String page : new String[] {login, register, claim}) {
             assertThat(page.replaceAll("(href|action|value)=\"[^\"]*\"", "")).doesNotContain("FREE2345");
         }
+    }
+
+    @Test
+    void bigDoneScreenAfterActivating() throws Exception {
+        mvc.perform(post("/my/claim/FREE2345").with(csrf()).with(user("anna@test.se").roles("OWNER"))
+                .param("petName", "Bella"));
+        mvc.perform(get("/my/added/FREE2345").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("success"))
+                .andExpect(content().string(allOf(
+                        containsString("Hurra, Bella är tillagd!"),
+                        containsString("href=\"/pets/FREE2345/edit\">Lägg till uppgifter</a>"),
+                        containsString("href=\"/my/pets\">Till startsidan</a>"))));
+    }
+
+    @Test
+    void doneScreenIsOnlyForTheOwner() throws Exception {
+        mvc.perform(get("/my/added/REX23456").with(user("anna@test.se").roles("OWNER")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void savedMessagesAreGreenNotPink() throws Exception {
+        mvc.perform(get("/pets/REX23456/edit").with(user("bob@test.se").roles("OWNER"))
+                        .flashAttr("message", "Sparat ✓"))
+                .andExpect(content().string(containsString("<p class=\"notice success\">Sparat ✓</p>")));
     }
 }

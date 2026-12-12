@@ -117,6 +117,23 @@ public class PublicController {
                 .body(photo.getContent());
     }
 
+    /**
+     * "Activate the tag" on a new tag's page. Visitors choose "Create an account" or "Log in";
+     * someone already logged in goes straight on to naming the pet.
+     */
+    @GetMapping("/t/{code}/setup")
+    public String tagSetup(@PathVariable String code, Authentication auth, Model model) {
+        Pet pet = petService.get(code);
+        if (pet.isRetired() || pet.isClaimed()) {
+            return "redirect:/t/" + pet.getCode(); // nothing to set up here
+        }
+        if (isLoggedIn(auth)) {
+            return "redirect:/my/claim/" + pet.getCode();
+        }
+        model.addAttribute("tag", pet.getCode());
+        return "tag-setup";
+    }
+
     /** Which template shows a scanned tag. Also used by the static archive, so both always match. */
     public static String tagView(Pet pet) {
         if (pet.isRetired()) {

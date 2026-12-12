@@ -11,7 +11,7 @@
         <p class="lead" th:text="#{login.lead}">Hantera dina djur och deras brickor.</p>
     </div>
     <p class="notice" th:if="${tag}" th:text="#{login.toActivate}">Logga in för att aktivera din nya bricka.</p>
-    <p class="notice" th:if="${param.registered}" th:text="#{login.registered}">Kontot är skapat.</p>
+    <p class="notice success" th:if="${param.registered}" th:text="#{login.registered}">Kontot är skapat.</p>
     <p class="notice" th:if="${param.signedOut}" th:text="#{login.signedOut}">Du har loggats ut.</p>
     <p class="notice error" th:if="${param.error}" th:text="#{login.error}">Fel e-post eller lösenord.</p>
 
