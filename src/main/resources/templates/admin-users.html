@@ -44,7 +44,7 @@
             <td th:text="${u.id == me.id} ? #{admin.you(${u.email})} : ${u.email}">anna@example.se</td>
             <td>
                 <span th:if="${u.id == me.id}" th:text="#{${'role.' + u.role}}">Admin</span>
-                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.id})}"
+                <form th:unless="${u.id == me.id}" th:action="@{/admin/users/{id}/role(id=${u.publicId})}"
                       method="post" class="inline">
                     <input type="hidden" name="version" th:value="${u.version}">
                     <select name="role">
@@ -57,9 +57,9 @@
             <td class="actions" th:classappend="${u.id == me.id} ? 'none'">
                 <th:block th:unless="${u.id == me.id}">
                 <a class="button secondary"
-                   th:href="@{/admin/users/{id}/reset-password(id=${u.id},version=${u.version})}" th:text="#{admin.resetPassword}">Återställ lösenord</a>
+                   th:href="@{/admin/users/{id}/reset-password(id=${u.publicId},version=${u.version})}" th:text="#{admin.resetPassword}">Återställ lösenord</a>
                 <a class="button danger"
-                   th:href="@{/admin/users/{id}/disable(id=${u.id},version=${u.version})}" th:text="#{admin.remove}">Ta bort</a>
+                   th:href="@{/admin/users/{id}/disable(id=${u.publicId},version=${u.version})}" th:text="#{admin.remove}">Ta bort</a>
                 </th:block>
             </td>
         </tr>

@@ -7,7 +7,7 @@
 <!-- Shown before Remove user, so nobody is removed by mistake.
      "version" is the one the admin page showed, so a change made since then is still caught. -->
 <main class="card">
-    <form th:action="@{/admin/users/{id}/disable(id=${user.id})}" method="post">
+    <form th:action="@{/admin/users/{id}/disable(id=${user.publicId})}" method="post">
         <h1 th:text="#{confirmUser.heading(${user.email})}">Ta bort anna@example.se?</h1>
 
         <p>

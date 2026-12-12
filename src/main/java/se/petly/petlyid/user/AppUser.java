@@ -3,6 +3,7 @@ package se.petly.petlyid.user;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "app_user")
@@ -11,6 +12,13 @@ public class AppUser {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /**
+     * Random id used in admin links instead of {@link #id}, which counts up and would show
+     * how many users there are. Never shown as text, never changes.
+     */
+    @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+    private UUID publicId = UUID.randomUUID();
 
     /** Raised by 1 on every update; an update based on an older version is refused. */
     @Version
@@ -86,6 +94,7 @@ public class AppUser {
     }
 
     public Long getId() { return id; }
+    public UUID getPublicId() { return publicId; }
     public Long getVersion() { return version; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }

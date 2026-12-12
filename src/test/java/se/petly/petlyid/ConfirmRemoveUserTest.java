@@ -15,6 +15,7 @@ import se.petly.petlyid.pet.PetRepository;
 import se.petly.petlyid.user.AppUser;
 import se.petly.petlyid.user.AppUserRepository;
 import se.petly.petlyid.user.Role;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
@@ -46,18 +47,18 @@ class ConfirmRemoveUserTest {
     @Autowired PetRepository pets;
     @Autowired EntityManager em;
 
-    Long annaId;
-    Long bertilId;
-    Long adminId;
+    UUID annaId;
+    UUID bertilId;
+    UUID adminId;
 
     @BeforeEach
     void setUp() {
         AppUser anna = users.save(new AppUser("anna@test.se", "{noop}secret-password", Role.OWNER));
         AppUser bertil = users.save(new AppUser("bertil@test.se", "{noop}secret-password", Role.OWNER));
         AppUser admin = users.save(new AppUser("admin@test.se", "{noop}secret-password", Role.ADMIN));
-        annaId = anna.getId();
-        bertilId = bertil.getId();
-        adminId = admin.getId();
+        annaId = anna.getPublicId();
+        bertilId = bertil.getPublicId();
+        adminId = admin.getPublicId();
 
         Pet bella = new Pet("BELLA234");
         bella.setPetName("Bella");
@@ -77,7 +78,7 @@ class ConfirmRemoveUserTest {
     }
 
     private AppUser anna() {
-        return users.findById(annaId).orElseThrow();
+        return users.findByPublicId(annaId).orElseThrow();
     }
 
     // ---------- admin page ----------
@@ -90,6 +91,17 @@ class ConfirmRemoveUserTest {
                         containsString("/admin/users/" + annaId + "/disable?version=0"),
                         not(containsString("/admin/users/" + adminId + "/disable")),
                         not(containsString("confirm(")))));
+    }
+
+    /** Admin links use the random public id, never the row number that counts up. */
+    @Test
+    @WithMockUser(username = "admin@test.se", roles = "ADMIN")
+    void usersPageNeverShowsTheRowNumber() throws Exception {
+        Long rowId = anna().getId();
+        mvc.perform(get("/admin/users"))
+                .andExpect(content().string(not(containsString("/admin/users/" + rowId + "/"))));
+        mvc.perform(get("/admin/users/" + rowId + "/disable").param("version", "0"))
+                .andExpect(status().is4xxClientError());
     }
 
     // ---------- confirm page ----------
@@ -201,7 +213,7 @@ class ConfirmRemoveUserTest {
     @Test
     @WithMockUser(username = "admin@test.se", roles = "ADMIN")
     void confirmForUnknownUserIs404() throws Exception {
-        mvc.perform(get("/admin/users/999999/disable").param("version", "0"))
+        mvc.perform(get("/admin/users/" + UUID.randomUUID() + "/disable").param("version", "0"))
                 .andExpect(status().isNotFound());
     }
 

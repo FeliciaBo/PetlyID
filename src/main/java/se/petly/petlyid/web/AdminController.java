@@ -36,6 +36,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Everything under /admin is admin-only (enforced in SecurityConfig). */
 @Controller
@@ -264,7 +265,7 @@ public class AdminController {
     }
 
     @PostMapping("/users/{id}/role")
-    public String changeRole(@PathVariable Long id, @RequestParam Role role, @RequestParam Long version,
+    public String changeRole(@PathVariable UUID id, @RequestParam Role role, @RequestParam Long version,
                              @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         AppUser me = currentUser.require(principal);
         try {
@@ -282,10 +283,10 @@ public class AdminController {
      * so a change made since then is still refused on POST.
      */
     @GetMapping("/users/{id}/disable")
-    public String confirmDisableUser(@PathVariable Long id, @RequestParam Long version,
+    public String confirmDisableUser(@PathVariable UUID id, @RequestParam Long version,
                                      @AuthenticationPrincipal UserDetails principal,
                                      Model model, RedirectAttributes redirect) {
-        AppUser user = users.findById(id)
+        AppUser user = users.findByPublicId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
             redirect.addFlashAttribute("error", messages.get("flash.cantRemoveSelf"));
@@ -307,7 +308,7 @@ public class AdminController {
     }
 
     @PostMapping("/users/{id}/disable")
-    public String disableUser(@PathVariable Long id, @RequestParam Long version,
+    public String disableUser(@PathVariable UUID id, @RequestParam Long version,
                               @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         try {
             userAdmin.disable(id, version, currentUser.require(principal));
@@ -323,10 +324,10 @@ public class AdminController {
      * Remove confirm page: the version the admin page showed is passed on to the form.
      */
     @GetMapping("/users/{id}/reset-password")
-    public String confirmResetPassword(@PathVariable Long id, @RequestParam Long version,
+    public String confirmResetPassword(@PathVariable UUID id, @RequestParam Long version,
                                        @AuthenticationPrincipal UserDetails principal,
                                        Model model, RedirectAttributes redirect) {
-        AppUser user = users.findById(id)
+        AppUser user = users.findByPublicId(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (user.getId().equals(currentUser.require(principal).getId())) {
             redirect.addFlashAttribute("error", messages.get("flash.resetOwnPassword"));
@@ -350,21 +351,21 @@ public class AdminController {
      * attribute, so it is gone if that page is reloaded or opened again.
      */
     @PostMapping("/users/{id}/reset-password")
-    public String resetPassword(@PathVariable Long id, @RequestParam Long version,
+    public String resetPassword(@PathVariable UUID id, @RequestParam Long version,
                                 @AuthenticationPrincipal UserDetails principal, RedirectAttributes redirect) {
         try {
             String temporary = userAdmin.resetPassword(id, version, currentUser.require(principal));
             redirect.addFlashAttribute("temporaryPassword", temporary);
-            redirect.addFlashAttribute("resetEmail", users.findById(id).map(AppUser::getEmail).orElse(""));
-            return "redirect:/admin/users/" + id + "/reset-password/done";
+            redirect.addFlashAttribute("resetEmail", users.findByPublicId(id).map(AppUser::getEmail).orElse(""));
+            return "redirect:/admin/users/reset-password/done";
         } catch (OptimisticLockingFailureException e) {
             redirect.addFlashAttribute("error", messages.get(OwnerController.STALE_MESSAGE));
             return "redirect:/admin/users";
         }
     }
 
-    @GetMapping("/users/{id}/reset-password/done")
-    public String resetPasswordDone(@PathVariable Long id, Model model, HttpServletResponse response) {
+    @GetMapping("/users/reset-password/done")
+    public String resetPasswordDone(Model model, HttpServletResponse response) {
         if (!model.containsAttribute("temporaryPassword")) {
             // Reloaded or opened again: the password is only shown once
             return "redirect:/admin/users";
