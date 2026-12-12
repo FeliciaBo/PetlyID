@@ -252,7 +252,7 @@ class AccountDeletionTest {
         mvc.perform(get("/privacy"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(allOf(
-                        containsString("Det här sparar vi"),
+                        containsString("Vilka uppgifter sparar vi?"),
                         containsString("Frankfurt"),
                         containsString("petlyid.github.io"),
                         containsString("7 dagar"),
