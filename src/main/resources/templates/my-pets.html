@@ -18,6 +18,7 @@
                  anywhere on it opens the pet. Edit sits on top of it. */-->
             <strong><a class="tile-open" th:href="@{/t/{c}(c=${p.code})}"
                        th:text="${p.petName} ?: #{myPets.unnamed}">Bella</a></strong>
+            <span class="species" th:if="${p.species}" th:text="#{${p.species.messageKey}}">Hund</span>
             <span class="tile-links">
                 <a th:href="@{/pets/{c}/edit(c=${p.code})}" th:attr="aria-label=#{myPets.editPet(${p.petName} ?: #{myPets.thePet})}">
                     <svg th:replace="~{fragments :: icon-edit}"></svg><span th:text="#{common.edit}">Ändra</span></a>
