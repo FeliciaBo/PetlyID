@@ -1,3 +1,4 @@
+-- Named V12 because V11 is taken by the user public id (PR 39).
 -- Limits on how long personal data is kept (GDPR, "storage limitation").
 --
 -- 1. When an admin removes a user, the time is saved. RetentionJobs deletes the user row
