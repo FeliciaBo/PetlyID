@@ -111,7 +111,7 @@
           enctype="multipart/form-data" class="photo-upload"
           th:attr="data-uploading=#{editPet.photoUploading}">
         <p class="hint">
-            <th:block th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</th:block>
+            <span class="photo-plain-hint" th:text="#{editPet.photoHint(${maxUploadMb})}">JPEG, PNG eller GIF, upp till 1 MB.</span>
             <span class="photo-auto-hint" hidden th:text="#{editPet.photoAutoHint}">Fotot sparas direkt när du har valt det.</span>
         </p>
         <span class="field-error photo-too-big" hidden th:text="#{photo.tooBig(${maxUploadMb})}"></span>
@@ -128,11 +128,13 @@
     <form id="remove-photo" th:if="${photoVersion != null}" th:action="@{/pets/{c}/photo/remove(c=${pet.code})}" method="post" hidden></form>
 </section>
 </div>
+<script th:src="@{/js/shrink-photo.js}"></script>
 <script>
     // Send the photo as soon as it is chosen: show it right away, say it is being saved and
-    // block a second upload while the first is on its way (a big photo on a phone can take a
-    // while). Too-big files are refused here instead of uploading megabytes first; the server
-    // checks too. Without JavaScript the upload button below the file field does the job.
+    // block a second upload while the first is on its way. Big photos are first shrunk in the
+    // browser (js/shrink-photo.js) so they fit the upload limit and send quickly; a file that is
+    // still too big is refused here instead of uploading megabytes first, and the server checks
+    // too. Without JavaScript the upload button below the file field does the job.
     document.querySelectorAll('.photo-upload').forEach(function (form) {
         var input = form.querySelector('input[type=file]');
         var tooBigMessage = form.querySelector('.photo-too-big');
@@ -143,26 +145,57 @@
 
         form.classList.add('auto');
         form.querySelector('.photo-send').hidden = true;
+        form.querySelector('.photo-plain-hint').hidden = true;
         form.querySelector('.photo-auto-hint').hidden = false;
 
         input.addEventListener('change', function () {
             var file = input.files[0];
             if (!file || sending) return;
-            var tooBig = file.size > Number(input.dataset.maxBytes);
-            tooBigMessage.hidden = !tooBig;
-            if (tooBig) { input.value = ''; return; }
+            var maxBytes = Number(input.dataset.maxBytes);
+            tooBigMessage.hidden = true;
 
             sending = true;
             var preview = picture.querySelector('img');
+            var before = { className: preview.className, src: preview.src };
             preview.className = 'pet-photo';
             preview.src = URL.createObjectURL(file);
             picture.classList.add('uploading');
+            var statusBefore = status.textContent;
             status.textContent = form.dataset.uploading;
-            form.querySelectorAll('button, .file-button').forEach(function (el) {
+            var controls = form.querySelectorAll('button, .file-button');
+            controls.forEach(function (el) {
                 el.classList.add('busy');
                 if (el.tagName === 'BUTTON') el.disabled = true;
             });
-            form.submit();
+
+            var shrink = window.petlyShrinkPhoto ? window.petlyShrinkPhoto(file, maxBytes) : Promise.resolve(file);
+            shrink.then(function (photo) {
+                if (photo !== file) {
+                    try {
+                        var files = new DataTransfer();
+                        files.items.add(photo);
+                        input.files = files.files;
+                    } catch (e) {
+                        photo = file; // old browser: can't swap the file, so send the original
+                    }
+                }
+                if (photo.size > maxBytes) {
+                    // Still too big (or the browser couldn't shrink it): undo and say so
+                    tooBigMessage.hidden = false;
+                    input.value = '';
+                    preview.className = before.className;
+                    preview.src = before.src;
+                    picture.classList.remove('uploading');
+                    status.textContent = statusBefore;
+                    controls.forEach(function (el) {
+                        el.classList.remove('busy');
+                        if (el.tagName === 'BUTTON') el.disabled = false;
+                    });
+                    sending = false;
+                    return;
+                }
+                form.submit();
+            });
         });
         // Back from the next page (bfcache): make the form usable again
         window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
