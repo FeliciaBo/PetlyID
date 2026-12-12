@@ -172,7 +172,7 @@ class SimplerAddTagTest {
     void registerPageMentionsTheTag() throws Exception {
         mvc.perform(get("/register").param("tag", "FREE2345"))
                 .andExpect(content().string(allOf(
-                        containsString("aktivera bricka FREE2345"),
+                        containsString("aktivera din nya bricka"),
                         containsString("name=\"tag\" value=\"FREE2345\""))));
     }
 
@@ -195,7 +195,7 @@ class SimplerAddTagTest {
                 .andExpect(redirectedUrlPattern("**/login"));
         mvc.perform(get("/login").session(session))
                 .andExpect(content().string(allOf(
-                        containsString("Logga in för att aktivera bricka FREE2345."),
+                        containsString("Logga in för att aktivera din nya bricka."),
                         containsString("href=\"/register?tag=FREE2345\""))));
     }
 
@@ -203,7 +203,21 @@ class SimplerAddTagTest {
     void plainLoginPageHasNoTagNote() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(content().string(allOf(
-                        not(containsString("aktivera bricka")),
+                        not(containsString("aktivera din nya bricka")),
                         containsString("href=\"/register\""))));
+    }
+
+    @Test
+    void theTagCodeIsNotShownWhileSettingUp() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        mvc.perform(get("/my/claim/FREE2345").session(session));
+        String login = mvc.perform(get("/login").session(session)).andReturn().getResponse().getContentAsString();
+        String register = mvc.perform(get("/register").param("tag", "FREE2345")).andReturn().getResponse().getContentAsString();
+        String claim = mvc.perform(get("/my/claim/FREE2345").with(user("anna@test.se").roles("OWNER")))
+                .andReturn().getResponse().getContentAsString();
+        // Only in links and the hidden field, never as text the owner reads
+        for (String page : new String[] {login, register, claim}) {
+            assertThat(page.replaceAll("(href|action|value)=\"[^\"]*\"", "")).doesNotContain("FREE2345");
+        }
     }
 }

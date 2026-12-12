@@ -16,7 +16,7 @@
       th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{claim.heading}">Vad heter ditt djur?</h1>
-        <p class="lead small" th:text="#{claim.text(${pet.code})}">Bricka ABCD2345 hittad. Skriv ditt djurs namn så aktiverar vi den.</p>
+        <p class="lead small" th:text="#{claim.text}">Din nya bricka är redo att aktiveras.</p>
     </div>
     <label><th:block th:text="#{editPet.name}">Namn</th:block>
         <input th:field="*{petName}" required maxlength="100" autocomplete="off" autofocus

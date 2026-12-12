@@ -7,7 +7,7 @@
 <form class="card simple" th:action="@{/register}" th:object="${form}" method="post">
     <div class="page-head">
         <h1 th:text="#{register.title}">Skapa konto</h1>
-        <p class="lead" th:text="*{tag} ? #{register.leadTag(*{tag})} : #{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
+        <p class="lead" th:text="*{tag} ? #{register.leadTag} : #{register.lead}">Du behöver ett konto för att aktivera en bricka.</p>
     </div>
     <!--/* The scanned tag (from its page): after the account is made, its activation comes next. */-->
     <input type="hidden" th:field="*{tag}">
