@@ -38,9 +38,15 @@ public class AppUser {
     @Column(nullable = false)
     private Instant createdAt;
 
-    /** Users are disabled, never deleted. A disabled user can't log in. */
+    /**
+     * A user removed by an admin is first disabled: they can't log in. After a while
+     * (app.retention.removed-user-days) the row itself is deleted by RetentionJobs.
+     */
     @Column(nullable = false)
     private Boolean enabled = Boolean.TRUE;
+
+    /** When an admin removed (disabled) the user. Null while the user is enabled. */
+    private Instant disabledAt;
 
     /** True after an admin reset the password: the user must choose a new one before anything else. */
     @Column(nullable = false)
@@ -75,6 +81,7 @@ public class AppUser {
 
     public void disable() {
         enabled = Boolean.FALSE;
+        disabledAt = Instant.now();
     }
 
     /** Replaces the stored hash. The caller has already checked the current password. */
@@ -102,4 +109,5 @@ public class AppUser {
     public void setRole(Role role) { this.role = role; }
     public Instant getCreatedAt() { return createdAt; }
     public String getLanguage() { return language; }
+    public Instant getDisabledAt() { return disabledAt; }
 }

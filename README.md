@@ -27,7 +27,7 @@ Tag codes are random (e.g. `K7MZ3QPA`), so nobody can guess other tags.
 cartoon on the tag page. Photos are kept in the database (table `pet_photo`), because Render
 clears the disk on every deploy. `PhotoProcessor` turns each upload upright, shrinks it to
 about 80 KB and saves a new JPEG, so camera data such as GPS location is never stored.
-Unlinking or retiring a tag deletes its photo. Unlinking a tag, removing a user and deleting
+Unlinking or retiring a tag deletes its photo. Unlinking or retiring a tag, removing a user and deleting
 an account also clear the pet and contact details, so the next owner never sees the old ones. In the static archive the photo is saved as
 `t/CODE/photo.jpg`, next to its page.
 
@@ -36,8 +36,19 @@ an account also clear the pet and contact details, so the next owner never sees 
 asks for their password. Unlike admin *Remove user* (which only disables the account), this
 erases their data: the account and its login attempts are deleted, and on each of their tags the
 photo and all pet and contact details are cleared. The tags stay in use and can be activated
-again. Admins can't delete themselves, so there is always an admin left. Set `PRIVACY_NAME` and
-`PRIVACY_EMAIL` on Render to show who runs the service and where to send privacy questions.
+again. Admins can't delete themselves, so there is always an admin left. The page names
+*Petly ID UF* as responsible (`PRIVACY_NAME` changes it) and the contact address for questions
+(`PRIVACY_EMAIL`, defaults to `CONTACT_EMAIL`).
+
+**Download my data:** the Profile page has *Download my data* (`/my/data`), a ZIP with the
+account and every tag the user owns as JSON, plus the photos (GDPR right of access and
+portability). If the app starts storing something new about users, add it to
+`privacy/DataExportService` and the privacy page.
+
+**Data retention:** `privacy/RetentionJobs` runs on a timer. Every hour it deletes login
+attempts older than 15 minutes. Every night it deletes users an admin removed more than
+`REMOVED_USER_DAYS` (default 30) days ago. Accounts in use are never deleted automatically,
+since a tag must keep working the day a pet gets lost.
 Every page (and the static archive) has a footer with the contact address `petly.id.uf@outlook.com`;
 set `CONTACT_EMAIL` to change it.
 
@@ -117,7 +128,8 @@ Never edit `V1__create_tables.sql` after it has run. Always add a new `V2__`, `V
    | `BASE_URL` | `https://tags.yourdomain.se` (what's printed in the QR codes) |
    | `ADMIN_EMAIL` | your email |
    | `ADMIN_PASSWORD` | a long password |
-   | `PRIVACY_NAME` | who runs Petly ID, shown on the privacy page (optional) |
+   | `PRIVACY_NAME` | who runs Petly ID, shown on the privacy page (optional, defaults to `Petly ID UF`) |
+   | `REMOVED_USER_DAYS` | days before a user removed by an admin is deleted for good (optional, defaults to 30) |
    | `PRIVACY_EMAIL` | address for privacy questions, shown on the privacy page (optional, defaults to `CONTACT_EMAIL`) |
    | `CONTACT_EMAIL` | contact address in the footer of every page (optional, defaults to `petly.id.uf@outlook.com`) |
 

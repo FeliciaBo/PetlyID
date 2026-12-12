@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <!-- The logged-in user's own account: details, a button to Change password (its own page),
-     log out, delete account. -->
+     log out, download my data, delete account. -->
 <head th:replace="~{fragments :: head(#{profile.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
@@ -42,7 +42,9 @@
     <section class="section">
         <h2 th:text="#{profile.yourData}">Dina uppgifter</h2>
         <p class="muted small"><th:block th:text="#{profile.dataText}">Se vad Petly ID sparar om dig och hur länge:</th:block>
-            <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a>.</p>
+            <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a>.</p>
+        <p class="muted small" th:text="#{profile.downloadText}">Ladda ner allt vi har sparat om dig.</p>
+        <p><a class="button secondary" th:href="@{/my/data}" download th:text="#{profile.download}">Ladda ner mina uppgifter</a></p>
         <th:block th:unless="${me.admin}">
         <p class="muted small" th:text="#{profile.deleteText}">Om du raderar ditt konto försvinner det.</p>
         <a class="button danger" th:href="@{/my/delete}" th:text="#{profile.deleteAccount}">Radera konto</a>
