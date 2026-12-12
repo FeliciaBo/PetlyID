@@ -15,7 +15,7 @@
     <p class="notice success" th:if="${param.deleted}" th:text="#{index.deleted}">Ditt konto är raderat.</p>
     <a class="button block big" th:href="@{/register}" th:text="#{index.createAccount}">Skapa konto</a>
     <a class="button secondary block" th:href="@{/login}" th:text="#{index.login}">Logga in</a>
-    <p class="small switch"><a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a></p>
+    <p class="small switch"><a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a></p>
 </main>
 
 <footer th:replace="~{fragments :: footer}"></footer>

@@ -52,6 +52,8 @@ public class PublicController {
     private final RequestCache requestCache = new HttpSessionRequestCache();
     private final String privacyName;
     private final String privacyEmail;
+    /** Days a removed user is kept before deletion, shown on the privacy page. */
+    private final long removedUserDays;
     /** The start page's QR code. It never changes while the app runs, so it is made once. */
     private final QrCodeService.Svg homeQr;
 
@@ -59,7 +61,8 @@ public class PublicController {
                             SignIn signIn, LanguageLoginHandler language, QrCodeService qr,
                             @Value("${app.base-url}") String baseUrl,
                             @Value("${app.privacy.name:}") String privacyName,
-                            @Value("${app.privacy.email:}") String privacyEmail) {
+                            @Value("${app.privacy.email:}") String privacyEmail,
+                            @Value("${app.retention.removed-user-days:30}") long removedUserDays) {
         this.petService = petService;
         this.users = users;
         this.encoder = encoder;
@@ -67,6 +70,7 @@ public class PublicController {
         this.language = language;
         this.privacyName = privacyName.isBlank() ? null : privacyName.trim();
         this.privacyEmail = privacyEmail.isBlank() ? null : privacyEmail.trim();
+        this.removedUserDays = removedUserDays;
         // the site's public address (BASE_URL), so scanning it opens this same start page
         this.homeQr = qr.svg(baseUrl.replaceAll("/+$", "") + "/");
     }
@@ -89,6 +93,7 @@ public class PublicController {
     public String privacy(Model model) {
         model.addAttribute("privacyName", privacyName);
         model.addAttribute("privacyEmail", privacyEmail);
+        model.addAttribute("removedUserDays", removedUserDays);
         return "privacy";
     }
 

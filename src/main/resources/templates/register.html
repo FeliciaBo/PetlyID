@@ -35,7 +35,7 @@
 
     <button type="submit" class="block big" th:text="#{register.submit}">Skapa konto</button>
     <p class="small switch"><th:block th:text="#{register.haveOne}">Har du redan ett konto?</th:block> <a th:href="*{tag} ? @{/my/claim/{c}(c=*{tag})} : @{/login}" th:text="#{register.login}">Logga in</a></p>
-    <p class="small switch muted"><th:block th:text="#{register.privacy}">Så hanterar vi dina uppgifter:</th:block> <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritet</a></p>
+    <p class="small switch muted"><th:block th:text="#{register.privacy}">Så hanterar vi dina uppgifter:</th:block> <a th:href="@{/privacy}" th:text="#{privacy.link}">Integritetspolicy</a></p>
 </form>
 <script th:replace="~{fragments :: passwordToggleScript}"></script>
 <footer th:replace="~{fragments :: footer}"></footer>

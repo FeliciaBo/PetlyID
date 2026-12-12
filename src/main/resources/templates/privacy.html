@@ -1,71 +1,89 @@
 <!DOCTYPE html>
 <html lang="sv" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<!-- How Petly ID handles personal data (GDPR). Open to everyone.
-     ${privacyName} and ${privacyEmail} come from PRIVACY_NAME and PRIVACY_EMAIL (null when not set).
+<!-- How Petly ID handles personal data (GDPR, the information required by article 13). Open to everyone.
+     ${privacyName} and ${privacyEmail} come from PRIVACY_NAME and PRIVACY_EMAIL (null when not set),
+     ${removedUserDays} from app.retention.removed-user-days.
      The text is in messages.properties (privacy.*); th:utext is used where a text has <strong>.
-     Keep this page true: if the app starts storing something new, add it there. -->
+     Keep this page true: if the app starts storing something new, add it here,
+     in DataExportService (Download my data) and, if it should expire, in RetentionJobs. -->
 <head th:replace="~{fragments :: head(#{privacy.title})}"></head>
 <body>
 <nav th:replace="~{fragments :: nav}"></nav>
 
 <main class="card">
     <div class="page-head">
-        <h1 th:text="#{privacy.title}">Integritet</h1>
-        <p class="lead" th:text="#{privacy.lead}">Vad Petly ID sparar om dig, varför och hur länge.</p>
+        <h1 th:text="#{privacy.title}">Så hanterar vi dina personuppgifter</h1>
+        <p class="lead" th:text="#{privacy.lead}">Här berättar vi vilka uppgifter Petly ID sparar om dig.</p>
     </div>
 
     <section class="section">
-        <h2 th:text="#{privacy.whoHeading}">Vem som är ansvarig</h2>
+        <h2 th:text="#{privacy.whoHeading}">Vem ansvarar för dina uppgifter?</h2>
         <p>
             <!--/* The name is escaped first, since utext shows HTML as it is */-->
-            <th:block th:if="${privacyName}" th:utext="#{privacy.whoNamed(${#strings.escapeXml(privacyName)})}">Petly ID drivs av Anna Andersson.</th:block>
-            <th:block th:unless="${privacyName}" th:text="#{privacy.whoUnnamed}">Petly ID är en liten tjänst som drivs från Sverige.</th:block>
-            <th:block th:if="${privacyEmail}"><th:block th:text="#{privacy.contactEmail}">Om du har frågor om dina uppgifter, mejla</th:block>
+            <th:block th:if="${privacyName}" th:utext="#{privacy.whoNamed(${#strings.escapeXml(privacyName)})}">Petly ID UF ansvarar för dina personuppgifter.</th:block>
+            <th:block th:unless="${privacyName}" th:text="#{privacy.whoUnnamed}">Petly ID är en liten tjänst som drivs i Sverige.</th:block>
+            <th:block th:if="${privacyEmail}"><th:block th:text="#{privacy.contactEmail}">Har du frågor om dina uppgifter? Mejla oss på</th:block>
                 <a th:href="'mailto:' + ${privacyEmail}" th:text="${privacyEmail}">privacy@example.se</a>.</th:block>
-            <th:block th:unless="${privacyEmail}" th:text="#{privacy.contactAdmin}">Om du har frågor om dina uppgifter, kontakta Petly ID:s admin.</th:block>
+            <th:block th:unless="${privacyEmail}" th:text="#{privacy.contactAdmin}">Har du frågor om dina uppgifter? Kontakta Petly ID:s admin.</th:block>
         </p>
     </section>
 
     <section class="section">
-        <h2 th:text="#{privacy.storeHeading}">Vad vi sparar och varför</h2>
+        <h2 th:text="#{privacy.storeHeading}">Det här sparar vi</h2>
         <ul>
             <li th:utext="#{privacy.storeAccount}">Ditt konto</li>
             <li th:utext="#{privacy.storePets}">Dina djur</li>
-            <li th:utext="#{privacy.storeContact}">Dina kontaktuppgifter</li>
+            <li th:utext="#{privacy.storeContact}">Kontaktuppgifterna på brickan</li>
             <li th:utext="#{privacy.storeAttempts}">Inloggningsförsök</li>
             <li th:utext="#{privacy.storeCookies}">Två cookies</li>
         </ul>
-        <p th:text="#{privacy.legal}">Den rättsliga grunden är vårt avtal med dig.</p>
+        <p th:text="#{privacy.storeRequired}">Du behöver bara ange e-post och lösenord.</p>
     </section>
 
     <section class="section">
-        <h2 th:text="#{privacy.seeHeading}">Vem som kan se dem</h2>
+        <h2 th:text="#{privacy.legalHeading}">Varför vi får spara dem</h2>
+        <p th:text="#{privacy.legal}">Vårt avtal med dig.</p>
+        <p th:text="#{privacy.legalNever}">Vi säljer aldrig dina uppgifter.</p>
+    </section>
+
+    <section class="section">
+        <h2 th:text="#{privacy.seeHeading}">Vem kan se dem?</h2>
         <ul>
-            <li th:utext="#{privacy.seeScanners}">Alla som skannar din bricka</li>
-            <li th:utext="#{privacy.seeAdmins}">Petly ID:s admins</li>
+            <li th:utext="#{privacy.seeScanners}">Den som skannar din bricka</li>
+            <li th:utext="#{privacy.seeAdmins}">Petly ID:s administratörer</li>
             <li th:utext="#{privacy.seeRender}">Render</li>
+            <li th:utext="#{privacy.seeMail}">Om du mejlar oss</li>
         </ul>
     </section>
 
     <section class="section">
         <h2 th:text="#{privacy.keepHeading}">Hur länge vi sparar dem</h2>
-        <p th:text="#{privacy.keepText}">Så länge du har ett konto.</p>
+        <ul>
+            <li th:utext="#{privacy.keepAccount}">Så länge du har kvar ditt konto</li>
+            <li th:utext="#{privacy.keepDelete}">När du raderar ditt konto</li>
+            <li th:utext="#{privacy.keepRemoved(${removedUserDays})}">Om en admin tar bort ditt konto</li>
+            <li th:utext="#{privacy.keepRetired}">Om en bricka tas ur bruk</li>
+            <li th:utext="#{privacy.keepAttempts}">Inloggningsförsök</li>
+        </ul>
+        <p th:text="#{privacy.keepBackups}">Säkerhetskopior i upp till 7 dagar.</p>
     </section>
 
     <section class="section">
         <h2 th:text="#{privacy.archiveHeading}">När Petly ID blir ett arkiv</h2>
-        <p th:text="#{privacy.archiveText1}">Ungefär ett år efter lanseringen.</p>
-        <p th:text="#{privacy.archiveText2}">Kopian visar exakt det som djurets sida visade.</p>
+        <p th:text="#{privacy.archiveText1}">Ungefär ett år efter starten.</p>
+        <p th:text="#{privacy.archiveText2}">Kopian visar precis det som djurets sida visade.</p>
     </section>
 
     <section class="section">
         <h2 th:text="#{privacy.rightsHeading}">Dina rättigheter</h2>
-        <p th:text="#{privacy.rightsText}">Du kan begära att få se de uppgifter vi har om dig.</p>
-        <p><th:block th:text="#{privacy.complain}">Om du tycker att vi hanterar dina uppgifter fel kan du klaga hos Integritetsskyddsmyndigheten,</th:block>
+        <p th:utext="#{privacy.rightsCopy}">Du har rätt att få en kopia.</p>
+        <p th:text="#{privacy.rightsSelf}">Du kan själv ändra dina djurs uppgifter.</p>
+        <p th:text="#{privacy.rightsMore}">Du har också rätt att få fel rättade.</p>
+        <p><th:block th:text="#{privacy.complain}">Tycker du att vi hanterar dina uppgifter fel kan du anmäla det till Integritetsskyddsmyndigheten,</th:block>
             <a href="https://www.imy.se">IMY (imy.se)</a>.</p>
     </section>
 
-    <p class="muted small" th:text="#{privacy.updated}">Senast uppdaterad 7 december 2026.</p>
+    <p class="muted small" th:text="#{privacy.updated}">Senast uppdaterad 12 december 2026.</p>
 </main>
 <footer th:replace="~{fragments :: footer}"></footer>
 </body>

@@ -119,16 +119,19 @@ public class Pet implements Persistable<String> {
         return status == PetStatus.RETIRED;
     }
 
-    /** Takes the tag out of use and unlinks its owner. The row (and its code) stays. */
+    /**
+     * Takes the tag out of use. The row (and its code) stays, but the owner is unlinked and
+     * everything they wrote is cleared (GDPR: nobody can see it any more, so it isn't kept).
+     */
     public void retire() {
+        eraseOwnerData();
         status = PetStatus.RETIRED;
-        owner = null;
     }
 
     /**
      * Unlinks the owner and clears everything they wrote, so the tag is like a new one and
      * whoever activates it next sees nothing of the old owner. Used when an owner deletes
-     * their account, when an admin removes a user, and when an admin unlinks a tag.
+     * their account, when an admin removes a user, unlinks a tag or retires a tag.
      * The code and status stay, so the printed tag can be activated again.
      * (The photo lives in pet_photo and is deleted by the caller.)
      */
