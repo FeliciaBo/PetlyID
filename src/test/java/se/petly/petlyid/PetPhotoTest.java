@@ -140,6 +140,17 @@ class PetPhotoTest {
 
     @Test
     @WithMockUser(username = "owner@test.se", roles = "OWNER")
+    void editPageShrinksBigPhotosInTheBrowserBeforeUploading() throws Exception {
+        mvc.perform(get("/pets/BELLA234/edit"))
+                .andExpect(content().string(containsString("/js/shrink-photo.js")))
+                .andExpect(content().string(containsString("Stora foton görs mindre automatiskt innan de skickas")));
+        mvc.perform(get("/js/shrink-photo.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("window.petlyShrinkPhoto")));
+    }
+
+    @Test
+    @WithMockUser(username = "owner@test.se", roles = "OWNER")
     void pngWithTransparencyIsAccepted() throws Exception {
         BufferedImage png = new BufferedImage(300, 200, BufferedImage.TYPE_INT_ARGB);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
